@@ -115,11 +115,40 @@ def load_articles(taxonomy: dict, references: dict, url) -> dict:
 
 PROBLEM_STATUS = {"open": "Open", "partial": "Partial progress", "solved": "Solved"}
 PROBLEM_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+NAME_PARTICLES = {"da", "das", "de", "del", "della", "di", "dos", "el", "la", "le", "van", "vom", "von"}
+
+
+def _surname(name: str) -> str:
+    """Extract a surname from 'Given [Middle] Family', preserving common nobiliary/compound particles."""
+    parts = name.strip().split()
+    if len(parts) <= 1:
+        return name.strip()
+    if len(parts) >= 3 and parts[-2].lower() in NAME_PARTICLES:
+        return " ".join(parts[-2:])
+    if len(parts) >= 3 and parts[-2] == "Campos" and parts[-1] == "Venuti":
+        return "Campos Venuti"
+    return parts[-1]
+
+
+def _short_cite(ref: dict) -> str:
+    """Compact citation label like 'Koch et al. (2022)' or 'Lostaglio & Korzekwa (2022)'."""
+    authors = ref.get("authors") or []
+    year = ref.get("year", "")
+    if not authors:
+        who = ref.get("title", "")
+    elif len(authors) == 1:
+        who = _surname(authors[0])
+    elif len(authors) == 2:
+        who = f"{_surname(authors[0])} & {_surname(authors[1])}"
+    else:
+        who = f"{_surname(authors[0])} et al."
+    return f"{who} ({year})" if year else who
 
 
 def load_problems(taxonomy: dict, references: dict, url) -> list[dict]:
     """Render content/problems/<id>.md and validate the front matter (see README)."""
     problems, errors = [], []
+    fam_by_id = {f["id"]: f["title"] for f in taxonomy["families"]}
     for f in sorted((ROOT / "content" / "problems").glob("*.md")):
         pid = f.stem
         try:
@@ -154,9 +183,25 @@ def load_problems(taxonomy: dict, references: dict, url) -> list[dict]:
         posed_by = [{"key": p["key"], "where": inline(p.get("where", ""))} for p in m["posed_by"]]
         # Every source that poses the problem is listed with the references, after the cited ones.
         refs = art.citations + [p["key"] for p in posed_by if p["key"] not in art.citations]
-        problems.append({"id": pid, "title": m["title"], "question": inline(m["question"]), "status": m["status"],
+        families = list(dict.fromkeys(taxonomy["topics"][t]["family"] for t in m["topics"]))
+        posed_summary = [_short_cite(references[p["key"]]) for p in posed_by]
+        posed_authors = [a for p in posed_by for a in (references[p["key"]].get("authors") or [])]
+        question_html = inline(m["question"])
+        search_parts = [
+            m["title"],
+            _plain(question_html, 1000),
+            PROBLEM_STATUS[m["status"]],
+            *posed_summary,
+            *posed_authors,
+            *(taxonomy["topics"][t]["title"] for t in m["topics"]),
+            *(taxonomy["topics"][t]["label"] for t in m["topics"]),
+            *(fam_by_id[fid] for fid in families),
+        ]
+        problems.append({"id": pid, "title": m["title"], "question": question_html, "status": m["status"],
                          "status_label": PROBLEM_STATUS[m["status"]], "topics": m["topics"],
-                         "posed_by": posed_by, "added": m["added"], "updated": m.get("updated", m["added"]),
+                         "families": families, "posed_by": posed_by, "posed_summary": posed_summary,
+                         "posed_authors": posed_authors, "search_text": " ".join(search_parts),
+                         "added": m["added"], "updated": m.get("updated", m["added"]),
                          "review": m.get("review", "draft"), "article": art, "refs": refs})
     if errors:
         raise BuildError("open problems:\n  " + "\n  ".join(errors))
@@ -214,19 +259,6 @@ def load_resources(path: Path, taxonomy: dict, references: dict, url) -> dict:
     for e in res.get("timeline", []):
         check(e, f"timeline {e['year']}")
         e["text_html"] = inline(e["text"], "resources")
-    seen_bench: set[str] = set()
-    for b in res.get("benchmarks", []):
-        check(b, f"benchmark '{b['name']}'")
-        base_id = "bench-" + re.sub(r"[^a-z0-9]+", "-", b["name"].lower()).strip("-")
-        bid = base_id
-        n = 2
-        while bid in seen_bench:
-            bid = f"{base_id}-{n}"
-            n += 1
-        seen_bench.add(bid)
-        b["id"] = bid
-        b["model_html"] = inline(b.get("model", ""), "resources")
-        b["target_html"] = inline(b.get("target", ""), "resources")
     if errors:
         raise BuildError("resources.yaml:\n  " + "\n  ".join(errors))
     return res
@@ -398,7 +430,8 @@ def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
             "k": "problem",
             "t": pr["title"],
             "s": f"{pr['status_label']} · {_plain(pr['question'], 150)}",
-            "m": " ".join([pr["status_label"], *(tlabel(t) for t in pr["topics"])]),
+            "m": " ".join([pr["status_label"], *pr["posed_summary"], *pr["posed_authors"],
+                           *(fam_by_id[fid] for fid in pr["families"]), *(tlabel(t) for t in pr["topics"])]),
             "u": url(f"open-problems/{pr['id']}/"),
         })
     for h in hamiltonians:
@@ -597,9 +630,16 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     articles = load_articles(taxonomy, references, url)
     problems = load_problems(taxonomy, references, url)
     problems_by_topic: dict[str, list[dict]] = {}
+    fam_problem_counts: dict[str, int] = {}
     for pr in problems:
         for t in pr["topics"]:
             problems_by_topic.setdefault(t, []).append(pr)
+        for fid in pr["families"]:
+            fam_problem_counts[fid] = fam_problem_counts.get(fid, 0) + 1
+    problem_families = [
+        {"id": f["id"], "title": f["title"], "count": fam_problem_counts[f["id"]]}
+        for f in taxonomy["families"] if f["id"] in fam_problem_counts
+    ]
     papers = load_papers(ROOT / "data" / "papers")
     totals_file = ROOT / "data" / "quality" / "quantph-totals.json"
     totals = json.loads(totals_file.read_text(encoding="utf-8")) if totals_file.exists() else None
@@ -630,8 +670,8 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     quality_file = ROOT / "data" / "quality" / "summary.yaml"
     quality = load_yaml(quality_file) if quality_file.exists() else None
     env.globals.update(articles=articles, problems=problems, problems_by_topic=problems_by_topic,
-                       groups_by_topic=groups_by_topic, hamiltonians=hamiltonians,
-                       hamiltonians_by_topic=hamiltonians_by_topic,
+                       problem_families=problem_families, groups_by_topic=groups_by_topic,
+                       hamiltonians=hamiltonians, hamiltonians_by_topic=hamiltonians_by_topic,
                        paper_stats=stats, selection=selection, quality=quality, tracked=tracked,
                        fmt_ref=lambda key: Markup(format_reference(references[key])),
                        references=references)

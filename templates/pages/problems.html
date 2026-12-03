@@ -11,7 +11,7 @@
 {% for s in ['open', 'partial', 'solved'] %}{% set _ = counts.update({s: problems | selectattr('status', 'equalto', s) | list | length}) %}{% endfor %}
 <section class="page-hero page-hero-compact">
   <div class="wrap">
-    <p class="eyebrow">{{ problems|length }} problems</p>
+    <p class="eyebrow">{{ problems|length }} problems · {{ problem_families|length }} areas · {{ problems_by_topic|length }} topics</p>
     <h1>Open problems</h1>
     <p class="lead">Specific, well-posed questions in quantum optimal control. Each one is stated precisely and
       comes with the paper that poses it, the known partial results and the references — in the spirit of the
@@ -28,7 +28,7 @@
     <label class="tracker-search">
       {{ icon('search') }}
       <span class="visually-hidden">Search open problems</span>
-      <input type="search" name="q" placeholder="Search problems, keywords, topics…" autocomplete="off">
+      <input type="search" name="q" placeholder="Search problems, authors, keywords, topics…" autocomplete="off">
     </label>
     <div class="problem-filter" role="group" aria-label="Status">
       <button type="button" class="problem-filter-btn" data-status="" aria-pressed="true">All <span>{{ problems|length }}</span></button>
@@ -46,14 +46,26 @@
         {% endfor %}
       </select>
     </label>
+    <button type="button" class="btn btn-ghost tracker-reset" data-problems-reset hidden>Clear</button>
   </form>
+
+  <div class="fm-legend problem-areas" role="group" aria-label="Area">
+    <button type="button" class="fm-fam problem-area-btn" data-area="" aria-pressed="true">All areas <span>{{ problems|length }}</span></button>
+    {% for f in problem_families %}
+    <button type="button" class="fm-fam problem-area-btn" data-area="{{ f.id }}" style="--fam: var(--fam-{{ f.id }})" aria-pressed="false">
+      <span class="fam-dot" aria-hidden="true"></span>{{ f.title }} <span>{{ f.count }}</span>
+    </button>
+    {% endfor %}
+  </div>
+
   <p class="tracker-status" role="status" aria-live="polite" data-problems-status>{{ problems|length }} problems.</p>
 
   <ol class="problem-list" data-problems-list>
     {% for pr in problems %}
-    <li class="problem-card card" data-status="{{ pr.status }}" data-topics="{{ pr.topics | join(' ') }}">
+    <li class="problem-card card" data-status="{{ pr.status }}" data-families="{{ pr.families | join(' ') }}" data-topics="{{ pr.topics | join(' ') }}" data-search="{{ pr.search_text }}">
       <div class="problem-card-head">
         {{ problem_status(pr.status) }}
+        <span class="problem-posed">Posed by {{ pr.posed_summary | join('; ') }}</span>
       </div>
       <h2 class="problem-card-title"><a href="{{ url('open-problems/' ~ pr.id ~ '/') }}">{{ pr.title }}</a></h2>
       <p class="problem-card-question">{{ pr.question }}</p>

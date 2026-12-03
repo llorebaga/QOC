@@ -174,4 +174,55 @@
     svg.appendChild(el("text", { x: x1 + 12, y: yMid + 4 }, "t"));
     svg.appendChild(el("text", { x: x1, y: yMid + 20, "text-anchor": "middle" }, "T"));
   });
+
+  /* ------------------------------------------------------------ TOC scroll-spy */
+  document.querySelectorAll(".toc").forEach((nav) => {
+    const items = [...nav.querySelectorAll('a[href^="#"]')].map((link) => {
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      return { link, target: document.getElementById(id) };
+    }).filter((item) => item.target);
+    if (!items.length) return;
+
+    let ticking = false;
+    const setActive = (activeLink) => {
+      for (const { link } of items) {
+        const on = link === activeLink;
+        link.classList.toggle("is-current", on);
+        if (on) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    const update = () => {
+      ticking = false;
+      const header = document.querySelector(".site-header");
+      const offset = (header ? header.offsetHeight : 64) + 36;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(items[items.length - 1].link);
+        return;
+      }
+      let current = items[0].link;
+      for (const { link, target } of items) {
+        if (target.getBoundingClientRect().top <= offset) current = link;
+        else break;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("hashchange", onScroll);
+    for (const { link } of items) {
+      link.addEventListener("click", () => {
+        setActive(link);
+        requestAnimationFrame(update);
+      });
+    }
+    update();
+  });
 })();

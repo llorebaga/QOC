@@ -109,7 +109,28 @@ understand any area; an expert can use it as a quick reference.
       feedback (solved; Combes et al. 2010 / Combes & Wiseman 2011)
 - [x] Keyword search on `/open-problems/`, related-problems sidebar, Atom feed (`/open-problems/feed.xml`), and
       "propose a problem" route (2026-11-23)
-- [ ] More problems (candidates in the Notes below)
+- [x] Twelve more (2026-12-03), expanding the section to 24 problems (9 open, 11 partial, 4 solved) across all
+      10 taxonomy families and 36 topics, plus area/family filter pills, posing-paper provenance on cards, and
+      TOC scroll-spy — *awaiting review*:
+      non-Markovian vs. Markovian reachable sets (open; Glaser et al. 2015 / Koch 2016 / Koch et al. 2022),
+      whether many-body control in the thermodynamic limit requires cooling (open; Koch et al. 2022),
+      adiabatic simultaneous operator controllability of ensembles (open; Koch et al. 2022),
+      global optimality and tractability of coherent quantum LQG feedback control (open; Nurdin–James–Petersen 2009 /
+      Vladimirov–Petersen 2013),
+      sample complexity of model-free RL in quantum-observable environments (open; Sivak et al. 2022),
+      Heisenberg-limited Hamiltonian learning without short-time or fast interleaved control (partial; Huang et al. 2023 /
+      Bakshi et al. 2024 / Shin–Lee–Oh 2026),
+      Heisenberg-limited noisy quantum metrology without noiseless ancillas or full QEC (partial; Zhou et al. 2018 /
+      Zhou 2024 / Liu–Yang 2025),
+      characterizing achievable multivariate composite pulses and M-QSP (partial; Low–Yoder–Chuang 2016 / Rossi–Chuang 2022 /
+      Mori–Mizuta–Fujii 2024 / Ito et al. 2026),
+      computability and certified global optimization complexity of QOC (partial; Bondar–Pechen 2020 / Bondar et al. 2025),
+      generic pure states as unique steady states of quasi-local dissipative dynamics (partial; Karuvade et al. 2018),
+      traversing many-body quantum phase transitions with local counterdiabatic driving (partial; Guéry-Odelin et al. 2019 /
+      Claeys et al. 2019 / Balducci et al. 2026), and
+      bias-preserving CNOT gates in finite-level vs. bosonic qubits (solved; Aliferis–Preskill 2008 / Guillaud–Mirrahimi 2019 /
+      Puri et al. 2020)
+- [ ] Expert review of the 24 problems and continued curation as new results appear
 
 ## ✅ Phase 6 — Resources & Hardware Hamiltonians (built 2026-10-14, extended 2026-11-23)
 
@@ -144,11 +165,9 @@ understand any area; an expert can use it as a quick reference.
 - **Early publication:** the repository was made public and the site deployed on 2026-10-14, before the rest of
   Phase 7 (licences, contribution guide, SEO, accessibility audit), which is still to do.
 - **No Node toolchain:** the build is pure Python so that it runs anywhere with `pip install`.
-- **Open problems — candidates to verify next** (each needs a paper that poses it): minimal number of controls for
-  ensemble controllability with several unknown parameters (Koch et al. 2022, §2.3); simultaneous *operator*
-  controllability with adiabatic methods (ibid., §2.2.5); reachable sets of non-Markovian vs Markovian open systems
-  (ibid., §2.3); controllability criteria under thermodynamically consistent dissipation beyond the switchable-bath
-  model (ibid., §5); whether many-body control requires cooling (ibid., §2.3, conjecture after Il'in & Lychkovskiy 2021).
+- **Open problems — remaining candidates to verify next** (each needs a paper that poses it): minimal number of controls
+  for ensemble controllability with several unknown parameters (Koch et al. 2022, §2.3); controllability criteria under
+  thermodynamically consistent dissipation beyond the switchable-bath model (ibid., §5).
 - **Open problems — checked and rejected (2026-10-14), so they are not re-researched:** O(D) vs O(D²) speed-up of
   feedback purification of qudits (Combes et al. 2010) — solved, O(D²), Combes & Wiseman PRX 2011 *(added as a solved
   entry on 2026-11-23)*; linear-time GZZ gates (Baßler–Heinrich–Kliesch 2024, Conjecture 16) — Garcia de Andoin & Sanz

@@ -94,7 +94,7 @@ software:
         lang: Python
         what: The Quantum Toolbox in Python — closed and open dynamics, the basis of many control packages.
         topics: [propagation-methods, open-system-control]
-        refs: [johansson2012qutip, lambert2026qutip5]
+        refs: [johansson2012qutip, johansson2013qutip, lambert2026qutip5]
       - name: QuantumToolbox.jl
         url: https://github.com/qutip/QuantumToolbox.jl
         lang: Julia

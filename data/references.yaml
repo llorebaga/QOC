@@ -10242,3 +10242,512 @@ meyer2026surrogation:
   doi: 10.1103/l9bp-dccf
   arxiv: '2507.06344'
 
+wu2007kraus:
+  type: article
+  title: Controllability of open quantum systems with Kraus-map dynamics
+  authors:
+  - Rong Wu
+  - Alexander Pechen
+  - Constantin Brif
+  - Herschel Rabitz
+  journal: 'J. Phys. A: Math. Theor.'
+  volume: '40'
+  pages: 5681-5693
+  year: 2007
+  doi: 10.1088/1751-8113/40/21/015
+  arxiv: quant-ph/0611215
+
+mirkin2019entangling:
+  type: article
+  title: Entangling protocols due to non-Markovian dynamics
+  authors:
+  - Nicolás Mirkin
+  - Pablo Poggi
+  - Diego Wisniacki
+  journal: Phys. Rev. A
+  volume: '99'
+  pages: '020301'
+  year: 2019
+  doi: 10.1103/physreva.99.020301
+
+ilin2021thermal:
+  type: article
+  title: Quantum speed limit for thermal states
+  authors:
+  - Nikolai Il'in
+  - Oleg Lychkovskiy
+  journal: Phys. Rev. A
+  volume: '103'
+  pages: '062204'
+  year: 2021
+  doi: 10.1103/physreva.103.062204
+  arxiv: '2005.06416'
+
+dann2021inertial:
+  type: article
+  title: 'Inertial Theorem: Overcoming the quantum adiabatic limit'
+  authors:
+  - Roie Dann
+  - Ronnie Kosloff
+  journal: Phys. Rev. Research
+  volume: '3'
+  pages: '013064'
+  year: 2021
+  doi: 10.1103/physrevresearch.3.013064
+  arxiv: '1810.12094'
+
+hamerly2013lqg:
+  type: article
+  title: Coherent controllers for optical-feedback cooling of quantum oscillators
+  authors:
+  - Ryan Hamerly
+  - Hideo Mabuchi
+  journal: Phys. Rev. A
+  volume: '87'
+  pages: 013815
+  year: 2013
+  doi: 10.1103/physreva.87.013815
+  arxiv: '1206.2688'
+
+vladimirov2013filtering:
+  type: preprint
+  title: Coherent Quantum Filtering for Physically Realizable Linear Quantum Plants
+  authors:
+  - Igor G. Vladimirov
+  - Ian R. Petersen
+  year: 2013
+  arxiv: '1301.3154'
+
+vladimirov2020homotopy:
+  type: preprint
+  title: A homotopy approach to coherent quantum LQG control synthesis using discounted performance criteria
+  authors:
+  - Igor G. Vladimirov
+  - Ian R. Petersen
+  year: 2020
+  arxiv: '2002.02443'
+
+porotti2022deep:
+  type: article
+  title: Deep Reinforcement Learning for Quantum State Preparation with Weak Nonlinear Measurements
+  authors:
+  - Riccardo Porotti
+  - Antoine Essig
+  - Benjamin Huard
+  - Florian Marquardt
+  journal: Quantum
+  volume: '6'
+  pages: '747'
+  year: 2022
+  doi: 10.22331/q-2022-06-28-747
+  arxiv: '2107.08816'
+
+huang2023heisenberg:
+  type: article
+  title: Learning Many-Body Hamiltonians with Heisenberg-Limited Scaling
+  authors:
+  - Hsin-Yuan Huang
+  - Yu Tong
+  - Di Fang
+  - Yuan Su
+  journal: Phys. Rev. Lett.
+  volume: '130'
+  pages: '200403'
+  year: 2023
+  doi: 10.1103/physrevlett.130.200403
+  arxiv: '2210.03030'
+
+dutkiewicz2024advantage:
+  type: article
+  title: The advantage of quantum control in many-body Hamiltonian learning
+  authors:
+  - Alicja Dutkiewicz
+  - Thomas E. O'Brien
+  - Thomas Schuster
+  journal: Quantum
+  volume: '8'
+  pages: '1537'
+  year: 2024
+  doi: 10.22331/q-2024-11-26-1537
+  arxiv: '2304.07172'
+
+hu2025ansatzfree:
+  type: article
+  title: Ansatz-Free Hamiltonian Learning with Heisenberg-Limited Scaling
+  authors:
+  - Hong-Ye Hu
+  - Muzhou Ma
+  - Weiyuan Gong
+  - Qi Ye
+  - Yu Tong
+  - Steven T. Flammia
+  - Susanne F. Yelin
+  journal: PRX Quantum
+  volume: '6'
+  pages: '040315'
+  year: 2025
+  doi: 10.1103/j7b8-pb77
+  arxiv: '2502.11900'
+
+brahmachari2026static:
+  type: preprint
+  title: Learning Hamiltonians in the Heisenberg limit with static single-qubit fields
+  authors:
+  - Shrigyan Brahmachari
+  - Shuchen Zhu
+  - Iman Marvian
+  - Yu Tong
+  year: 2026
+  arxiv: '2601.10380'
+
+shin2026shorttime:
+  type: article
+  title: Heisenberg-Limited Hamiltonian Learning Without Short-Time Control
+  authors:
+  - Myeongjin Shin
+  - Junseo Lee
+  - Changhun Oh
+  journal: PRX Quantum
+  volume: '7'
+  pages: '043011'
+  year: 2026
+  doi: 10.1103/kjvf-jgqj
+  arxiv: '2604.27838'
+
+zhou2024restricted:
+  type: article
+  title: Limits of Noisy Quantum Metrology with Restricted Quantum Controls
+  authors:
+  - Sisi Zhou
+  journal: Phys. Rev. Lett.
+  volume: '133'
+  pages: '170801'
+  year: 2024
+  doi: 10.1103/physrevlett.133.170801
+  arxiv: '2402.18765'
+
+zhou2024ancillafree:
+  type: article
+  title: Achieving metrological limits using ancilla-free quantum error-correcting codes
+  authors:
+  - Sisi Zhou
+  - Argyris Giannisis Manes
+  - Liang Jiang
+  journal: Phys. Rev. A
+  volume: '109'
+  pages: '042406'
+  year: 2024
+  doi: 10.1103/physreva.109.042406
+  arxiv: '2303.00881'
+
+ilin2021adiabatic:
+  type: article
+  title: Adiabatic theorem for closed quantum systems initialized at finite temperature
+  authors:
+  - Nikolai Il‘in
+  - Anastasia Aristova
+  - Oleg Lychkovskiy
+  journal: Phys. Rev. A
+  volume: '104'
+  pages: L030202
+  year: 2021
+  doi: 10.1103/physreva.104.l030202
+  arxiv: '2002.02947'
+
+bakshi2024structure:
+  type: proceedings
+  title: Structure Learning of Hamiltonians from Real-Time Evolution
+  authors:
+  - Ainesh Bakshi
+  - Allen Liu
+  - Ankur Moitra
+  - Ewin Tang
+  booktitle: 2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS)
+  pages: 1037-1050
+  year: 2024
+  doi: 10.1109/focs61266.2024.00069
+  arxiv: '2405.00082'
+
+liu2025ancillafree:
+  type: article
+  title: Heisenberg-Limited Quantum Metrology without Ancillae
+  authors:
+  - Qiushi Liu
+  - Yuxiang Yang
+  journal: Phys. Rev. Lett.
+  volume: '135'
+  pages: '140801'
+  year: 2025
+  doi: 10.1103/vmd7-twd5
+  arxiv: '2403.04585'
+
+zeng2026zeno:
+  type: preprint
+  title: Achieving Heisenberg limit under noisy conditions with quantum Zeno dynamics and dynamical decoupling
+  authors:
+  - Ke Zeng
+  - Bakmou Lahcen
+  - Yu Jiang
+  - Kok Chuan Tan
+  year: 2026
+  arxiv: '2606.13205'
+
+low2014composite:
+  type: article
+  title: Optimal arbitrarily accurate composite pulse sequences
+  authors:
+  - Guang Hao Low
+  - Theodore J. Yoder
+  - Isaac L. Chuang
+  journal: Phys. Rev. A
+  volume: '89'
+  pages: '022341'
+  year: 2014
+  doi: 10.1103/physreva.89.022341
+  arxiv: '1307.2211'
+
+rossi2022mqsp:
+  type: article
+  title: 'Multivariable quantum signal processing (M-QSP): prophecies of the two-headed oracle'
+  authors:
+  - Zane M. Rossi
+  - Isaac L. Chuang
+  journal: Quantum
+  volume: '6'
+  pages: '811'
+  year: 2022
+  doi: 10.22331/q-2022-09-20-811
+  arxiv: '2205.06261'
+
+nemeth2023mqsp:
+  type: preprint
+  title: On variants of multivariate quantum signal processing and their characterizations
+  authors:
+  - Balázs Németh
+  - Blanka Kövér
+  - Boglárka Kulcsár
+  - Roland Botond Miklósi
+  - András Gilyén
+  year: 2023
+  arxiv: '2312.09072'
+
+mori2024mqsp:
+  type: article
+  title: 'Comment on "Multivariable quantum signal processing (M-QSP): prophecies of the two-headed oracle"'
+  authors:
+  - Hitomi Mori
+  - Kaoru Mizuta
+  - Keisuke Fujii
+  journal: Quantum
+  volume: '8'
+  pages: '1512'
+  year: 2024
+  doi: 10.22331/q-2024-10-29-1512
+  arxiv: '2310.00918'
+
+laneve2025mqsp:
+  type: article
+  title: On multivariate polynomials achievable with quantum signal processing
+  authors:
+  - Lorenzo Laneve
+  - Stefan Wolf
+  journal: Quantum
+  volume: '9'
+  pages: '1641'
+  year: 2025
+  doi: 10.22331/q-2025-02-20-1641
+  arxiv: '2407.20823'
+
+ito2026mqsp:
+  type: article
+  title: Polynomial time constructive decision algorithm for multivariable quantum signal processing
+  authors:
+  - Yuki Ito
+  - Hitomi Mori
+  - Kazuki Sakamoto
+  - Keisuke Fujii
+  journal: Quantum
+  volume: '10'
+  pages: '2102'
+  year: 2026
+  doi: 10.22331/q-2026-05-12-2102
+  arxiv: '2410.02332'
+
+ticozzi2012stabilizing:
+  type: article
+  title: Stabilizing entangled states with quasi-local quantum dynamical semigroups
+  authors:
+  - Francesco Ticozzi
+  - Lorenza Viola
+  journal: Phil. Trans. R. Soc. A.
+  volume: '370'
+  pages: 5259-5269
+  year: 2012
+  doi: 10.1098/rsta.2011.0485
+  arxiv: '1112.4860'
+
+johnson2017exact:
+  type: article
+  title: Exact stabilization of entangled states in finite time by dissipative quantum circuits
+  authors:
+  - Peter D. Johnson
+  - Francesco Ticozzi
+  - Lorenza Viola
+  journal: Phys. Rev. A
+  volume: '96'
+  pages: 012308
+  year: 2017
+  doi: 10.1103/physreva.96.012308
+  arxiv: '1703.06183'
+
+karuvade2019uniquely:
+  type: article
+  title: Uniquely determined pure quantum states need not be unique ground states of quasi-local Hamiltonians
+  authors:
+  - Salini Karuvade
+  - Peter D. Johnson
+  - Francesco Ticozzi
+  - Lorenza Viola
+  journal: Phys. Rev. A
+  volume: '99'
+  pages: '062104'
+  year: 2019
+  doi: 10.1103/physreva.99.062104
+  arxiv: '1902.09481'
+
+balducci2026traversable:
+  type: preprint
+  title: (Non-)Traversable Quantum Phase Transitions
+  authors:
+  - Federico Balducci
+  - Paul M. Schindler
+  - Andrea Solfanelli
+  - Marin Bukov
+  year: 2026
+  arxiv: '2605.31472'
+
+orfi2026efficient:
+  type: preprint
+  title: Efficient local counterdiabatic driving
+  authors:
+  - Alev Orfi
+  - Dries Sels
+  year: 2026
+  arxiv: '2611.36406'
+
+aliferis2008fault:
+  type: article
+  title: Fault-tolerant quantum computation against biased noise
+  authors:
+  - Panos Aliferis
+  - John Preskill
+  journal: Phys. Rev. A
+  volume: '78'
+  pages: '052331'
+  year: 2008
+  doi: 10.1103/physreva.78.052331
+  arxiv: '0710.1301'
+
+guillaud2019repetition:
+  type: article
+  title: Repetition Cat Qubits for Fault-Tolerant Quantum Computation
+  authors:
+  - Jérémie Guillaud
+  - Mazyar Mirrahimi
+  journal: Phys. Rev. X
+  volume: '9'
+  pages: '041053'
+  year: 2019
+  doi: 10.1103/physrevx.9.041053
+  arxiv: '1904.09474'
+
+cong2022hardware:
+  type: article
+  title: Hardware-Efficient, Fault-Tolerant Quantum Computation with Rydberg Atoms
+  authors:
+  - Iris Cong
+  - Harry Levine
+  - Alexander Keesling
+  - Dolev Bluvstein
+  - Sheng-Tao Wang
+  - Mikhail D. Lukin
+  journal: Phys. Rev. X
+  volume: '12'
+  pages: 021049
+  year: 2022
+  doi: 10.1103/physrevx.12.021049
+  arxiv: '2105.13501'
+
+martinez2026biased:
+  type: article
+  title: Leveraging biased noise for more efficient quantum error correction at the circuit level with
+    two-level qubits
+  authors:
+  - Josu Etxezarreta Martinez
+  - Paul Schnabl
+  - Javier Oliva del Moral
+  - Reza Dastbasteh
+  - Pedro M. Crespo
+  - Ruben M. Otxoa
+  journal: Phys. Rev. Applied
+  volume: '25'
+  pages: '014021'
+  year: 2026
+  doi: 10.1103/q7w6-nljp
+
+low2016qsp:
+  type: article
+  title: Methodology of Resonant Equiangular Composite Quantum Gates
+  authors:
+  - Guang Hao Low
+  - Theodore J. Yoder
+  - Isaac L. Chuang
+  journal: Phys. Rev. X
+  volume: '6'
+  pages: '041067'
+  year: 2016
+  doi: 10.1103/physrevx.6.041067
+
+karuvade2018generic:
+  type: article
+  title: Generic pure quantum states as steady states of quasi-local dissipative dynamics
+  authors:
+  - Salini Karuvade
+  - Peter D Johnson
+  - Francesco Ticozzi
+  - Lorenza Viola
+  journal: 'J. Phys. A: Math. Theor.'
+  volume: '51'
+  pages: '145304'
+  year: 2018
+  doi: 10.1088/1751-8121/aaad1a
+  arxiv: '1711.11142'
+
+pechen2023environment:
+  type: article
+  title: 'Quantum Control by the Environment: Turing Uncomputability, Optimization over Stiefel Manifolds,
+    Reachable Sets, and Incoherent GRAPE'
+  authors:
+  - A. N. Pechen
+  journal: Russ Microelectron
+  volume: '52'
+  pages: S419-S423
+  year: 2023
+  doi: 10.1134/s1063739723600826
+  arxiv: '2403.13461'
+
+song2026coherentlqg:
+  type: article
+  title: Evolutionary Optimization-Based Design of LQG Controllers in Quantum Coherent Feedback
+  authors:
+  - Chunxiang Song
+  - Yanan Liu
+  - Guofeng Zhang
+  - Huadong Mo
+  - Daoyi Dong
+  journal: IEEE Trans. Cybern.
+  volume: '56'
+  pages: 2791-2804
+  year: 2026
+  doi: 10.1109/tcyb.2026.3651242
+

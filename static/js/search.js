@@ -97,7 +97,10 @@
       papersLink.textContent = "Search all tracked papers →";
     }
 
-    if (!index) return;
+    if (!index) {
+      if (!loading) loadIndex().then(render);
+      return;
+    }
     if (!raw) {
       active = -1;
       status.textContent = "Try “GRAPE”, “barren plateaus”, “Rydberg”, “QuTiP”, “Lindblad”…";
