@@ -16,12 +16,13 @@
     topic: "Topic",
     problem: "Open problem",
     hamiltonian: "Hamiltonian",
+    leaderboard: "Leaderboard",
     group: "Group",
     glossary: "Glossary",
     software: "Software",
     reading: "Reading",
   };
-  const KIND_PRIORITY = { topic: 7, problem: 6, hamiltonian: 5, group: 4, glossary: 3, software: 2, reading: 1 };
+  const KIND_PRIORITY = { topic: 8, problem: 7, hamiltonian: 6, leaderboard: 5, group: 4, glossary: 3, software: 2, reading: 1 };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

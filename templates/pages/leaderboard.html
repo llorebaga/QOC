@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}QOC Leaderboard — QOC{% endblock %}
+{% block description %}{{ section.summary }}{% endblock %}
+
+{% block main %}
+<section class="page-hero page-hero-compact">
+  <div class="wrap">
+    <p class="eyebrow">QOCBench v{{ leaderboard.version }} · {{ leaderboard.suites.nominal|length }} nominal · {{ leaderboard.suites.robust|length }} robust · {{ leaderboard.suites.closed_loop|length }} closed-loop · {{ leaderboard.suites.open_system|length }} open-system</p>
+    <h1>QOC Leaderboard</h1>
+    <p class="lead">Equal-budget, independently verified rankings of quantum optimal control algorithms across
+      {{ leaderboard.architectures|length }} hardware architectures — paired with differential-polynomial (DNPO)
+      physical speed-limit and reachability certificates.</p>
+    <p class="tracker-links">
+      <a href="{{ url('leaderboard/data.json') }}" download>Download dataset (JSON)</a>
+      <a href="{{ url('hamiltonians/') }}">Hardware Hamiltonians</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#submit-solver">Submit a solver</a>
+    </p>
+  </div>
+</section>
+
+<div class="wrap lb" data-lb data-base="{{ url('') }}">
+  <section class="lb-stats" aria-label="Benchmark overview">
+    <div class="card lb-stat">
+      <span class="lb-stat-label">Catalog tasks</span>
+      <span class="lb-stat-val">{{ leaderboard.tasks|length }}</span>
+      <span class="lb-stat-sub">{{ leaderboard.architectures|length }} architectures · 5 evaluation tracks</span>
+    </div>
+    <div class="card lb-stat">
+      <span class="lb-stat-label">Reference methods</span>
+      <span class="lb-stat-val">{{ leaderboard.solvers|length }}</span>
+      <span class="lb-stat-sub">Open-loop, robust, Lindblad &amp; closed-loop</span>
+    </div>
+    <div class="card lb-stat">
+      <span class="lb-stat-label">Budget protocol</span>
+      <span class="lb-stat-val">{{ leaderboard.budgets[0] }}–{{ "{:,}".format(leaderboard.budgets[-1]|int) }} PE</span>
+      <span class="lb-stat-sub">Closed-loop: 400 queries × 2,000 shots</span>
+    </div>
+    <div class="card lb-stat">
+      <span class="lb-stat-label">DNPO certificates</span>
+      <span class="lb-stat-val">{{ leaderboard.certificates.mintime|length }} bounds</span>
+      <span class="lb-stat-sub">{{ leaderboard.certificates.envelopes|length }} reachability envelopes</span>
+    </div>
+  </section>
+
+  <section class="card lb-finder" aria-labelledby="lb-finder-title">
+    <div class="lb-finder-head">
+      <h2 id="lb-finder-title">Find the best method</h2>
+      <p>Choose a platform, task, and operating regime for the top verified QOC algorithm and runnable command.</p>
+    </div>
+    <div class="lb-finder-controls">
+      <div class="lb-field">
+        <label for="lb-f-regime">Regime</label>
+        <select id="lb-f-regime" data-f-regime>
+          <option value="nominal">Nominal (fixed horizon)</option>
+          <option value="robust">Robust (static drift)</option>
+          <option value="colored">Colored noise (1/f &amp; OU)</option>
+          <option value="closed-loop">Closed-loop calibration</option>
+          <option value="mintime">Minimal time (ε = 10⁻⁴)</option>
+          <option value="open-system">Open system (Lindblad)</option>
+        </select>
+      </div>
+      <div class="lb-field">
+        <label for="lb-f-arch">Architecture</label>
+        <select id="lb-f-arch" data-f-arch></select>
+      </div>
+      <div class="lb-field">
+        <label for="lb-f-task">Task / gate</label>
+        <select id="lb-f-task" data-f-task></select>
+      </div>
+      <div class="lb-field">
+        <label for="lb-f-budget">Budget</label>
+        <select id="lb-f-budget" data-f-budget></select>
+      </div>
+    </div>
+    <div class="lb-finder-out">
+      <div class="lb-winner-box" data-f-winner aria-live="polite"></div>
+      <div class="lb-code-box" data-f-codebox>
+        <div class="ham-code-head">
+          <div class="problem-filter" role="tablist" aria-label="Snippet language">
+            <button type="button" class="problem-filter-btn" role="tab" data-f-lang="cli" aria-selected="true" aria-pressed="true">CLI</button>
+            <button type="button" class="problem-filter-btn" role="tab" data-f-lang="python" aria-selected="false" aria-pressed="false">Python</button>
+          </div>
+          <button type="button" class="demo-preset" data-copy-target="[data-f-code-active]">Copy</button>
+        </div>
+        <pre class="ham-code"><code data-f-code-active></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <nav class="problem-filter lb-tabs" role="tablist" aria-label="Benchmark tracks" data-lb-tabs>
+    <button type="button" class="problem-filter-btn" role="tab" data-track="nominal" aria-selected="true" aria-pressed="true">Nominal <span>{{ leaderboard.suites.nominal|length }}</span></button>
+    <button type="button" class="problem-filter-btn" role="tab" data-track="robust" aria-selected="false" aria-pressed="false">Robust &amp; colored <span>{{ leaderboard.suites.robust|length }}</span></button>
+    <button type="button" class="problem-filter-btn" role="tab" data-track="closed-loop" aria-selected="false" aria-pressed="false">Closed-loop <span>{{ leaderboard.suites.closed_loop|length }}</span></button>
+    <button type="button" class="problem-filter-btn" role="tab" data-track="mintime" aria-selected="false" aria-pressed="false">Min-time &amp; DNPO <span>{{ leaderboard.suites.mintime|length }}</span></button>
+    <button type="button" class="problem-filter-btn" role="tab" data-track="open-system" aria-selected="false" aria-pressed="false">Open-system <span>{{ leaderboard.suites.open_system|length }}</span></button>
+  </nav>
+
+  <!-- 1. Nominal Class -->
+  <section class="lb-panel" data-panel="nominal" role="tabpanel" aria-label="Nominal class">
+    <div class="lb-controls-row">
+      <span class="lb-controls-label">Budget (PE)</span>
+      <div class="problem-filter" role="group" aria-label="PE budget" data-nom-budgets></div>
+      <span class="lb-controls-label">Objective</span>
+      <label class="trends-add">
+        <span class="visually-hidden">Objective</span>
+        <select data-nom-obj></select>
+      </label>
+    </div>
+    <div class="problem-filter" role="group" aria-label="Architecture filter" data-nom-archs style="width:fit-content;max-width:100%;"></div>
+
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Overall ranking <span class="muted" data-nom-count></span></h2>
+        <p>Click a column header to sort, or click a solver row to highlight its Dolan–Moré curve below.</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-nom-summary></table>
+      </div>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h3>Dolan–Moré performance profile</h3>
+        <p>Fraction of selected tasks where a solver stays within factor τ of the best verified infidelity.</p>
+      </div>
+      <ul class="lb-legend" data-dm-legend></ul>
+      <div class="lb-chart-wrap" data-dm-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 310" data-dm-svg role="img" aria-label="Dolan-More performance profile"></svg>
+        <div class="chart-tip trends-tip" hidden data-dm-tip></div>
+      </div>
+    </div>
+
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h3>Task × solver matrix</h3>
+        <div class="problem-filter" role="group" aria-label="Evaluation view" data-nom-view>
+          <button type="button" class="problem-filter-btn" data-view="verified" aria-pressed="true">Verified (lifted)</button>
+          <button type="button" class="problem-filter-btn" data-view="design" aria-pressed="false">Design (training)</button>
+        </div>
+      </div>
+      <p class="muted trends-note">Hover any cell for seed min–max range and truncation-lift ratio. Cells marked <strong>▲</strong> jump by ≥10× when re-simulated on the larger verification Hilbert space.</p>
+      <div class="trends-table-wrap">
+        <table class="trends-table lb-matrix" data-nom-matrix></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Robust & Colored Noise -->
+  <section class="lb-panel" data-panel="robust" role="tabpanel" aria-label="Robust and colored noise" hidden>
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Static held-out robustness (3,000 PE)</h2>
+        <p>Median sealed-split infidelity over 3 seeds (public evaluation seed <code>{{ leaderboard.public_eval_seed }}</code>) under locked nominal virtual-Z frames.</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-rob-summary></table>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table lb-matrix" data-rob-matrix></table>
+      </div>
+      <p class="muted trends-note" data-rob-footnote></p>
+    </div>
+
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Time-correlated 1/f<sup>α</sup> &amp; Ornstein–Uhlenbeck noise (3,000 PE)</h2>
+        <p>Nominal GRAPE, static ensemble GRAPE-robust, and O(1)-cost toggling-frame GRAPE-FF evaluated on colored trajectories.</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-col-table></table>
+      </div>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h2>Out-of-box sensitivity (0.5× – 2.0×)</h2>
+        <p>Held-out static infidelity as the test noise box scales relative to the nominal 1.0× training specification.</p>
+      </div>
+      <div class="problem-filter" role="group" aria-label="Select robust task" data-oob-tasks style="width:fit-content;max-width:100%;"></div>
+      <ul class="lb-legend" data-oob-legend></ul>
+      <div class="lb-chart-wrap" data-oob-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 300" data-oob-svg role="img" aria-label="Out-of-box noise sensitivity curves"></svg>
+        <div class="chart-tip trends-tip" hidden data-oob-tip></div>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-oob-table></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Closed-Loop Calibration -->
+  <section class="lb-panel" data-panel="closed-loop" role="tabpanel" aria-label="Closed-loop calibration" hidden>
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Headline closed-loop calibration (f = +0.70)</h2>
+        <p>True noiseless infidelity on the hidden mismatched device after 400 noisy queries × 2,000 shots (3 seeds).</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-cl-summary></table>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table lb-matrix" data-cl-matrix></table>
+      </div>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h2>Hidden mismatch-range sweep</h2>
+        <p>Positive mismatch fractions +0.25 to +1.25 (left) and reversed sign −0.70 (right, exposing the Rydberg speed-limit wall under negative Rabi drift).</p>
+      </div>
+      <div class="problem-filter" role="group" aria-label="Select closed-loop platform" data-cl-tasks style="width:fit-content;max-width:100%;"></div>
+      <ul class="lb-legend" data-cl-legend></ul>
+      <div class="lb-chart-wrap" data-cl-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 300" data-cl-svg role="img" aria-label="Closed-loop mismatch sensitivity sweep"></svg>
+        <div class="chart-tip trends-tip" hidden data-cl-tip></div>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-cl-sweep-table></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Minimal Time & DNPO Certificates -->
+  <section class="lb-panel" data-panel="mintime" role="tabpanel" aria-label="Minimal time and DNPO certificates" hidden>
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Minimal-time bracket vs. DNPO lower bounds</h2>
+        <p>Shortest verified duration T* achieving 1−F ≤ 10⁻⁴ (1,000 PE/trial, ≥2/3 seeds reached) compared against proven lower bounds T<sub>cert</sub> (arXiv:{{ leaderboard.certificate_arxiv }}).</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-mt-table></table>
+      </div>
+      <details class="chart-table">
+        <summary>Show all 7 solvers per task</summary>
+        <div class="trends-table-wrap" style="margin-top:10px;">
+          <table class="trends-table lb-matrix" data-mt-all></table>
+        </div>
+      </details>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h3>Normalized speed-limit bracket (T / T<sub>0</sub>)</h3>
+        <p>Shaded amber region [0, T<sub>cert</sub> / T<sub>0</sub>] is certified physically unreachable by any admissible pulse under the stated reduction.</p>
+      </div>
+      <ul class="lb-legend" data-mt-legend></ul>
+      <div class="lb-chart-wrap" data-mt-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 290" data-mt-svg role="img" aria-label="Normalized minimal-time speed-limit brackets"></svg>
+        <div class="chart-tip trends-tip" hidden data-mt-tip></div>
+      </div>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h3>Finite-horizon reachability envelopes</h3>
+        <p>Certified fidelity upper bound Φ<sub>cert</sub>(T) ≥ Φ*(T) (shaded region above is infeasible) versus achieved median solver fidelities.</p>
+      </div>
+      <div class="problem-filter" role="group" aria-label="Select reachability envelope" data-env-btns style="width:fit-content;max-width:100%;"></div>
+      <ul class="lb-legend" data-env-legend></ul>
+      <div class="lb-chart-wrap" data-env-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 310" data-env-svg role="img" aria-label="Finite-horizon DNPO reachability envelope"></svg>
+        <div class="chart-tip trends-tip" hidden data-env-tip></div>
+      </div>
+      <p class="muted trends-note" data-env-note></p>
+    </div>
+  </section>
+
+  <!-- 5. Open-System (Lindblad) -->
+  <section class="lb-panel" data-panel="open-system" role="tabpanel" aria-label="Open-system Lindblad" hidden>
+    <div class="lb-section">
+      <div class="lb-section-head">
+        <h2>Closed-system vs. Lindblad-adjoint GRAPE (3,000 PE)</h2>
+        <p>Exact Lindblad channel infidelity comparing unitary GRAPE against O(D³) Strang-split Lindblad-adjoint GRAPE-open across {{ leaderboard.suites.open_system|length }} dissipative tasks.</p>
+      </div>
+      <div class="trends-table-wrap">
+        <table class="trends-table" data-open-table></table>
+      </div>
+    </div>
+
+    <div class="card lb-chart-card">
+      <div class="lb-section-head">
+        <h3>Lindblad infidelity comparison (log scale)</h3>
+        <p>Lower is better; ratio labels report GRAPE / GRAPE-open error reduction.</p>
+      </div>
+      <div class="lb-chart-wrap" data-open-wrap>
+        <svg class="lb-svg" viewBox="0 0 840 340" data-open-svg role="img" aria-label="Closed versus Lindblad-adjoint GRAPE infidelity comparison"></svg>
+        <div class="chart-tip trends-tip" hidden data-open-tip></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lb-footer-grid" aria-label="Methodology and submissions">
+    <article class="card lb-info-card" id="methodology">
+      <h2>Methodology &amp; fairness rules</h2>
+      <ul>
+        <li><strong>Propagation equivalents (PE):</strong> 1 PE per forward evaluation, 3 PE per value + gradient or Krotov sweep, 6 PE for filter-function GRAPE-FF (O(1) in ensemble size M), 3M PE for M-member ensemble gradients, and 6B PE for Lindblad-adjoint GRAPE-open.</li>
+        <li><strong>Independent verification:</strong> Every returned pulse is re-simulated with exact matrix exponentials on a larger Hilbert space where truncation, crosstalk, or erasure matters, with strict amplitude, norm, boundary, and AWG-filter auditing.</li>
+        <li><strong>Locked virtual-Z frames:</strong> Single-qubit virtual-Z angles are locked on the nominal Hamiltonian before scoring held-out static noise (unbiased interior-only prior mean, seed <code>{{ leaderboard.public_eval_seed }}</code>), colored 1/f<sup>α</sup> / OU trajectories, or closed-loop devices (where calibrators explicitly optimize phase offsets within their query budget).</li>
+        <li><strong>Certificate Track:</strong> Lower bounds T<sub>cert</sub>(ε) and reachability upper bounds Φ<sub>cert</sub>(T) use dual-safeguarded, residual-verified differential-polynomial and operator-valued Liouville SDP relaxations under the stated closed-system nominal reduction (Naceur &amp; Balada Gaggioli, <code>arXiv:{{ leaderboard.certificate_arxiv }}</code>).</li>
+      </ul>
+      <p class="muted">Generated from verified QOCBench benchmark artifacts (schema <code>{{ leaderboard.schema }}</code>, updated {{ leaderboard.generated_utc[:10] }}).</p>
+    </article>
+
+    <article class="card lb-info-card" id="submit-solver">
+      <div class="ham-code-head">
+        <h2>Submit a solver</h2>
+        <button type="button" class="demo-preset" data-copy-target="#lb-submit-cmd">Copy</button>
+      </div>
+      <p>Run the canonical protocol locally, verify your pulse file independently, and open a pull request adding your JSON file to <code>leaderboard/submissions/</code> in <a href="https://github.com/llorebaga/Benchmark_QOC" rel="noopener">llorebaga/Benchmark_QOC</a>.</p>
+      <pre class="ham-code" id="lb-submit-cmd"><code>pip install git+https://github.com/llorebaga/Benchmark_QOC.git
+qocbench benchmark --solver my_pkg:MySolver --suite nominal \
+  --budget 3000 --seeds 5 --save-submission my_solver.json --compare
+qocbench verify my_solver.json --budget 3000 --compare</code></pre>
+      <p class="muted">Want to find the best built-in algorithm for your own hardware gate? Run <code>qocbench recommend rydberg --target CZ --regime robust</code> or <code>qocbench find-best rydberg --target CZ --budget 300</code>.</p>
+    </article>
+  </section>
+</div>
+
+<script type="application/json" id="lb-data">{{ leaderboard_json }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/leaderboard.js') }}" defer></script>
+{% endblock %}

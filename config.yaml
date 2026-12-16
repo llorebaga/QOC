@@ -20,6 +20,7 @@ nav:
   - { id: groups, label: Groups }
   - { id: open-problems, label: Open problems }
   - { id: hamiltonians, label: Hamiltonians }
+  - { id: leaderboard, label: Leaderboard }
   - { id: resources, label: Resources }
   - { id: about, label: About }
 
@@ -57,6 +58,34 @@ sections:
       - Author pages — click any author to see all their tracked papers
       - Atom feeds per topic, weekly digest and topic trends
 
+  - id: leaderboard
+    title: QOC Leaderboard
+    icon: trophy
+    phase: 7
+    status: live
+    page: leaderboard
+    summary: >-
+      Equal-budget, independently verified rankings of quantum optimal control
+      algorithms across architectures, noise regimes and certified speed limits.
+    features:
+      - Interactive method finder by architecture, gate, regime and PE budget
+      - Nominal, robust, colored-noise, closed-loop and Lindblad open-system tracks
+      - Minimal-time brackets paired with DNPO reachability upper bounds
+
+  - id: hamiltonians
+    title: Hardware Hamiltonians
+    icon: pulse
+    phase: 6
+    status: live
+    page: hamiltonians
+    summary: >-
+      Standardized control Hamiltonians across real quantum architectures — with
+      realistic parameters, noise models, benchmark tasks and starter code.
+    features:
+      - Superconducting, trapped-ion, neutral-atom, spin, AMO and many-body models
+      - Experimental parameter tables, constraints and literature baselines
+      - Copy-paste Python (QuTiP) and Julia starter snippets plus JSON export
+
   - id: groups
     title: Research groups
     icon: globe
@@ -84,20 +113,6 @@ sections:
       - Precise problem statements, each with the paper that poses it
       - Status tracking — open, partial progress, solved
       - Linked to the topics of the field map
-
-  - id: hamiltonians
-    title: Hardware Hamiltonians
-    icon: pulse
-    phase: 6
-    status: live
-    page: hamiltonians
-    summary: >-
-      Standardized control Hamiltonians across real quantum architectures — with
-      realistic parameters, noise models, benchmark tasks and starter code.
-    features:
-      - Superconducting, trapped-ion, neutral-atom, spin, AMO and many-body models
-      - Experimental parameter tables, constraints and literature baselines
-      - Copy-paste Python (QuTiP) and Julia starter snippets plus JSON export
 
   - id: resources
     title: Resources

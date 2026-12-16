@@ -194,7 +194,7 @@
   refs: [sung2021coupler, goerz2014dissipative, krantz2019guide]
 
 - id: fluxonium-qubit
-  title: Heavy fluxonium qubit (low-frequency flux drive)
+  title: Standard fluxonium qubit (low-frequency flux drive)
   architecture: superconducting
   architecture_label: Superconducting
   regimes: [closed, open]

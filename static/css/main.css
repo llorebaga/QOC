@@ -314,14 +314,14 @@ strong { font-weight: 600; }
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.header-inner { height: 100%; display: flex; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; color: var(--ink); margin-right: auto; }
+.header-inner { height: 100%; display: flex; align-items: center; gap: 18px; }
+.brand { display: flex; align-items: center; color: var(--ink); margin-right: auto; flex: none; }
 .brand-logo { height: 34px; width: auto; display: block; }
 
-.site-nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.site-nav ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .site-nav a {
-  display: block; padding: 8px 12px; border-radius: 9px;
-  color: var(--ink-2); text-decoration: none; font-size: .94rem; font-weight: 500;
+  display: block; padding: 7px 10px; border-radius: 9px; white-space: nowrap;
+  color: var(--ink-2); text-decoration: none; font-size: .9rem; font-weight: 500;
 }
 .site-nav a:hover { color: var(--ink); background: var(--bg-sunken); }
 .site-nav a[aria-current="page"] { color: var(--ink); background: var(--bg-sunken); }
@@ -497,13 +497,13 @@ strong { font-weight: 600; }
 
 .explore, .families { padding-block: clamp(32px, 6vw, 64px); }
 
-/* Bento layout: two wide flagship cards, then three. */
+/* Bento layout: four wide flagship cards (2 + 2), then three. */
 .card-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
 .card-grid > * { grid-column: span 2; }
-.card-grid > :nth-child(-n+2) { grid-column: span 3; }
+.card-grid > :nth-child(-n+4) { grid-column: span 3; }
 @media (max-width: 900px) {
   .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card-grid > *, .card-grid > :nth-child(-n+2) { grid-column: span 1; }
+  .card-grid > *, .card-grid > :nth-child(-n+4) { grid-column: span 1; }
   .card-grid > :first-child { grid-column: span 2; }
 }
 @media (max-width: 560px) {
@@ -663,6 +663,7 @@ strong { font-weight: 600; }
 .area-pill:hover { border-color: color-mix(in srgb, var(--fam) 60%, var(--line)); transform: translateY(-1px); box-shadow: var(--shadow); text-decoration: none; }
 .area-count { font-family: var(--font-mono); font-size: .75rem; color: var(--ink-3); }
 .search-badge-hamiltonian { color: var(--brand-magenta); border-color: color-mix(in srgb, var(--brand-magenta) 35%, var(--line)); }
+.search-badge-leaderboard { color: var(--fam-limits); border-color: color-mix(in srgb, var(--fam-limits) 35%, var(--line)); }
 
 /* ---------------------------------------------------------------- 8. Motion & responsive */
 @keyframes qoc-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
@@ -679,7 +680,7 @@ strong { font-weight: 600; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 1160px) {
   .nav-toggle { display: inline-grid; }
   .site-nav {
     position: fixed; inset: var(--header-h) 0 auto 0;
