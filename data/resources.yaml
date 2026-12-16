@@ -501,7 +501,4 @@ timeline:
   - year: 2022
     text: The updated European roadmap for quantum optimal control in quantum technologies is published.
     refs: [koch2022roadmap]
-  - year: 2025
-    text: QCPOP finds globally optimal controls with polynomial optimization.
-    refs: [bondar2025qcpop]
 
