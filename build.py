@@ -411,8 +411,9 @@ def related_problems_for(pr: dict, problems: list[dict], limit: int = 6) -> tupl
 
 
 def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
-                      hamiltonians: list[dict], resources: dict, references: dict, url) -> list[dict]:
-    """Compact site-wide search index covering topics, open problems, Hamiltonians, groups and resources."""
+                      hamiltonians: list[dict], resources: dict, references: dict, url,
+                      leaderboard: dict | None = None) -> list[dict]:
+    """Compact site-wide search index covering topics, open problems, Hamiltonians, leaderboard, groups and resources."""
     items: list[dict] = []
     fam_by_id = {f["id"]: f["title"] for f in taxonomy["families"]}
     tlabel = lambda tid: taxonomy["topics"][tid]["label"]
@@ -442,6 +443,53 @@ def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
             "m": " ".join([h["architecture_label"], *h["regimes"], *(tlabel(t) for t in h["topics"])]),
             "u": url(f"hamiltonians/{h['id']}/"),
         })
+    if leaderboard:
+        items.append({
+            "k": "leaderboard",
+            "t": "QOC Leaderboard (QOCBench)",
+            "s": "Equal-budget rankings across nominal, robust, colored-noise, closed-loop, minimal-time DNPO and Lindblad tracks.",
+            "m": "qocbench benchmark ranking method finder dnpo certificate speed limit",
+            "u": url("leaderboard/"),
+        })
+        track_entries = [
+            ("nominal", "Nominal class rankings", "12 fixed-horizon verified tasks, 30–3000 PE, Dolan–Moré profile"),
+            ("robust", "Robust & colored noise rankings", "Static held-out ensemble, 1/f^alpha / OU colored noise, out-of-box sensitivity"),
+            ("closed-loop", "Closed-loop calibration rankings", "Finite-shot noisy oracle, mismatch sensitivity sweep, SPSA, CMA-ES, dCRAB"),
+            ("mintime", "Minimal time & DNPO certificates", "Exact speed-limit lower bounds T_cert and finite-horizon reachability envelopes"),
+            ("open-system", "Open-system Lindblad rankings", "Closed-system GRAPE vs. Lindblad-adjoint GRAPE across 9 dissipative tasks"),
+        ]
+        for tid, title, sub in track_entries:
+            items.append({
+                "k": "leaderboard",
+                "t": title,
+                "s": sub,
+                "m": f"qocbench leaderboard track {tid}",
+                "u": url(f"leaderboard/?track={tid}"),
+            })
+        for sk, sm in leaderboard.get("solvers", {}).items():
+            if sm.get("track") == "closed_loop":
+                st_track = "closed-loop"
+            elif sk == "grape-open":
+                st_track = "open-system"
+            elif sk.endswith("-robust") or sk == "grape-ff":
+                st_track = "robust"
+            else:
+                st_track = "nominal"
+            items.append({
+                "k": "leaderboard",
+                "t": f"{sm['label']} (benchmark)",
+                "s": f"{sm['family']} · {sm['short']}",
+                "m": f"solver algorithm qocbench {sk} {sm.get('topic', '')}",
+                "u": url(f"leaderboard/?track={st_track}&solver={sk}"),
+            })
+        for tk, tm in leaderboard.get("tasks", {}).items():
+            items.append({
+                "k": "leaderboard",
+                "t": f"{tm['label']} — benchmark",
+                "s": f"{tm['architecture_label']} · {tm['gate']} · {tm['note'][:120]}",
+                "m": f"qocbench task {tk} {tm['architecture']} {tm['gate']} {tm['objective_label']}",
+                "u": url(f"leaderboard/?task={tk}"),
+            })
     for g in sorted(groups, key=lambda x: x["name"].lower()):
         place = ", ".join(x for x in (g.get("city"), g["country"]) if x)
         items.append({
@@ -482,6 +530,81 @@ def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
                 "u": url("resources/#reading"),
             })
     return items
+
+
+def _fmt_lb_val(val: float) -> str:
+    if val == 0:
+        return "0"
+    av = abs(val)
+    if 1e-2 <= av < 100:
+        return f"{val:.3g}"
+    return f"{val:.2e}".replace("e-0", "e-").replace("e+0", "e+")
+
+
+def load_leaderboard(path: Path) -> dict | None:
+    """Load the exported QOCBench leaderboard dataset if present."""
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema") != "qocbench.website_leaderboard.v1":
+        raise BuildError(f"unexpected leaderboard schema in {path}: {data.get('schema')!r}")
+    return data
+
+
+def hamiltonian_benchmarks_map(lb: dict | None, taxonomy: dict) -> dict[str, list[dict]]:
+    """Build per-Hamiltonian winning benchmark rows for /hamiltonians/<id>/ detail pages."""
+    if not lb:
+        return {}
+    solvers = lb.get("solvers", {})
+    tasks = lb.get("tasks", {})
+    valid_topics = set(taxonomy["topics"])
+    out: dict[str, list[dict]] = {}
+
+    def _winner(score_map: dict, exclude: set[str] = frozenset()) -> tuple[str, float] | None:
+        cands = [
+            (sk, float(st["median"]))
+            for sk, st in score_map.items()
+            if sk not in exclude and isinstance(st, dict) and st.get("median") is not None
+        ]
+        return min(cands, key=lambda x: (x[1], x[0])) if cands else None
+
+    def _add(tk: str, track: str, track_id: str, winner: tuple[str, float] | None, metric: str, cert_fmt: str = "") -> None:
+        if not winner or tk not in tasks:
+            return
+        sk, val = winner
+        tm = tasks[tk]
+        sm = solvers.get(sk, {})
+        topic = sm.get("topic", "")
+        out.setdefault(tm["problem_id"], []).append({
+            "track": track,
+            "track_id": track_id,
+            "task_id": tk,
+            "task_label": tm["label"],
+            "winner_label": sm.get("label", sk),
+            "winner_topic": topic if topic in valid_topics else "",
+            "score_fmt": _fmt_lb_val(val),
+            "metric": metric,
+            "cert_fmt": cert_fmt,
+        })
+
+    nom_3000 = lb.get("nominal", {}).get("3000", {})
+    for tk in lb.get("suites", {}).get("nominal", []):
+        _add(tk, "Nominal", "nominal", _winner(nom_3000.get(tk, {})), "verified 1−F (3000 PE)")
+    for tk in lb.get("suites", {}).get("robust", []):
+        _add(tk, "Robust", "robust", _winner(lb.get("robust_static", {}).get(tk, {}), {"grape-ff-unreg"}), "sealed 1−F (3000 PE)")
+    for tk in lb.get("suites", {}).get("colored", []):
+        _add(tk, "Colored", "robust", _winner(lb.get("robust_colored", {}).get(tk, {})), "1/f & OU 1−F (3000 PE)")
+    for tk in lb.get("suites", {}).get("closed_loop", []):
+        _add(tk, "Closed-loop", "closed-loop", _winner(lb.get("closed_loop", {}).get(tk, {})), "true 1−F (400×2000 shots)")
+    certs = lb.get("certificates", {}).get("mintime", {})
+    for tk in lb.get("suites", {}).get("mintime", []):
+        mt = lb.get("mintime", {}).get(tk, {})
+        c = certs.get(tk)
+        cf = f"T* ≥ {_fmt_lb_val(c['t_cert'])}" if c else ""
+        _add(tk, "Min-time", "mintime", _winner(mt.get("solvers", {})), "T* (ε = 10⁻⁴)", cert_fmt=cf)
+    for tk in lb.get("suites", {}).get("open_system", []):
+        _add(tk, "Open-system", "open-system", _winner(lb.get("open_system", {}).get(tk, {})), "Lindblad 1−F (3000 PE)")
+    return out
 
 
 def trends_data(tracked: dict, taxonomy: dict, stats: dict, url) -> dict:
@@ -669,10 +792,13 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     architectures = list(arch_map.values())
     quality_file = ROOT / "data" / "quality" / "summary.yaml"
     quality = load_yaml(quality_file) if quality_file.exists() else None
+    leaderboard = load_leaderboard(ROOT / "data" / "leaderboard.json")
+    ham_bench_by_id = hamiltonian_benchmarks_map(leaderboard, taxonomy)
     env.globals.update(articles=articles, problems=problems, problems_by_topic=problems_by_topic,
                        problem_families=problem_families, groups_by_topic=groups_by_topic,
                        hamiltonians=hamiltonians, hamiltonians_by_topic=hamiltonians_by_topic,
-                       paper_stats=stats, selection=selection, quality=quality, tracked=tracked,
+                       leaderboard=leaderboard, paper_stats=stats, selection=selection,
+                       quality=quality, tracked=tracked,
                        fmt_ref=lambda key: Markup(format_reference(references[key])),
                        references=references)
 
@@ -696,6 +822,9 @@ def build(base: str | None = None, quiet: bool = False) -> None:
             extra = {"res": resources}
         if section["id"] == "hamiltonians":
             extra = {"architectures": architectures}
+        if section["id"] == "leaderboard":
+            extra = {"leaderboard_json": Markup(json.dumps(leaderboard or {}, ensure_ascii=False, separators=(",", ":"))
+                                                .replace("</", "<\\/"))}
         if section["id"] == "groups":
             extra = {"groups": groups,
                      "groups_json": Markup(json.dumps(groups_data(groups, taxonomy, url), ensure_ascii=False)
@@ -703,6 +832,9 @@ def build(base: str | None = None, quiet: bool = False) -> None:
                      "topic_options": sorted({t for g in groups for t in g["topics"]}),
                      "platform_options": sorted({t for g in groups for t in g["platforms"]})}
         render(env, template, f"{section['id']}/index.html", page_id=section["id"], section=section, **extra)
+
+    if leaderboard is not None:
+        write(OUT / "leaderboard" / "data.json", json.dumps(leaderboard, ensure_ascii=False, indent=2).encode("utf-8"))
 
     # One page per topic (with or without an article yet), with its recent papers and a feed
     for family in taxonomy["families"]:
@@ -733,7 +865,7 @@ def build(base: str | None = None, quiet: bool = False) -> None:
             key=lambda o: (o["architecture"] != h["architecture"], -len(mine & set(o["topics"])), o["title"].lower()),
         )[:6]
         render(env, "pages/hamiltonian.html", f"hamiltonians/{h['id']}/index.html", page_id="hamiltonians",
-               h=h, related_hams=related_hams)
+               h=h, related_hams=related_hams, ham_benchmarks=ham_bench_by_id.get(h["id"], []))
     write(OUT / "hamiltonians" / "data.json", hamiltonians_export_json(hamiltonians, references).encode("utf-8"))
 
     # Research groups: one page each (the map and the list are on the section page)
@@ -742,7 +874,7 @@ def build(base: str | None = None, quiet: bool = False) -> None:
 
     # Site-wide search index (loaded on demand when opening search)
     write(OUT / "search-index.json",
-          json.dumps(search_index_data(taxonomy, problems, groups, hamiltonians, resources, references, url),
+          json.dumps(search_index_data(taxonomy, problems, groups, hamiltonians, resources, references, url, leaderboard),
                      ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
     # Paper tracker: data for the client, author pages, weekly digest, feed

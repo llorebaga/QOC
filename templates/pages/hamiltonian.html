@@ -77,6 +77,34 @@
         </ul>
       </section>
 
+      {% if ham_benchmarks %}
+      <section class="article-section" aria-labelledby="leaderboard-summary">
+        <div class="ham-code-head">
+          <h2 id="leaderboard-summary">QOCBench leaderboard</h2>
+          <a class="text-link" href="{{ url('leaderboard/?arch=' ~ h.architecture) }}">Full leaderboard {{ icon('arrow') }}</a>
+        </div>
+        <p class="section-note">Top independently verified reference solvers for this model across equal-budget tracks (seed medians, public evaluation seed <code>{{ leaderboard.public_eval_seed }}</code>).</p>
+        <div class="trends-table-wrap">
+          <table class="trends-table">
+            <thead>
+              <tr><th>Track</th><th>Task</th><th>Best method</th><th class="num">Score</th><th>Metric</th></tr>
+            </thead>
+            <tbody>
+              {% for row in ham_benchmarks %}
+              <tr>
+                <td><span class="ham-arch">{{ row.track }}</span></td>
+                <td><a class="trends-tlink" href="{{ url('leaderboard/?track=' ~ row.track_id ~ '&task=' ~ row.task_id) }}">{{ row.task_label }}</a></td>
+                <td>{% if row.winner_topic %}<a href="{{ url('topics/' ~ row.winner_topic ~ '/') }}">{{ row.winner_label }}</a>{% else %}{{ row.winner_label }}{% endif %}</td>
+                <td class="num"><code>{{ row.score_fmt }}</code>{% if row.cert_fmt %}<span class="muted"> · {{ row.cert_fmt }}</span>{% endif %}</td>
+                <td class="muted">{{ row.metric }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
       <section class="article-section" aria-labelledby="starter-code" data-code-tabs>
         <div class="ham-code-head">
           <h2 id="starter-code">Starter code</h2>
@@ -111,6 +139,7 @@
             <li><a href="#model-hamiltonian">Model Hamiltonian</a></li>
             <li><a href="#parameters">Experimental parameters</a></li>
             <li><a href="#tasks">Benchmark tasks</a></li>
+            {% if ham_benchmarks %}<li><a href="#leaderboard-summary">QOCBench leaderboard</a></li>{% endif %}
             <li><a href="#starter-code">Starter code</a></li>
             <li><a href="#references">References</a></li>
           </ol>
