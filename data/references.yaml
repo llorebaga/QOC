@@ -10751,3 +10751,483 @@ song2026coherentlqg:
   year: 2026
   doi: 10.1109/tcyb.2026.3651242
 
+dann2018timedependent:
+  type: article
+  title: Time-dependent Markovian quantum master equation
+  authors:
+  - Roie Dann
+  - Amikam Levy
+  - Ronnie Kosloff
+  journal: Phys. Rev. A
+  volume: '98'
+  pages: 052129
+  year: 2018
+  doi: 10.1103/physreva.98.052129
+
+kallush2022controlling:
+  type: article
+  title: 'Controlling the uncontrollable: Quantum control of open-system dynamics'
+  authors:
+  - Shimshon Kallush
+  - Roie Dann
+  - Ronnie Kosloff
+  journal: Sci. Adv.
+  volume: '8'
+  pages: eadd0828
+  year: 2022
+  doi: 10.1126/sciadv.add0828
+
+aroch2025thermally:
+  type: preprint
+  title: Optimal Control of thermally noisy quantum gates in a multilevel system
+  authors:
+  - Aviv Aroch
+  - Shimshon Kallush
+  - Ronnie Kosloff
+  year: 2025
+  arxiv: '2512.00782'
+
+li2020liegroups:
+  type: preprint
+  title: Ensemble Control on Lie Groups
+  authors:
+  - Jr-Shin Li
+  - Wei Zhang
+  year: 2020
+  arxiv: '2008.03243'
+
+nielsen2006optimal:
+  type: article
+  title: Optimal control, geometry, and quantum computing
+  authors:
+  - Michael A. Nielsen
+  - Mark R. Dowling
+  - Mile Gu
+  - Andrew C. Doherty
+  journal: Phys. Rev. A
+  volume: '73'
+  pages: '062323'
+  year: 2006
+  doi: 10.1103/physreva.73.062323
+
+khaneja2007metric:
+  type: article
+  title: Shortest paths for efficient control of indirectly coupled qubits
+  authors:
+  - Navin Khaneja
+  - Björn Heitmann
+  - Andreas Spörl
+  - Haidong Yuan
+  - Thomas Schulte-Herbrüggen
+  - Steffen J. Glaser
+  journal: Phys. Rev. A
+  volume: '75'
+  pages: '012322'
+  year: 2007
+  doi: 10.1103/physreva.75.012322
+
+mai2023attainable:
+  type: article
+  title: Tight and attainable quantum speed limit for open systems
+  authors:
+  - Zi-yi Mai
+  - Chang-shui Yu
+  journal: Phys. Rev. A
+  volume: '108'
+  pages: '052207'
+  year: 2023
+  doi: 10.1103/physreva.108.052207
+
+garciapintos2025annealing:
+  type: article
+  title: Tighter lower bounds on quantum annealing times
+  authors:
+  - Luis Pedro García-Pintos
+  - Mrunmay Sahasrabudhe
+  - Christian Arenz
+  journal: SciPost Phys.
+  volume: '18'
+  pages: '159'
+  year: 2025
+  doi: 10.21468/scipostphys.18.5.159
+
+larsen2026trajectory:
+  type: article
+  title: Trajectory-independent speed limits for controlled open quantum systems
+  authors:
+  - James B. Larsen
+  - Tameem Albash
+  - Alicia B. Magann
+  - Christian Arenz
+  journal: Phys. Rev. A
+  volume: '114'
+  pages: 012439
+  year: 2026
+  doi: 10.1103/p78c-6p56
+  arxiv: '2603.13090'
+
+mai2026universal:
+  type: preprint
+  title: Attainable Quantum Speed Limits Universal for Qubit Evolutions
+  authors:
+  - Zi-yi Mai
+  - Chang-shui Yu
+  year: 2026
+  arxiv: '2612.09532'
+
+beauchard2007implicit:
+  type: article
+  title: Implicit Lyapunov control of finite dimensional Schrödinger equations
+  authors:
+  - Karine Beauchard
+  - Jean Michel Coron
+  - Mazyar Mirrahimi
+  - Pierre Rouchon
+  journal: Systems & Control Letters
+  volume: '56'
+  pages: 388-395
+  year: 2007
+  doi: 10.1016/j.sysconle.2006.10.024
+
+theis2018drag:
+  type: article
+  title: 'Counteracting systems of diabaticities using DRAG controls: The status after 10 years'
+  authors:
+  - L S Theis
+  - F Motzoi
+  - S Machnes
+  - F K Wilhelm
+  journal: Europhysics Letters
+  volume: '123'
+  pages: '123_60001'
+  year: 2018
+  doi: 10.1209/0295-5075/123/60001
+  arxiv: '1809.04919'
+
+hyyppa2024fast:
+  type: article
+  title: Reducing Leakage of Single-Qubit Gates for Superconducting Quantum Processors Using Analytical
+    Control Pulse Envelopes
+  authors:
+  - Eric Hyyppä
+  - Antti Vepsäläinen
+  - Miha Papič
+  - Chun Fai Chan
+  - Sinan Inel
+  - Alessandro Landra
+  - Wei Liu
+  - Jürgen Luus
+  - Fabian Marxer
+  - Caspar Ockeloen-Korppi
+  - Sebastian Orbell
+  - Brian Tarasinski
+  - Johannes Heinsoo
+  journal: PRX Quantum
+  volume: '5'
+  pages: '030353'
+  year: 2024
+  doi: 10.1103/prxquantum.5.030353
+  arxiv: '2402.17757'
+
+harutyunyan2026kam:
+  type: article
+  title: Multirobust Control Pulses Designed by Iterative Quantum Kolmogorov-Arnold-Moser Algorithm
+  authors:
+  - M. Harutyunyan
+  - S. Guérin
+  journal: Phys. Rev. Lett.
+  volume: '137'
+  pages: '170801'
+  year: 2026
+  doi: 10.1103/y1dt-3lqd
+  arxiv: '2611.07802'
+
+grzesiak2020efficient:
+  type: article
+  title: Efficient arbitrary simultaneously entangling gates on a trapped-ion quantum computer
+  authors:
+  - Nikodem Grzesiak
+  - Reinhold Blümel
+  - Kenneth Wright
+  - Kristin M. Beck
+  - Neal C. Pisenti
+  - Ming Li
+  - Vandiver Chaplin
+  - Jason M. Amini
+  - Shantanu Debnath
+  - Jwo-Sy Chen
+  - Yunseong Nam
+  journal: Nat Commun
+  volume: '11'
+  pages: '2963'
+  year: 2020
+  doi: 10.1038/s41467-020-16790-9
+  arxiv: '1905.09294'
+
+blumel2021power:
+  type: article
+  title: Power-optimal, stabilized entangling gate between trapped-ion qubits
+  authors:
+  - Reinhold Blümel
+  - Nikodem Grzesiak
+  - Neal Pisenti
+  - Kenneth Wright
+  - Yunseong Nam
+  journal: npj Quantum Inf
+  volume: '7'
+  pages: '147'
+  year: 2021
+  doi: 10.1038/s41534-021-00489-w
+
+peleg2026lsf:
+  type: article
+  title: Fast Design and Scaling of Multiqubit Gates in Large-Scale Trapped-Ion Quantum Computers
+  authors:
+  - Lee Peleg
+  - David Schwerdt
+  - Jonathan Nemirovsky
+  - Yotam Shapira
+  - Nitzan Akerman
+  - Ady Stern
+  - Amit Ben Kish
+  - Roee Ozeri
+  journal: PRX Quantum
+  volume: '7'
+  pages: '033021'
+  year: 2026
+  doi: 10.1103/r78y-3q89
+
+valdesmartinez2026lambdicke:
+  type: preprint
+  title: An Out-of-Lamb-Dicke Optimization Scheme for Multi-Level Trapped-Ion Gates
+  authors:
+  - Agustin Valdes Martinez
+  - Kyle DeBry
+  - Alexandra Plocki
+  - Robert McConnell
+  - Colin D. Bruzewicz
+  - John Chiaverini
+  - Isaac L. Chuang
+  year: 2026
+  arxiv: '2612.06039'
+
+mcdermott2014accurate:
+  type: article
+  title: Accurate Qubit Control with Single Flux Quantum Pulses
+  authors:
+  - R. McDermott
+  - M. G. Vavilov
+  journal: Phys. Rev. Applied
+  volume: '2'
+  pages: '014007'
+  year: 2014
+  doi: 10.1103/physrevapplied.2.014007
+
+liebermann2016sfq:
+  type: article
+  title: Optimal Qubit Control Using Single-Flux Quantum Pulses
+  authors:
+  - Per J. Liebermann
+  - Frank K. Wilhelm
+  journal: Phys. Rev. Applied
+  volume: '6'
+  pages: '024022'
+  year: 2016
+  doi: 10.1103/physrevapplied.6.024022
+
+leonard2019digital:
+  type: article
+  title: Digital Coherent Control of a Superconducting Qubit
+  authors:
+  - E. Leonard
+  - M. A. Beck
+  - J. Nelson
+  - B.G. Christensen
+  - T. Thorbeck
+  - C. Howington
+  - A. Opremcak
+  - I.V. Pechenezhskiy
+  - K. Dodge
+  - N.P. Dupuis
+  - M.D. Hutchings
+  - J. Ku
+  - F. Schlenker
+  - J. Suttle
+  - C. Wilen
+  - S. Zhu
+  - M.G. Vavilov
+  - B.L.T. Plourde
+  - R. McDermott
+  journal: Phys. Rev. Applied
+  volume: '11'
+  pages: 014009
+  year: 2019
+  doi: 10.1103/physrevapplied.11.014009
+
+vogt2022binary:
+  type: article
+  title: Binary Optimal Control of Single-Flux-Quantum Pulse Sequences
+  authors:
+  - Ryan H. Vogt
+  - N. Anders Petersson
+  journal: SIAM J. Control Optim.
+  volume: '60'
+  pages: 3217-3236
+  year: 2022
+  doi: 10.1137/21m142808x
+
+rogers2026sfq:
+  type: preprint
+  title: Reduced leakage in single-qubit transmon gates driven by single flux quantum pulses
+  authors:
+  - Lucas A. Rogers
+  - Oleg Mukhanov
+  - Maxim G. Vavilov
+  year: 2026
+  arxiv: '2611.41325'
+
+juliafarre2020bounds:
+  type: article
+  title: Bounds on the capacity and power of quantum batteries
+  authors:
+  - Sergi Julià-Farré
+  - Tymoteusz Salamon
+  - Arnau Riera
+  - Manabendra N. Bera
+  - Maciej Lewenstein
+  journal: Phys. Rev. Research
+  volume: '2'
+  pages: '023113'
+  year: 2020
+  doi: 10.1103/physrevresearch.2.023113
+
+gyhm2022extensive:
+  type: article
+  title: Quantum Charging Advantage Cannot Be Extensive without Global Operations
+  authors:
+  - Ju-Yeon Gyhm
+  - Dominik Šafránek
+  - Dario Rosa
+  journal: Phys. Rev. Lett.
+  volume: '128'
+  pages: '140501'
+  year: 2022
+  doi: 10.1103/physrevlett.128.140501
+  arxiv: '2108.02491'
+
+campaioli2024colloquium:
+  type: article
+  title: 'Colloquium : Quantum batteries'
+  authors:
+  - Francesco Campaioli
+  - Stefano Gherardini
+  - James Q. Quach
+  - Marco Polini
+  - Gian Marcello Andolina
+  journal: Rev. Mod. Phys.
+  volume: '96'
+  pages: '031001'
+  year: 2024
+  doi: 10.1103/revmodphys.96.031001
+  arxiv: '2308.02277'
+
+pechen2026fourlevel:
+  type: article
+  title: Diverse efficiency of observable optimization for four-level quantum systems with higher-order
+    traps
+  authors:
+  - Alexander N Pechen
+  - Boris O Volkov
+  journal: Phys. Scr.
+  volume: '101'
+  pages: '025101'
+  year: 2026
+  doi: 10.1088/1402-4896/ae2f3d
+  arxiv: '2607.01217'
+
+santos2026coherent:
+  type: preprint
+  title: Genuine advantages of coherent feedback-control in quantum metrology
+  authors:
+  - Leonardo S. V. Santos
+  - Stefan Nimmrichter
+  year: 2026
+  arxiv: '2612.04655'
+
+wei2026ddmetrology:
+  type: article
+  title: Dynamical decoupling for quantum metrology with periodically driven Hamiltonians
+  authors:
+  - Qifei Wei
+  - Haorui Chen
+  - Shengshi Pang
+  journal: Phys. Rev. A
+  volume: '114'
+  pages: 032418
+  year: 2026
+  doi: 10.1103/lb42-hr34
+  arxiv: '2612.09515'
+
+biswas2026cdqaoa:
+  type: preprint
+  title: An $O(p^{-1})$ Scaling Law for Counterdiabatic-Inspired QAOA
+  authors:
+  - Ayan Biswas
+  - Navin Kashyap
+  - Aditya Gopalan
+  year: 2026
+  arxiv: '2612.04812'
+
+zhang2026remez:
+  type: preprint
+  title: Hybrid Remez-Chebyshev FFNN-VMC framework for adiabatic gauge potentials
+  authors:
+  - Yichi Zhang
+  - Xu Zhao
+  - Xinbo Li
+  - Haozhe Wang
+  - Min Feng
+  - Ruyue Guo
+  - Ximo Wang
+  year: 2026
+  arxiv: '2612.01471'
+
+montenegro2026cdsim:
+  type: preprint
+  title: Complexity bounds for counterdiabatic Hamiltonian simulation with application to optimal-scaling
+    quantum linear-system solving
+  authors:
+  - Bento Montenegro
+  - M. C. de Oliveira
+  - F. F. Fanchini
+  year: 2026
+  arxiv: '2612.22336'
+
+anikin2025fast:
+  type: article
+  title: Fast Molmer-Sørensen gates in trapped-ion quantum processors with compensated carrier transition
+  authors:
+  - Evgeny Anikin
+  - Andrey Chuchalin
+  - Nikita Morozov
+  - Olga Lakhmanskaya
+  - Kirill Lakhmanskiy
+  journal: Phys. Rev. Applied
+  volume: '24'
+  pages: '014044'
+  year: 2025
+  doi: 10.1103/kbwc-t19c
+
+sarkar2026superextensive:
+  type: article
+  title: Superextensive Charging Power in the Absence of Global Operations
+  authors:
+  - Anupam Sarkar
+  - Sheryl Mathew
+  - Sibasish Ghosh
+  journal: Phys. Rev. Lett.
+  volume: '137'
+  pages: '160403'
+  year: 2026
+  doi: 10.1103/vjft-c6fp
+

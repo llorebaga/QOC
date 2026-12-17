@@ -17,7 +17,7 @@ posed_by:
       singular arcs, and (iii) conjectures that in open systems coupled to an infinite-dimensional Markovian bath,
       boundary bangs vanish and pure continuous annealing schedules are optimal.
 added: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-17
 review: draft
 ---
 
@@ -87,10 +87,20 @@ chattering phenomenon (infinitely many bang switches accumulating in finite time
 quantum optimal control — demonstrating it in a dissipative three-level system [@robin2022chattering] — underscoring
 that regularity of singular-to-bang transitions cannot be taken for granted without proof.
 
+**Schedule-independent speed limits and prescribed QAOA schedules.** To bound the minimum evolution time without
+knowing the optimal schedule in advance, García-Pintos, Sahasrabudhe, and Arenz derived tighter, schedule-independent
+lower bounds on closed-system quantum annealing times [@garciapintos2025annealing] (subsequently generalized to open
+Lindblad annealing in [@larsen2026trajectory]). For prescribed (zero-training) finite-depth QAOA along paths where the
+target eigenlevel maintains a uniform positive spectral gap, Biswas, Kashyap, and Gopalan proved that baseline
+piecewise-constant schedules obey an $O(p^{-2/3})$ upper bound on residual energy in circuit depth $p$, whereas
+counterdiabatic-inspired QAOA achieves a strictly improved $O(p^{-1})$ residual-energy decay [@biswas2026cdqaoa].
+
 ## Status
 
 **Partial progress.** The general closed-system structure (bang-anneal-bang with boundary bangs whenever $\lambda > 0$)
-is established [@brady2021annealing; @venuti2021optimal], and the single-qubit closed case is completely solved
-[@venuti2021optimal]. However, sufficient conditions for $\lambda > 0$, a general proof of continuity or absence of
-chattering on singular arcs, a classification of multi-qubit Hamiltonians that admit purely bang-bang optima, and the
-conjecture that Markovian open-system optimal schedules are purely continuous all remain open [@venuti2021optimal].
+is established [@brady2021annealing; @venuti2021optimal], the single-qubit closed case is completely solved
+[@venuti2021optimal], schedule-independent annealing-time lower bounds are known [@garciapintos2025annealing], and
+prescribed-schedule residual-energy scaling is sharpened for gapped counterdiabatic-inspired QAOA [@biswas2026cdqaoa].
+However, sufficient conditions for $\lambda > 0$, a general proof of continuity or absence of chattering on singular
+arcs, a classification of multi-qubit Hamiltonians that admit purely bang-bang optima, and the conjecture that
+Markovian open-system optimal schedules are purely continuous all remain open [@venuti2021optimal].

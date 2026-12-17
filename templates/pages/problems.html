@@ -46,6 +46,13 @@
         {% endfor %}
       </select>
     </label>
+    <label class="tracker-select"><span class="visually-hidden">Sort</span>
+      <select name="sort">
+        <option value="status">Sort: Status</option>
+        <option value="updated">Recently updated</option>
+        <option value="title">Title A–Z</option>
+      </select>
+    </label>
     <button type="button" class="btn btn-ghost tracker-reset" data-problems-reset hidden>Clear</button>
   </form>
 
@@ -62,10 +69,10 @@
 
   <ol class="problem-list" data-problems-list>
     {% for pr in problems %}
-    <li class="problem-card card" data-status="{{ pr.status }}" data-families="{{ pr.families | join(' ') }}" data-topics="{{ pr.topics | join(' ') }}" data-search="{{ pr.search_text }}">
+    <li class="problem-card card" data-status="{{ pr.status }}" data-families="{{ pr.families | join(' ') }}" data-topics="{{ pr.topics | join(' ') }}" data-updated="{{ pr.updated }}" data-added="{{ pr.added }}" data-title="{{ pr.title | lower }}" data-search="{{ pr.search_text }}">
       <div class="problem-card-head">
         {{ problem_status(pr.status) }}
-        <span class="problem-posed">Posed by {{ pr.posed_summary | join('; ') }}</span>
+        <span class="problem-posed">Posed by {{ pr.posed_summary | join('; ') }} · <time datetime="{{ pr.updated }}">{{ pr.date_label }}</time></span>
       </div>
       <h2 class="problem-card-title"><a href="{{ url('open-problems/' ~ pr.id ~ '/') }}">{{ pr.title }}</a></h2>
       <p class="problem-card-question">{{ pr.question }}</p>

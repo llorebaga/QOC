@@ -37,9 +37,9 @@ PULSE_W = 3.6            # pulse stroke width
 GAP = 2.6                # clearance cut into letters on each side of the pulse
 
 # brand colours (kept in sync with static/css/main.css)
-INK_LIGHT = "#0e1530"
-INK_DARK = "#eef1ff"
-GRAD = ("#22d3ee", "#7c5cff", "#f0469b")   # cyan -> violet -> magenta
+INK_LIGHT = "#111820"
+INK_DARK = "#eef1f2"
+GRAD = ("#169aa3", "#2b78be", "#d47c32")   # optical teal -> cobalt -> copper-amber
 
 
 def f(v: float) -> str:

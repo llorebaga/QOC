@@ -130,7 +130,23 @@ understand any area; an expert can use it as a quick reference.
       Claeys et al. 2019 / Balducci et al. 2026), and
       bias-preserving CNOT gates in finite-level vs. bosonic qubits (solved; Aliferis–Preskill 2008 / Guillaud–Mirrahimi 2019 /
       Puri et al. 2020)
-- [ ] Expert review of the 24 problems and continued curation as new results appear
+- [x] Ten more (2026-12-17), expanding the section to 34 problems (12 open, 18 partial, 4 solved) across all 10
+      taxonomy areas and 44 topics, adding sort controls and added/updated dates on `/open-problems/`, and updating four
+      existing entries with 2025–2026 results (`control-landscape-traps`, `noisy-metrology-restricted-control`,
+      `optimal-schedules-qaoa-annealing`, `local-counterdiabatic-phase-transitions`) — *awaiting review*:
+      controllability under thermodynamically consistent dissipation (open; Koch et al. 2022 / Kallush–Dann–Kosloff
+      2022), minimal number of controls for multi-parameter ensemble controllability (open; Koch et al. 2022 / Chen
+      2019), minimum control dimension and bandwidth–time complexity (open; Lloyd–Montangero 2014 / Müller et al. 2022),
+      exact time-optimal multi-qubit ($n \ge 3$) gate synthesis (partial; Khaneja–Brockett–Glaser 2002 / Nielsen et al.
+      2006), tight, attainable, trajectory-independent open-system QSLs (partial; Deffner–Campbell 2017 / Pires et al.
+      2016 / Larsen et al. 2026), global convergence of quantum Lyapunov control for degenerate systems (partial;
+      Mirrahimi–Rouchon–Turinici 2005 / Wang–Schirmer 2010), exact analytic DRAG leakage elimination in fast,
+      frequency-crowded multilevel qubits (partial; Theis et al. 2018 / Hyyppä et al. 2024), scalable fast multi-qubit
+      entangling gates in large trapped-ion chains (partial; Grzesiak et al. 2020 / Peleg et al. 2026), optimal control
+      and leakage suppression with binary SFQ pulses (partial; McDermott–Vavilov 2014 / Liebermann–Wilhelm 2016), and
+      fundamental limits of quantum battery charging power (partial; Campaioli et al. 2017, 2024 / Sarkar–Mathew–Ghosh
+      2026)
+- [ ] Expert review of the 34 problems and continued curation as new results appear
 
 ## ✅ Phase 6 — Resources & Hardware Hamiltonians (built 2026-10-14, extended 2026-11-23)
 
@@ -141,7 +157,7 @@ understand any area; an expert can use it as a quick reference.
       tables, benchmark tasks, QuTiP/Julia starter code, JSON export, and topic cross-links (2026-11-23)
 - [x] Essential reading: reviews, tutorials, theses, textbooks, landmark papers
 - [x] Glossary of terms and notation (33 terms)
-- [x] Timeline of the field
+- [x] Timeline of the field (21 milestones)
 - [ ] Possibly: events (conferences, schools)
 
 ## Phase 7 — Public launch
@@ -151,6 +167,11 @@ understand any area; an expert can use it as a quick reference.
 - [x] Unified site-wide search palette (`/` or `⌘K`, static `search-index.json`), Research groups & Hamiltonians cross-linked
       onto topic pages, cleaner home page, interactive physics explorers (DRAG, DD filter functions, counterdiabatic STA),
       and `tools/status.py` (2026-11-23)
+- [x] Visual & site-outline refresh (2026-12-17): optical teal/cobalt/copper palette in light and dark themes (logo
+      regenerated via `tools/make_logo.py`), split hero with drifting chirped-pulse/GRAPE canvas and interactive RK4
+      Bloch-sphere stage (Shaped π, DRAG π/2, Composite BB1), live stat ledger, balanced 3×2 directory, Open problems +
+      Latest papers frontier spotlight, 3-column footer surfacing sub-pages/feeds/JSON, and consistent eyebrows/badges on
+      `/map/`, `/resources/`, and `/groups/`
 - [x] Repository public; GitHub Pages deployment at https://llorebaga.github.io/QOC/ (2026-10-14, earlier than planned)
 - [ ] Possibly a custom domain
 - [x] SEO metadata (descriptions, canonical URLs, Open Graph / Twitter cards), social card
@@ -165,9 +186,9 @@ understand any area; an expert can use it as a quick reference.
 - **Early publication:** the repository was made public and the site deployed on 2026-10-14, before the rest of
   Phase 7 (licences, contribution guide, SEO, accessibility audit), which is still to do.
 - **No Node toolchain:** the build is pure Python so that it runs anywhere with `pip install`.
-- **Open problems — remaining candidates to verify next** (each needs a paper that poses it): minimal number of controls
-  for ensemble controllability with several unknown parameters (Koch et al. 2022, §2.3); controllability criteria under
-  thermodynamically consistent dissipation beyond the switchable-bath model (ibid., §5).
+- **Open problems — remaining candidates to verify next** (each needs a paper that poses it): non-adiabatic holonomic
+  gate robustness bounds; tight quantum-control bounds on neutral-atom Rydberg blockade gates with finite blockade
+  strength; exact sample complexity of closed-loop Hamiltonian learning under SPAM noise.
 - **Open problems — checked and rejected (2026-10-14), so they are not re-researched:** O(D) vs O(D²) speed-up of
   feedback purification of qudits (Combes et al. 2010) — solved, O(D²), Combes & Wiseman PRX 2011 *(added as a solved
   entry on 2026-11-23)*; linear-time GZZ gates (Baßler–Heinrich–Kliesch 2024, Conjecture 16) — Garcia de Andoin & Sanz

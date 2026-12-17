@@ -21,7 +21,7 @@ posed_by:
       Heisenberg-limited sensing in probe dimension $d \ge 3$ using identical interleaved unitaries, while explicitly
       noting that exact necessary and sufficient conditions without ancillas remain open.
 added: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-17
 review: draft
 ---
 
@@ -83,16 +83,25 @@ measurements — using only identical interleaved unitary control pulses — whe
 sufficient condition holds [@liu2025ancillafree]. Yet their condition is only sufficient, leaving exact necessary and
 sufficient criteria for ancilla-free unitary HL open [@liu2025ancillafree].
 
-**Quantum Zeno dynamics and dynamical decoupling beyond fixed Lindblad models.** Zeng et al. recently examined noisy
-metrology using quantum Zeno dynamics and dynamical decoupling, establishing criteria under which non-Markovian /
+**Quantum Zeno dynamics, dynamical decoupling, and coherent feedback.** Zeng et al. examined noisy metrology using
+quantum Zeno dynamics and dynamical decoupling, establishing criteria under which non-Markovian /
 finite-correlation-time bath suppression restores Heisenberg scaling even in regimes where the naive Markovian
-fixed-Lindblad HNLS criterion would fail [@zeng2026zeno].
+fixed-Lindblad HNLS criterion would fail [@zeng2026zeno]. Addressing the conflict that standard dynamical decoupling
+often averages out the signal Hamiltonian along with the noise, Wei, Chen, and Pang proved that synchronizing a binary
+("bang-bang") periodic on/off modulation of the system Hamiltonian with the decoupling pulses is the optimal driving
+pattern, suppressing non-Markovian noise while preserving parameter encoding to achieve maximal precision
+[@wei2026ddmetrology]. On the feedback side, Santos and Nimmrichter modeled repeated queries to a parameter-dependent
+channel as quantum combs and derived upper bounds valid for *all* classical feedback-control strategies; violations
+certify genuine advantages of coherent quantum-memory feedback (nearly doubling the information rate in selected
+thermometry regimes and yielding phase-sensing gains using ancillary memory ions) [@santos2026coherent].
 
 ## Status
 
 **Partial progress.** The ancilla-assisted QEC problem is completely solved by HNLS [@zhou2018heisenberg], single-qubit
 ancilla-free unitary/CPTP HL is ruled out [@zhou2024restricted], and sufficient constructions exist for multi-qubit
 ancilla-free QEC [@zhou2024ancillafree], single-qudit ($d \ge 3$) ancilla-free unitary control [@liu2025ancillafree],
-and Zeno/DD noise suppression [@zeng2026zeno]. Exact necessary and sufficient conditions for Heisenberg-limited noisy
-metrology without noiseless ancillas — including the role of ancilla-free measurement with classical feed-forward and
-tight bounded-ancilla QFI limits — remain open [@zhou2024restricted; @liu2025ancillafree].
+and Zeno/synchronized-DD noise suppression [@zeng2026zeno; @wei2026ddmetrology], while quantum-comb bounds begin
+separating classical feed-forward from coherent quantum-memory feedback [@santos2026coherent]. Exact necessary and
+sufficient conditions for Heisenberg-limited noisy metrology without noiseless ancillas — including the role of
+ancilla-free measurement with classical feed-forward and tight bounded-ancilla QFI limits — remain open
+[@zhou2024restricted; @liu2025ancillafree].

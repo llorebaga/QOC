@@ -17,9 +17,9 @@ site:
 nav:
   - { id: map, label: Field map }
   - { id: papers, label: Papers }
-  - { id: groups, label: Groups }
   - { id: open-problems, label: Open problems }
   - { id: hamiltonians, label: Hamiltonians }
+  - { id: groups, label: Groups }
   - { id: resources, label: Resources }
   - { id: about, label: About }
 
@@ -57,20 +57,6 @@ sections:
       - Author pages — click any author to see all their tracked papers
       - Atom feeds per topic, weekly digest and topic trends
 
-  - id: groups
-    title: Research groups
-    icon: globe
-    phase: 4
-    status: live
-    page: groups
-    summary: >-
-      A world map of the groups working on quantum optimal control — who they
-      are, where they are, and what they work on.
-    features:
-      - Interactive world map with clustering
-      - Filter by topic and experimental platform
-      - Group pages linked to their papers in the tracker
-
   - id: open-problems
     title: Open problems
     icon: question
@@ -98,6 +84,20 @@ sections:
       - Superconducting, trapped-ion, neutral-atom, spin, AMO and many-body models
       - Experimental parameter tables, constraints and literature baselines
       - Copy-paste Python (QuTiP) and Julia starter snippets plus JSON export
+
+  - id: groups
+    title: Research groups
+    icon: globe
+    phase: 4
+    status: live
+    page: groups
+    summary: >-
+      A world map of the groups working on quantum optimal control — who they
+      are, where they are, and what they work on.
+    features:
+      - Interactive world map with clustering
+      - Filter by topic and experimental platform
+      - Group pages linked to their papers in the tracker
 
   - id: resources
     title: Resources

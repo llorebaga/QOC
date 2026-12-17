@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" role="img" aria-labelledby="t">
   <title id="t">QOC — Quantum Optimal Control</title>
   <style>
-    svg { --ink: #0e1530; }
-    @media (prefers-color-scheme: dark) { svg { --ink: #eef1ff; } }
+    svg { --ink: #111820; }
+    @media (prefers-color-scheme: dark) { svg { --ink: #eef1f2; } }
   </style>
   <defs>
     <linearGradient id="qoc-grad" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#22d3ee" stop-opacity="0"/>
-      <stop offset="0.12" stop-color="#22d3ee"/>
-      <stop offset="0.5" stop-color="#7c5cff"/>
-      <stop offset="0.88" stop-color="#f0469b"/>
-      <stop offset="1" stop-color="#f0469b" stop-opacity="0"/>
+      <stop offset="0" stop-color="#169aa3" stop-opacity="0"/>
+      <stop offset="0.12" stop-color="#169aa3"/>
+      <stop offset="0.5" stop-color="#2b78be"/>
+      <stop offset="0.88" stop-color="#d47c32"/>
+      <stop offset="1" stop-color="#d47c32" stop-opacity="0"/>
     </linearGradient>
     <mask id="qoc-cut" maskUnits="userSpaceOnUse" x="-20" y="-20" width="360" height="160">
       <rect x="-20" y="-20" width="360" height="160" fill="#fff"/>

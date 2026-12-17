@@ -1,110 +1,221 @@
 {% extends "base.html" %}
 {% from "partials/logo.html" import logo %}
 {% from "partials/icons.html" import icon %}
+{% from "partials/ui.html" import problem_status %}
 {% block head %}{% include "partials/katex.html" %}{% endblock %}
 
 {% block main %}
 <section class="hero">
   <canvas class="hero-waves" aria-hidden="true"></canvas>
-  <div class="wrap hero-inner">
-    {{ logo(id='hero', cls='hero-logo is-animated') }}
-    <h1 class="hero-title">Quantum optimal control, <span class="grad-text">mapped.</span></h1>
-    <p class="hero-lead">A living guide to the field — its methods, its limits, its people and its open
-      questions — with new arXiv papers tracked every day.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="{{ url('map/') }}">Explore the field map {{ icon('arrow') }}</a>
-      <a class="btn btn-ghost" href="{{ url('papers/') }}">Latest papers</a>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      {{ logo(id='hero', cls='hero-logo is-animated') }}
+      <h1 class="hero-title">Quantum optimal control, <span class="accent-word">mapped.</span></h1>
+      <p class="hero-lead">A living guide to the field — its methods, its limits, its people and its open
+        questions — with new arXiv papers tracked every day.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ url('map/') }}">Explore the field map {{ icon('arrow') }}</a>
+        <a class="btn btn-ghost" href="{{ url('open-problems/') }}">Open problems</a>
+      </div>
+    </div>
+
+    <div class="hero-stage" data-bloch-stage>
+      <canvas class="bloch-canvas" width="520" height="440" role="img"
+              aria-label="Animated Bloch sphere showing a qubit state steered from the ground state to a target state by a shaped optimal-control pulse"></canvas>
+      <div class="bloch-readout">
+        <canvas class="pulse-canvas" width="420" height="62" aria-hidden="true"></canvas>
+        <div class="bloch-bar">
+          <div class="bloch-tabs" role="tablist" aria-label="Control protocol">
+            <button type="button" role="tab" data-proto="0" aria-selected="true">Shaped π</button>
+            <button type="button" role="tab" data-proto="1" aria-selected="false">DRAG π/2</button>
+            <button type="button" role="tab" data-proto="2" aria-selected="false">Composite BB1</button>
+          </div>
+          <span class="bloch-metric" data-bloch-metric>uₓ · uᵧ &nbsp; ℱ 1.000</span>
+        </div>
+      </div>
     </div>
   </div>
+
+  <nav class="hero-ledger" aria-label="Site overview">
+    <div class="wrap ledger-grid">
+      <a class="ledger-item" href="{{ url('map/') }}">
+        <strong>{{ taxonomy.topics|length }}</strong>
+        <span>Topic articles</span>
+      </a>
+      <a class="ledger-item" href="{{ url('papers/') }}">
+        <strong>{{ "{:,}".format(paper_stats.total) }}</strong>
+        <span>Tracked papers</span>
+      </a>
+      <a class="ledger-item" href="{{ url('open-problems/') }}">
+        <strong>{{ problems|length }}</strong>
+        <span>Open problems</span>
+      </a>
+      <a class="ledger-item" href="{{ url('hamiltonians/') }}">
+        <strong>{{ hamiltonians|length }}</strong>
+        <span>Hardware models</span>
+      </a>
+      <a class="ledger-item" href="{{ url('groups/') }}">
+        <strong>{{ groups_count }}</strong>
+        <span>Research groups</span>
+      </a>
+    </div>
+  </nav>
 </section>
 
-<section class="wrap intro">
-  <div class="intro-text">
-    <h2>What is quantum optimal control?</h2>
-    <p>Quantum optimal control asks how to shape the time-dependent fields that drive a quantum system —
-      laser, microwave, radio-frequency or voltage pulses — so that it performs a task as well as
-      possible: prepare a state, implement a gate, or sense a signal, within limits on time, power and
-      bandwidth, and in the presence of noise.</p>
-    <p>The field grew out of nuclear magnetic resonance and the laser control of chemical reactions in the
-      1980s and 1990s. Today it is a core tool of quantum technologies, from superconducting and
-      trapped-ion processors to atomic clocks, quantum simulators and sensors.</p>
-    <a class="text-link" href="{{ url('map/') }}">See how the field is organized {{ icon('arrow') }}</a>
-  </div>
-  <figure class="card intro-figure">
-    <svg class="pwc-plot" data-pwc viewBox="0 0 420 148" role="img"
-         aria-label="A piecewise-constant control pulse u(t) under a smooth envelope"></svg>
-    <div class="eqs">
-      $$H(t) = H_0 + \sum_k u_k(t)\, H_k$$
-      $$\max_{u}\;\; \mathcal{F}\big[U(T)\big] \;-\; \lambda \sum_k \int_0^T u_k(t)^2\, dt$$
+<section class="wrap explore" aria-labelledby="explore-title">
+  <div class="section-head section-head-row">
+    <div>
+      <p class="eyebrow">Directory</p>
+      <h2 id="explore-title">Explore QOC</h2>
     </div>
-    <figcaption>The controls \(u_k(t)\) enter the Hamiltonian alongside the drift \(H_0\). An optimizer
-      adjusts them — here piecewise constant, as in GRAPE — to maximize the fidelity \(\mathcal{F}\) of the
-      final evolution \(U(T)\) with respect to a target, while penalizing pulse power.</figcaption>
-  </figure>
-</section>
-
-<section class="wrap pulses-circuits" aria-labelledby="pc-title">
-  <div class="section-head">
-    <h2 id="pc-title">Optimal control and the circuit model</h2>
-    <p class="section-lead">Quantum algorithms are usually written as circuits of fixed gates. Quantum optimal control
-      works one level lower, designing the physical pulses themselves — for a single gate, a block of gates, or an
-      entire task such as state preparation or sensing.</p>
-  </div>
-  <div class="pc-grid">
-    <div class="card pc-card">
-      <h3>Designing pulses</h3>
-      <h4>Strengths</h4>
-      <ul class="pc-list pc-pro">
-        <li>Uses the full hardware dynamics to approach the <a href="{{ url('topics/quantum-speed-limits/') }}">speed limit</a> and replace multi-gate blocks with one pulse.</li>
-        <li>Handles <a href="{{ url('topics/drag/') }}">leakage</a>, crosstalk and line distortion directly in the design.</li>
-        <li>Applies beyond unitary gates: state preparation, sensing and open-system control.</li>
-      </ul>
-      <h4>Limitations</h4>
-      <ul class="pc-list pc-con">
-        <li>Needs an accurate device model or costly <a href="{{ url('topics/closed-loop/') }}">closed-loop calibration</a>.</li>
-        <li>Pulses are hardware-specific, harder to benchmark, and scale exponentially with qubit count.</li>
-      </ul>
-    </div>
-    <div class="card pc-card">
-      <h3>Composing gates</h3>
-      <h4>Strengths</h4>
-      <ul class="pc-list pc-pro">
-        <li>Hardware-independent abstraction: calibrate a small gate set once and compose large circuits.</li>
-        <li><a href="{{ url('topics/error-correction/') }}">Error correction</a> and randomized benchmarking rely on modular gates with simple error models.</li>
-      </ul>
-      <h4>Limitations</h4>
-      <ul class="pc-list pc-con">
-        <li>Decompositions into native gates are often much longer than the physics requires.</li>
-        <li>Fixed gate times spend coherence and hide hardware couplings a custom pulse could exploit.</li>
-      </ul>
-    </div>
-  </div>
-  <p class="pc-more">Where the two meet: <a href="{{ url('topics/gate-synthesis/') }}">gate synthesis</a>,
-    <a href="{{ url('topics/pulse-level-compilation/') }}">pulse-level compilation</a> and
-    <a href="{{ url('topics/variational-algorithms/') }}">variational algorithms as control</a>.</p>
-</section>
-
-{% include "partials/papers_chart.html" %}
-
-<section class="wrap explore">
-  <div class="section-head">
-    <h2>Explore the field</h2>
+    <p class="section-lead">Six interconnected views over one shared taxonomy of the field.</p>
   </div>
   <div class="card-grid">
     {% for s in sections %}
     <a class="card feature-card" href="{{ url(s.id ~ '/') }}">
-      <span class="feature-icon">{{ icon(s.icon) }}</span>
+      <div class="feature-top">
+        <span class="feature-icon">{{ icon(s.icon) }}</span>
+        {% if s.id in section_counts %}<span class="feature-meta">{{ section_counts[s.id] }}</span>{% endif %}
+      </div>
       <h3>{{ s.title }}</h3>
       <p>{{ s.summary }}</p>
-      <span class="feature-foot"><span class="go">{{ icon('arrow') }}</span></span>
+      <span class="feature-foot"><span>Open section</span><span class="go">{{ icon('arrow') }}</span></span>
     </a>
     {% endfor %}
   </div>
 </section>
 
+<section class="wrap frontier" aria-label="Open problems and latest papers">
+  <div class="frontier-grid">
+    <div class="frontier-col">
+      <div class="frontier-head">
+        <div>
+          <p class="eyebrow">Frontier · {{ problem_counts.open }} open · {{ problem_counts.partial }} partial · {{ problem_counts.solved }} solved</p>
+          <h2>Open problems</h2>
+        </div>
+        <a class="text-link" href="{{ url('open-problems/') }}">All {{ problems|length }} {{ icon('arrow') }}</a>
+      </div>
+      <ol class="frontier-list">
+        {% for pr in featured_problems %}
+        <li>
+          <a class="frontier-row" href="{{ url('open-problems/' ~ pr.id ~ '/') }}">
+            <span class="frontier-row-meta">
+              {{ problem_status(pr.status) }}
+              <span class="frontier-date">{{ pr.posed_summary[0] }}{% if pr.posed_summary|length > 1 %} +{{ pr.posed_summary|length - 1 }}{% endif %}</span>
+            </span>
+            <span class="frontier-row-title">{{ pr.title }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    <div class="frontier-col">
+      <div class="frontier-head">
+        <div>
+          <p class="eyebrow">arXiv · Updated daily</p>
+          <h2>Latest papers</h2>
+        </div>
+        <div class="frontier-links">
+          <a class="text-link" href="{{ url('papers/weekly/') }}">Weekly</a>
+          <a class="text-link" href="{{ url('papers/') }}">All papers {{ icon('arrow') }}</a>
+        </div>
+      </div>
+      <ol class="frontier-list">
+        {% for p in tracked.papers[:4] %}
+        <li>
+          <a class="frontier-row" href="https://arxiv.org/abs/{{ p.id }}" rel="noopener">
+            <span class="frontier-row-meta">
+              <span class="frontier-id">{{ p.date }} · arXiv:{{ p.id }}</span>
+            </span>
+            <span class="frontier-row-title">{{ p.title }}</span>
+            <span class="frontier-row-sub">
+              {%- for name, slug, raw in p.authors[:4] %}{{ name }}{% if not loop.last %}, {% endif %}{% endfor -%}
+              {%- if p.authors|length > 4 %} +{{ p.authors|length - 4 }} more{% endif -%}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band-surface">
+  <div class="wrap intro">
+    <div class="intro-text">
+      <p class="eyebrow">Primer</p>
+      <h2>What is quantum optimal control?</h2>
+      <p>Quantum optimal control asks how to shape the time-dependent fields that drive a quantum system —
+        laser, microwave, radio-frequency or voltage pulses — so that it performs a task as well as
+        possible: prepare a state, implement a gate, or sense a signal, within limits on time, power and
+        bandwidth, and in the presence of noise.</p>
+      <p>The field grew out of nuclear magnetic resonance and the laser control of chemical reactions in the
+        1980s and 1990s. Today it is a core tool of quantum technologies, from superconducting and
+        trapped-ion processors to atomic clocks, quantum simulators and sensors.</p>
+      <a class="text-link" href="{{ url('map/') }}">See how the field is organized {{ icon('arrow') }}</a>
+    </div>
+    <figure class="card intro-figure">
+      <svg class="pwc-plot" data-pwc viewBox="0 0 420 148" role="img"
+           aria-label="A piecewise-constant control pulse u(t) under a smooth envelope"></svg>
+      <div class="eqs">
+        $$H(t) = H_0 + \sum_k u_k(t)\, H_k$$
+        $$\max_{u}\;\; \mathcal{F}\big[U(T)\big] \;-\; \lambda \sum_k \int_0^T u_k(t)^2\, dt$$
+      </div>
+      <figcaption>The controls \(u_k(t)\) enter the Hamiltonian alongside the drift \(H_0\). An optimizer
+        adjusts them — here piecewise constant, as in GRAPE — to maximize the fidelity \(\mathcal{F}\) of the
+        final evolution \(U(T)\) with respect to a target, while penalizing pulse power.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap pulses-circuits" aria-labelledby="pc-title">
+    <div class="section-head">
+      <h2 id="pc-title">Optimal control and the circuit model</h2>
+      <p class="section-lead">Quantum algorithms are usually written as circuits of fixed gates. Quantum optimal control
+        works one level lower, designing the physical pulses themselves — for a single gate, a block of gates, or an
+        entire task such as state preparation or sensing.</p>
+    </div>
+    <div class="card pc-grid">
+      <div class="pc-card">
+        <h3>Designing pulses</h3>
+        <h4>Strengths</h4>
+        <ul class="pc-list pc-pro">
+          <li>Uses the full hardware dynamics to approach the <a href="{{ url('topics/quantum-speed-limits/') }}">speed limit</a> and replace multi-gate blocks with one pulse.</li>
+          <li>Handles <a href="{{ url('topics/drag/') }}">leakage</a>, crosstalk and line distortion directly in the design.</li>
+          <li>Applies beyond unitary gates: state preparation, sensing and open-system control.</li>
+        </ul>
+        <h4>Limitations</h4>
+        <ul class="pc-list pc-con">
+          <li>Needs an accurate device model or costly <a href="{{ url('topics/closed-loop/') }}">closed-loop calibration</a>.</li>
+          <li>Pulses are hardware-specific, harder to benchmark, and scale exponentially with qubit count.</li>
+        </ul>
+      </div>
+      <div class="pc-card">
+        <h3>Composing gates</h3>
+        <h4>Strengths</h4>
+        <ul class="pc-list pc-pro">
+          <li>Hardware-independent abstraction: calibrate a small gate set once and compose large circuits.</li>
+          <li><a href="{{ url('topics/error-correction/') }}">Error correction</a> and randomized benchmarking rely on modular gates with simple error models.</li>
+        </ul>
+        <h4>Limitations</h4>
+        <ul class="pc-list pc-con">
+          <li>Decompositions into native gates are often much longer than the physics requires.</li>
+          <li>Fixed gate times spend coherence and hide hardware couplings a custom pulse could exploit.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="pc-more">Where the two meet: <a href="{{ url('topics/gate-synthesis/') }}">gate synthesis</a>,
+      <a href="{{ url('topics/pulse-level-compilation/') }}">pulse-level compilation</a> and
+      <a href="{{ url('topics/variational-algorithms/') }}">variational algorithms as control</a>.</p>
+  </div>
+</section>
+
+{% include "partials/papers_chart.html" %}
+
 <section class="wrap areas-strip" aria-labelledby="areas-title">
   <div class="areas-head">
     <div>
+      <p class="eyebrow">Taxonomy</p>
       <h2 id="areas-title">{{ taxonomy.families|length }} areas, {{ taxonomy.topics|length }} topics</h2>
       <p class="muted">Every topic has its own article linked to related papers, groups, Hamiltonians and open problems.</p>
     </div>

@@ -32,22 +32,21 @@ PAGE = """<!doctype html>
 <style>
   html, body {{ margin: 0; width: {w}px; height: {h}px; overflow: hidden; }}
   body {{
-    background: #f7f8fc; color: #0e1530; font-family: Inter, sans-serif;
+    background: #f6f5f0; color: #111820; font-family: Inter, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     background-image:
-      radial-gradient(520px 300px at 18% 20%, rgba(34, 211, 238, .16), transparent 70%),
-      radial-gradient(560px 320px at 50% 0%, rgba(124, 92, 255, .14), transparent 70%),
-      radial-gradient(520px 300px at 85% 85%, rgba(240, 70, 155, .13), transparent 70%);
+      radial-gradient(560px 340px at 16% 22%, rgba(22, 154, 163, .14), transparent 70%),
+      radial-gradient(560px 340px at 78% 36%, rgba(43, 120, 190, .12), transparent 68%),
+      radial-gradient(520px 320px at 86% 86%, rgba(212, 124, 50, .12), transparent 70%);
   }}
-  .logo {{ width: 520px; margin-bottom: 34px; }}
+  .logo {{ width: 500px; margin-bottom: 34px; }}
   .logo svg {{ width: 100%; height: auto; display: block; }}
-  h1 {{ font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 64px; letter-spacing: -.02em;
+  h1 {{ font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 64px; letter-spacing: -.028em;
         margin: 0 0 18px; }}
-  h1 span {{ background: linear-gradient(100deg, #22d3ee, #7c5cff 50%, #f0469b); -webkit-background-clip: text;
-             background-clip: text; color: transparent; }}
-  p {{ font-size: 27px; color: #3a4466; margin: 0; max-width: 30em; line-height: 1.4; }}
+  h1 span {{ color: #0b6e78; }}
+  p {{ font-size: 27px; color: #33404d; margin: 0; max-width: 30em; line-height: 1.4; }}
   .bar {{ position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
-          background: linear-gradient(100deg, #22d3ee, #7c5cff 50%, #f0469b); }}
+          background: linear-gradient(100deg, #169aa3, #2b78be 52%, #d47c32); }}
 </style></head>
 <body>
   <div class="logo">{logo}</div>
@@ -73,7 +72,7 @@ def main() -> None:
     site = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))["site"]
     # The light-theme wordmark: drop the dark-mode rule so the card looks the same everywhere.
     logo = (ROOT / "static" / "img" / "logo.svg").read_text(encoding="utf-8")
-    logo = logo.replace("@media (prefers-color-scheme: dark) { svg { --ink: #eef1ff; } }", "")
+    logo = logo.replace("@media (prefers-color-scheme: dark) { svg { --ink: #eef1f2; } }", "")
     head, _, last = site["tagline"].rstrip(".").rpartition(" ")
     html = PAGE.format(w=W, h=H, logo=logo, title_a=head, title_b=last + ".",
                        lead="Methods, limits, people and open questions — with new arXiv papers tracked every day.")

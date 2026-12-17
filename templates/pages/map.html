@@ -6,11 +6,15 @@
 {% block main %}
 <section class="page-hero page-hero-compact">
   <div class="wrap">
-    <p class="eyebrow">{{ taxonomy.families|length }} families · {{ taxonomy.topics|length }} topics ·
+    <p class="eyebrow">{{ taxonomy.families|length }} areas · {{ taxonomy.topics|length }} topics ·
       {{ articles|length }} articles</p>
     <h1>{{ section.title }}</h1>
     <p class="lead">Every area of quantum optimal control and how the areas connect. Hover a topic to see its
       neighbours, click it to read the article.</p>
+    <p class="tracker-links">
+      <a href="#outline">Jump to outline ↓</a>
+      <a href="{{ url('papers/trends/') }}">Topic trends →</a>
+    </p>
   </div>
 </section>
 
@@ -29,7 +33,7 @@
       </div>
     </div>
 
-    <div class="fm-legend" role="group" aria-label="Highlight a family">
+    <div class="fm-legend" role="group" aria-label="Highlight an area">
       {% for f in taxonomy.families %}
       <button type="button" class="fm-fam" data-family="{{ f.id }}" style="--fam: var(--fam-{{ f.id }})" aria-pressed="false">
         <span class="fam-dot"></span>{{ f.title }}
@@ -61,11 +65,13 @@
     </header>
     <div class="topic-grid">
       {% for t in f.topics %}
+      {% set np = problems_by_topic.get(t.id, [])|length %}
+      {% set nh = hamiltonians_by_topic.get(t.id, [])|length %}
       <a class="card topic-card" id="topic-{{ t.id }}" href="{{ url('topics/' ~ t.id ~ '/') }}"
          data-fm-topic="{{ t.id }}" data-search="{{ (t.title ~ ' ' ~ t.label ~ ' ' ~ t.aliases|join(' ') ~ ' ' ~ t.short)|lower }}">
         <span class="topic-card-head">
           <span class="topic-card-title">{{ t.title }}</span>
-          {% if t.id in articles %}<span class="badge-article">Article</span>{% endif %}
+          {% if np %}<span class="badge-article">{{ np }} {{ 'problem' if np == 1 else 'problems' }}</span>{% elif nh %}<span class="badge-article">{{ nh }} {{ 'model' if nh == 1 else 'models' }}</span>{% endif %}
         </span>
         <span class="topic-card-short">{{ t.short }}</span>
       </a>

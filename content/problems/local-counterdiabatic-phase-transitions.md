@@ -22,7 +22,7 @@ posed_by:
       leaving open additional nontraversability mechanisms, Berezinskii–Kosterlitz–Thouless (BKT), disordered, and
       Floquet transitions, as well as optimal finite-range local approximations across traversable critical points.
 added: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-17
 review: draft
 ---
 
@@ -98,16 +98,28 @@ metric) across the transition [@balducci2026traversable]. They proved that:
   mean-field / all-to-all universality class and generic first-order transitions with exponentially closing gaps, where
   no bounded local protocol can smoothly connect the phases in finite time [@balducci2026traversable].
 
-**What remains open.** Extending this classification to Berezinskii–Kosterlitz–Thouless (BKT) transitions, disordered
-and many-body localized transitions, and driven Floquet QPTs — as well as establishing tight locality-order bounds
-$\ell(N, \epsilon)$ directly *at* traversable critical points (where the gapped assumption of [@orfi2026efficient]
-breaks down) — remains open [@balducci2026traversable].
+**Certified AGP approximations and digital simulation bounds.** Recent work has sharpened quantitative error and
+complexity certificates for finite-order counterdiabatic protocols. Zhang et al. combined weighted Remez–Chebyshev
+filters with feed-forward neural-network variational Monte Carlo (FFNN–VMC) to approximate the AGP, deriving
+continuous-time leakage and sufficient-order bounds alongside certified positive-error lower bounds over low-order
+Bose–Hubbard classes and a chain-length-uniform final local trace-distance bound on a uniformly gapped open
+ferromagnetic Ising path [@zhang2026remez]. Complementarily, Montenegro, de Oliveira, and Fanchini derived general
+complexity bounds for *digital* counterdiabatic Hamiltonian simulation in terms of the driving strength and its rate of
+change along an adiabatic path, showing that pairing digital CD driving with subsequent eigenstate filtering yields a
+high-precision state-preparation route (and an optimal-query-complexity quantum linear-system solver given constant
+overlap) [@montenegro2026cdsim].
+
+**What remains open.** Extending the traversability classification to Berezinskii–Kosterlitz–Thouless (BKT) transitions,
+disordered and many-body localized transitions, and driven Floquet QPTs — as well as establishing tight locality-order
+bounds $\ell(N, \epsilon)$ directly *at* traversable critical points (where the gapped assumptions of
+[@orfi2026efficient; @zhang2026remez] break down) — remains open [@balducci2026traversable].
 
 ## Status
 
 **Partial progress.** Local variational and Floquet-engineered CD methods are well established [@sels2017local;
-@claeys2019floquetcd], polylogarithmic locality scaling is proved throughout gapped phases [@orfi2026efficient], and a
-Fubini–Study geometric classification separates traversable hyperscaling transitions from nontraversable mean-field and
-generic first-order transitions [@balducci2026traversable]. Complete necessary and sufficient conditions covering BKT,
-disordered, and Floquet transitions — and optimal finite-range locality scaling directly across critical points —
-remain open [@guery2019sta; @balducci2026traversable].
+@claeys2019floquetcd], polylogarithmic locality scaling and certified local error bounds hold throughout gapped phases
+[@orfi2026efficient; @zhang2026remez], digital CD simulation complexity is bounded in terms of drive strength and rate
+[@montenegro2026cdsim], and a Fubini–Study geometric classification separates traversable hyperscaling transitions from
+nontraversable mean-field and generic first-order transitions [@balducci2026traversable]. Complete necessary and
+sufficient conditions covering BKT, disordered, and Floquet transitions — and optimal finite-range locality scaling
+directly across critical points — remain open [@guery2019sta; @balducci2026traversable].

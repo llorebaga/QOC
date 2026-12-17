@@ -197,11 +197,16 @@ def load_problems(taxonomy: dict, references: dict, url) -> list[dict]:
             *(taxonomy["topics"][t]["label"] for t in m["topics"]),
             *(fam_by_id[fid] for fid in families),
         ]
+        added_date = dt.date.fromisoformat(str(m["added"]))
+        updated_raw = m.get("updated", m["added"])
+        updated_date = dt.date.fromisoformat(str(updated_raw))
+        date_label = (f"Updated {updated_date.strftime('%b %Y')}"
+                      if updated_date != added_date else f"Added {added_date.strftime('%b %Y')}")
         problems.append({"id": pid, "title": m["title"], "question": question_html, "status": m["status"],
                          "status_label": PROBLEM_STATUS[m["status"]], "topics": m["topics"],
                          "families": families, "posed_by": posed_by, "posed_summary": posed_summary,
                          "posed_authors": posed_authors, "search_text": " ".join(search_parts),
-                         "added": m["added"], "updated": m.get("updated", m["added"]),
+                         "added": m["added"], "updated": updated_raw, "date_label": date_label,
                          "review": m.get("review", "draft"), "article": art, "refs": refs})
     if errors:
         raise BuildError("open problems:\n  " + "\n  ".join(errors))
@@ -669,8 +674,33 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     architectures = list(arch_map.values())
     quality_file = ROOT / "data" / "quality" / "summary.yaml"
     quality = load_yaml(quality_file) if quality_file.exists() else None
+    resource_counts = {
+        "software": sum(len(g["items"]) for g in resources.get("software", [])),
+        "reading": sum(len(g["items"]) for g in resources.get("reading", [])),
+    }
+    problem_counts = {s: sum(1 for pr in problems if pr["status"] == s) for s in PROBLEM_STATUS}
+    section_counts = {
+        "map": f"{len(articles)} articles",
+        "papers": f"{stats['total']:,} papers",
+        "open-problems": f"{len(problems)} problems",
+        "hamiltonians": f"{len(hamiltonians)} models",
+        "groups": f"{len(groups)} groups",
+        "resources": f"{resource_counts['software']} tools",
+    }
+    by_recent = sorted(problems, key=lambda p: (str(p["updated"]), str(p["added"]), p["id"]), reverse=True)
+    featured_problems: list[dict] = []
+    for st in ("open", "open", "partial", "solved"):
+        pick = next((p for p in by_recent if p["status"] == st and p not in featured_problems), None)
+        if pick:
+            featured_problems.append(pick)
+    for p in by_recent:
+        if len(featured_problems) < 4 and p not in featured_problems:
+            featured_problems.append(p)
     env.globals.update(articles=articles, problems=problems, problems_by_topic=problems_by_topic,
-                       problem_families=problem_families, groups_by_topic=groups_by_topic,
+                       problem_families=problem_families, problem_counts=problem_counts,
+                       featured_problems=featured_problems, groups_by_topic=groups_by_topic,
+                       groups_count=len(groups), resource_counts=resource_counts,
+                       section_counts=section_counts,
                        hamiltonians=hamiltonians, hamiltonians_by_topic=hamiltonians_by_topic,
                        paper_stats=stats, selection=selection, quality=quality, tracked=tracked,
                        fmt_ref=lambda key: Markup(format_reference(references[key])),

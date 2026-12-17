@@ -17,7 +17,7 @@
   const modeBtns = [...root.querySelectorAll("[data-mode]")];
   const tbody = root.querySelector("[data-trends-tbody]");
 
-  const PALETTE = ["#5b3df5", "#0e9aa7", "#e11d74", "#d97706", "#15803d", "#2563eb"];
+  const PALETTE = ["#0e8a96", "#c87028", "#245998", "#1f7a5c", "#a33f52", "#7c5230"];
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, text) => {
     const n = document.createElementNS(NS, tag);

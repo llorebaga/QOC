@@ -1,4 +1,4 @@
-/* QOC — open problems: filter the server-rendered list by status, area, topic and keyword (kept in the URL query). */
+/* QOC — open problems: filter and sort the server-rendered list (kept in the URL query). */
 (function () {
   "use strict";
 
@@ -8,13 +8,16 @@
   const buttons = [...root.querySelectorAll("[data-status]")].filter((el) => el.tagName === "BUTTON");
   const areaButtons = [...root.querySelectorAll("[data-area]")].filter((el) => el.tagName === "BUTTON");
   const select = root.querySelector("select[name=topic]");
+  const sortSelect = root.querySelector("select[name=sort]");
   const input = root.querySelector("input[name=q]");
   const resetBtn = root.querySelector("[data-problems-reset]");
   const status = root.querySelector("[data-problems-status]");
-  const cards = [...root.querySelectorAll("[data-problems-list] > li")];
+  const list = root.querySelector("[data-problems-list]");
+  const cards = [...list.querySelectorAll(":scope > li")];
   const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const haystacks = new Map(cards.map((c) => [c, fold(c.dataset.search || c.textContent)]));
   const LABELS = { open: "open", partial: "with partial progress", solved: "solved" };
+  const ORDER = { open: 0, partial: 1, solved: 2 };
   const areaNames = new Map(areaButtons.map((b) => [b.dataset.area, b.textContent.replace(/\s*\d+\s*$/, "").trim()]));
 
   const params = new URLSearchParams(location.search);
@@ -23,12 +26,32 @@
   let area = params.get("area") || "";
   if (!areaNames.has(area)) area = "";
   if (select && [...select.options].some((o) => o.value === params.get("topic"))) select.value = params.get("topic");
+  if (sortSelect && [...sortSelect.options].some((o) => o.value === params.get("sort"))) sortSelect.value = params.get("sort");
   if (input && params.get("q")) input.value = params.get("q");
+
+  function sortCards(mode) {
+    const sorted = [...cards].sort((a, b) => {
+      if (mode === "updated") {
+        return (b.dataset.updated || "").localeCompare(a.dataset.updated || "") ||
+               (b.dataset.added || "").localeCompare(a.dataset.added || "") ||
+               (ORDER[a.dataset.status] - ORDER[b.dataset.status]) ||
+               (a.dataset.title || "").localeCompare(b.dataset.title || "");
+      }
+      if (mode === "title") {
+        return (a.dataset.title || "").localeCompare(b.dataset.title || "");
+      }
+      return (ORDER[a.dataset.status] - ORDER[b.dataset.status]) ||
+             (a.dataset.title || "").localeCompare(b.dataset.title || "");
+    });
+    for (const c of sorted) list.appendChild(c);
+  }
 
   function apply() {
     const topic = select ? select.value : "";
+    const sortMode = sortSelect ? sortSelect.value : "status";
     const rawQ = input ? input.value.trim() : "";
     const terms = rawQ ? fold(rawQ).split(/\s+/).filter(Boolean) : [];
+    sortCards(sortMode);
     let shown = 0;
     for (const card of cards) {
       const hay = haystacks.get(card);
@@ -43,7 +66,7 @@
     }
     for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.status === state));
     for (const b of areaButtons) b.setAttribute("aria-pressed", String(b.dataset.area === area));
-    if (resetBtn) resetBtn.hidden = !(state || area || topic || rawQ);
+    if (resetBtn) resetBtn.hidden = !(state || area || topic || rawQ || sortMode !== "status");
 
     const what = shown === 1 ? "problem" : "problems";
     const areaName = area ? areaNames.get(area) : "";
@@ -54,6 +77,7 @@
     if (state) q.set("status", state);
     if (area) q.set("area", area);
     if (topic) q.set("topic", topic);
+    if (sortMode && sortMode !== "status") q.set("sort", sortMode);
     if (rawQ) q.set("q", rawQ);
     history.replaceState(null, "", q.toString() ? `?${q}` : location.pathname);
   }
@@ -64,11 +88,13 @@
     apply();
   });
   if (select) select.addEventListener("change", apply);
+  if (sortSelect) sortSelect.addEventListener("change", apply);
   if (input) input.addEventListener("input", apply);
   if (resetBtn) resetBtn.addEventListener("click", () => {
     state = "";
     area = "";
     if (select) select.value = "";
+    if (sortSelect) sortSelect.value = "status";
     if (input) input.value = "";
     apply();
   });

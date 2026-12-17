@@ -17,7 +17,7 @@ posed_by:
     where: Introduction. A rigorous proof of the existence or absence of traps in the dynamical landscape is described
       as still not fully solved; absence is proved only for $N = 2$.
 added: 2026-10-14
-updated: 2026-10-14
+updated: 2026-12-17
 review: draft
 ---
 
@@ -68,8 +68,14 @@ increase. Such points slow down local searches and are called *higher-order trap
 @pechen2012reply]. Traps of arbitrarily high order exist in some strongly degenerate controllable systems
 [@volkov2023higher]. In three-level systems with one forbidden transition, degenerate Bohr frequencies raise the
 order (a seventh-order trap in a symmetric ladder system), and when the system is made uncontrollable the zero control
-becomes a true trap [@volkov2025stronger]. A higher-order trap is not necessarily a local maximum; all known examples
-of higher-order traps in controllable systems are constant controls [@volkov2025stronger].
+becomes a true trap [@volkov2025stronger]. For $N = 4$, Pechen and Volkov proved that the null control is a fifth-order
+trap for observable optimization in two special four-level architectures — a $V$–$V$ system and an anharmonic chain
+system — yet numerical experiments with unconstrained GRAPE and constrained gradient-projection (GPM) runs show sharply
+divergent behavior away from zero control: optimization success jumps rapidly to $100\%$ beyond a threshold distance
+from the null control in the $V$–$V$ system, whereas it improves only slowly (and can even dip) in the chain system,
+pointing to the fine geometry of the degenerate-Hessian subspace [@pechen2026fourlevel]. A higher-order trap is not
+necessarily a local maximum; all known examples of higher-order traps in controllable systems are constant controls
+[@volkov2025stronger].
 
 **True traps at short times.** de Fouquieres and Schirmer found critical points of the $L^2$ landscape that are
 traps, for state-transfer and gate problems [@defouquieres2013landscapes]. According to [@volkov2025stronger], these
