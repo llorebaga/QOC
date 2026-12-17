@@ -723,46 +723,6 @@
     });
   });
 
-  /* ------------------------------------------------------------ piecewise-constant pulse plot */
-  const SVG_NS = "http://www.w3.org/2000/svg";
-  const el = (name, attrs, text) => {
-    const node = document.createElementNS(SVG_NS, name);
-    for (const k in attrs) node.setAttribute(k, attrs[k]);
-    if (text) node.textContent = text;
-    return node;
-  };
-
-  document.querySelectorAll("svg[data-pwc]").forEach((svg) => {
-    const x0 = 34, x1 = 396, yMid = 98, amp = 76, n = 24;
-    // smooth target shape: a sine envelope times a slow carrier
-    const u = (s) => Math.sin(Math.PI * s) ** 1.5 * Math.cos(2.5 * Math.PI * (s - 0.45));
-    const sx = (s) => x0 + s * (x1 - x0);
-    const sy = (v) => yMid - amp * v;
-
-    for (let i = 0; i < n; i++) {
-      const s = (i + 0.5) / n;
-      const v = u(s);
-      const y = sy(v);
-      svg.appendChild(el("rect", {
-        class: "bar",
-        x: sx(i / n).toFixed(2), width: ((x1 - x0) / n).toFixed(2),
-        y: Math.min(y, yMid).toFixed(2), height: Math.abs(y - yMid).toFixed(2),
-      }));
-    }
-    let d = "";
-    for (let j = 0; j <= 200; j++) {
-      const s = j / 200;
-      d += (j ? "L" : "M") + sx(s).toFixed(2) + " " + sy(u(s)).toFixed(2);
-    }
-    svg.appendChild(el("path", { class: "env", d }));
-    svg.appendChild(el("line", { class: "axis", x1: x0, x2: x1 + 8, y1: yMid, y2: yMid }));
-    svg.appendChild(el("line", { class: "axis", x1: x0, x2: x0, y1: 10, y2: 140 }));
-    svg.appendChild(el("text", { x: x0 - 6, y: 22, "text-anchor": "end" }, "u"));
-    svg.appendChild(el("text", { x: x0 - 6, y: yMid + 4, "text-anchor": "end" }, "0"));
-    svg.appendChild(el("text", { x: x1 + 12, y: yMid + 4 }, "t"));
-    svg.appendChild(el("text", { x: x1, y: yMid + 20, "text-anchor": "middle" }, "T"));
-  });
-
   /* ------------------------------------------------------------ TOC scroll-spy */
   document.querySelectorAll(".toc").forEach((nav) => {
     const items = [...nav.querySelectorAll('a[href^="#"]')].map((link) => {

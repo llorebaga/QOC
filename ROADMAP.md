@@ -168,10 +168,10 @@ understand any area; an expert can use it as a quick reference.
       onto topic pages, cleaner home page, interactive physics explorers (DRAG, DD filter functions, counterdiabatic STA),
       and `tools/status.py` (2026-11-23)
 - [x] Visual & site-outline refresh (2026-12-17): optical teal/cobalt/copper palette in light and dark themes (logo
-      regenerated via `tools/make_logo.py`), split hero with drifting chirped-pulse/GRAPE canvas and interactive RK4
-      Bloch-sphere stage (Shaped π, DRAG π/2, Composite BB1), live stat ledger, balanced 3×2 directory, Open problems +
-      Latest papers frontier spotlight, 3-column footer surfacing sub-pages/feeds/JSON, and consistent eyebrows/badges on
-      `/map/`, `/resources/`, and `/groups/`
+      regenerated via `tools/make_logo.py`), streamlined home page with split hero, drifting chirped-pulse/GRAPE canvas,
+      interactive RK4 Bloch-sphere stage (Shaped π, DRAG π/2, Composite BB1), live stat ledger, and papers-per-year
+      chart (omitting lower sections already reachable from the top menu), plus 3-column footer surfacing
+      sub-pages/feeds/JSON and consistent eyebrows/badges on `/map/`, `/resources/`, and `/groups/`
 - [x] Repository public; GitHub Pages deployment at https://llorebaga.github.io/QOC/ (2026-10-14, earlier than planned)
 - [ ] Possibly a custom domain
 - [x] SEO metadata (descriptions, canonical URLs, Open Graph / Twitter cards), social card
