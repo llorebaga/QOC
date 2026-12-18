@@ -31,11 +31,12 @@ production, or the size of fluctuations [@kosloff2013thermodynamics; @vinjanampa
   expanded by changing its Hamiltonian, and thermalized with two baths in between. When the Hamiltonian does not
   commute with itself at different times, fast strokes create excitations that cost work. This irreversible loss of
   power, called "quantum friction", is of quantum origin [@rezek2006irreversible]. At high temperature and in the
-  quasistatic regime, the efficiency at maximum power coincides with the Curzon–Ahlborn value of endoreversible
-  engines [@rezek2006irreversible; @curzon1975efficiency]. The harmonic Otto cycle has been reviewed in
+  adiabatic (frictionless) unitary-stroke limit with finite-time thermalization, the efficiency at maximum power
+  coincides with the Curzon–Ahlborn value of endoreversible engines [@rezek2006irreversible; @curzon1975efficiency].
+  The harmonic Otto cycle has been reviewed in
   [@kosloff2017otto].
 - **Experiments.** A single ion in a tapered Paul trap, coupled to engineered laser reservoirs, was proposed as a
-  heat engine [@abah2012singleion] and then realized [@rossnagel2016singleatom]. With NV centres in diamond, two
+  heat engine [@abah2012singleion] and then realized [@rossnagel2016singleatom]. With NV centers in diamond, two
   predicted effects of coherence in the working medium were observed: more power than an equivalent classical engine
   at small engine action, and the thermodynamic equivalence of different engine types [@klatzow2019engines].
 

@@ -33,7 +33,7 @@ so the feedback law $u_k(t) = -K_k\, f_k(t)$ with gains $K_k > 0$ gives $\dot V 
 Lyapunov control is therefore usually a recipe for designing open-loop pulses, with no iterations.
 
 Whether $V$ decreases all the way to the target, or stalls at another invariant set, is the central question. It
-depends on spectral and coupling conditions and on the choice of $V$, and it has been analysed in detail
+depends on spectral and coupling conditions and on the choice of $V$, and it has been analyzed in detail
 [@mirrahimi2005lyapunov; @kuang2008lyapunov; @wang2010lyapunov]. The same ideas apply to tracking a moving reference
 trajectory. When the linearized system is not controllable, adiabatic modifications can restore convergence
 [@mirrahimi2005lyapunov]. With real measurements and quantum filtering, Lyapunov methods also stabilize states by

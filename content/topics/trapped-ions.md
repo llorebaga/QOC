@@ -24,9 +24,10 @@ gates, which makes control of the motion the central problem.
 
 ## Single-qubit control
 
-Laser- and microwave-driven single-qubit gates reach errors of a few $10^{-5}$ [@gaebler2016universal;
-@ballance2016hyperfine]. Microwave near fields can also couple to the motion, which allows laser-free entangling
-gates [@ospelkaus2011microwave]. Composite and robust pulses suppress amplitude and frequency errors; see
+Laser-driven single-qubit gates reach errors of a few $10^{-5}$ [@gaebler2016universal;
+@ballance2016hyperfine], while microwave-driven gates reach errors around $10^{-6}$ [@harty2014trapped]. Microwave near
+fields can also couple to the motion, which allows laser-free entangling gates [@ospelkaus2011microwave]. Composite and
+robust pulses suppress amplitude and frequency errors; see
 [[composite-pulses]] and [[robust-optimal-control]].
 
 ## Entangling gates through the motion
@@ -49,7 +50,7 @@ gates [@ospelkaus2011microwave]. Composite and robust pulses suppress amplitude 
 
 A scalable architecture moves ions between zones for storage, gates and readout [@kielpinski2002architecture]. The
 "quantum CCD" architecture has been realized in practice [@pino2021qccd]. Transport must be fast and must leave the
-ion's motion unexcited. Ions have been moved over hundreds of micrometres in 5 to 16 trap periods, gaining only about
+ion's motion unexcited. Ions have been moved over hundreds of micrometers in 5 to 16 trap periods, gaining only about
 0.1 motional quanta [@walther2012transport; @bowler2012transport], and ion chains have been split
 [@bowler2012transport]. Shuttling is a control problem in its own right. Numerical optimization, invariant-based
 inverse engineering and geometric optimal control each work best in different regimes of length and time

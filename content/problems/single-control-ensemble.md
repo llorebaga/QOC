@@ -38,9 +38,9 @@ controllability in $C^0$ [@robin2022ensemble].
 
 $$i\,\frac{d}{dt}M(\theta,t) = \big(H_0(\theta) + u(t)\,H_1(\theta)\big)\,M(\theta,t), \qquad M(\theta,0) = I_N,$$
 
-with parameters $\theta$ in a compact set $K$ containing a continuum of values (for example, a dispersion of the
+with parameters $\theta$ in a compact set $\Theta$ containing a continuum of values (for example, a dispersion of the
 transition frequencies) and a single real control $u$. Under which conditions on $H_0(\theta)$ and $H_1(\theta)$ is
-this ensemble approximately controllable in $C^0(K, SU(N))$? In particular, do multilevel analogues of the qubit
+this ensemble approximately controllable in $C^0(\Theta, SU(N))$? In particular, do multilevel analogs of the qubit
 result hold?
 
 ## Why it matters
@@ -57,7 +57,7 @@ molecules — are where robust pulses are increasingly needed.
 
 **Two controls.** For the Bloch equations with dispersion in the Larmor frequency and in the field amplitude,
 ensembles are approximately controllable with two controls [@li2006ensemble; @li2009bloch]. Controllability questions
-for Bloch ensembles and other systems with continuous spectrum were also analysed by Beauchard, Coron and Rouchon
+for Bloch ensembles and other systems with continuous spectrum were also analyzed by Beauchard, Coron and Rouchon
 [@beauchard2010bloch].
 
 **Finitely many parameter values.** If the parameter takes only finitely many values, simultaneous controllability
@@ -89,6 +89,6 @@ slowly chirped, slowly modulated sinusoid — and test numerically how sharp the
 
 **Partial progress.** For $N \ge 3$, a single control is now known to achieve robust *population transfer* between
 eigenstates, under conditions that keep the transition frequencies apart [@liang2026ensemble]. Approximate ensemble
-controllability in $C^0(K, SU(N))$ — reaching every family of target unitaries — is not established for $N \ge 3$,
+controllability in $C^0(\Theta, SU(N))$ — reaching every family of target unitaries — is not established for $N \ge 3$,
 and the authors list weaker conditions and further controllability results (such as population splitting) as
 directions for future work.

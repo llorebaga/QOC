@@ -3,7 +3,8 @@
 {% from "partials/ui.html" import problem_status %}
 {% block title %}Open problems — QOC{% endblock %}
 {% block description %}{{ section.summary }}{% endblock %}
-{% block head %}{% include "partials/katex.html" %}
+{% block head_vendor %}{% include "partials/katex.html" %}{% endblock %}
+{% block head %}
 <link rel="alternate" type="application/atom+xml" title="QOC — Open problems" href="{{ url('open-problems/feed.xml') }}">{% endblock %}
 
 {% block main %}
@@ -13,12 +14,9 @@
   <div class="wrap">
     <p class="eyebrow">{{ problems|length }} problems · {{ problem_families|length }} areas · {{ problems_by_topic|length }} topics</p>
     <h1>Open problems</h1>
-    <p class="lead">Specific, well-posed questions in quantum optimal control. Each one is stated precisely and
-      comes with the paper that poses it, the known partial results and the references — in the spirit of the
-      <a href="https://qiqc-op.com/" rel="noopener">open problem zoo of quantum information</a>.</p>
+    <p class="lead">Well-posed open questions in quantum optimal control, with known results and source references.</p>
     <p class="tracker-links">
-      <a href="{{ url('open-problems/feed.xml') }}">{{ icon('rss') }}Feed</a>
-      <a href="https://github.com/llorebaga/QOC/issues/new?template=propose-open-problem.yml" rel="noopener">Propose a problem</a>
+      <a href="{{ url('about/?topic=problem&from=open-problems/#contribute') }}">Propose a problem</a>
     </p>
   </div>
 </section>
@@ -85,17 +83,8 @@
     {% endfor %}
   </ol>
 
-  <aside class="card tracker-note">
-    {{ icon('info') }}
-    <div>
-      <h2>How problems are chosen</h2>
-      <p>A problem is listed only if it can be stated precisely and a published paper poses it — as a conjecture, an
-        explicit open question or a stated goal. Its status follows the literature: <em>partial progress</em> means
-        that special cases are proved, <em>solved</em> that the full statement is. Solved problems stay in the list
-        with the paper that solved them. Know of a result we missed, or a problem that belongs here? Please
-        <a href="https://github.com/llorebaga/QOC/issues/new?template=propose-open-problem.yml" rel="noopener">propose a problem on GitHub</a>.</p>
-    </div>
-  </aside>
+  <p class="muted edit-hint">Know of a recent result or an open problem to add?
+    <a href="{{ url('about/?topic=problem&from=open-problems/#contribute') }}">Send a suggestion</a>.</p>
 </div>
 {% endblock %}
 

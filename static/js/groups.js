@@ -9,11 +9,15 @@
 
   const groups = JSON.parse(dataEl.textContent);
   const form = root.querySelector("[data-groups-form]");
+  const clearBtn = root.querySelector("[data-groups-clear]");
   const status = root.querySelector("[data-groups-status]");
   const mapEl = document.querySelector("[data-groups-map]");
   const cards = new Map([...document.querySelectorAll("[data-group]")].map((el) => [el.dataset.group, el]));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fold = (s) => String(s || "")
+    .replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/[đĐ]/g, "d")
+    .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[œŒ]/g, "oe").replace(/ı/g, "i")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   /* ------------------------------------------------------------ map */
@@ -22,7 +26,8 @@
   const WORLD = [[-56, -168], [76, 190]];
 
   function landStyle() {
-    return { color: css("--bg"), weight: 0.8, fillColor: css("--line-strong"), fillOpacity: 1 };
+    const fill = css("--map-land") || css("--line-strong");
+    return { color: css("--bg"), weight: 0.8, fillColor: fill, fillOpacity: 1 };
   }
 
   function initMap() {
@@ -60,7 +65,11 @@
         .catch(() => mapEl.classList.add("no-outlines"));
     }
 
-    const dot = L.divIcon({ className: "group-dot", iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -6] });
+    const dot = L.divIcon({
+      className: "group-dot",
+      html: '<span class="group-dot-core" aria-hidden="true"></span>',
+      iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -8],
+    });
     cluster = L.markerClusterGroup
       ? L.markerClusterGroup({
           showCoverageOnHover: false, maxClusterRadius: 36, spiderfyDistanceMultiplier: 1.4,
@@ -73,7 +82,8 @@
       : L.layerGroup();
     groups.forEach((g) => {
       const m = L.marker([g.lat, g.lon], { icon: dot, title: g.name, alt: g.name, keyboard: true });
-      m.bindPopup(`<p class="map-pop-title"><a href="${g.url}">${esc(g.name)}</a></p>
+      m.bindTooltip(`${esc(g.name)} — ${esc(g.place)}`, { direction: "top", offset: [0, -8] });
+      m.bindPopup(`<p class="map-pop-title"><a href="${esc(g.url)}">${esc(g.name)}</a></p>
         <p class="map-pop-meta">${esc(g.pis.join(", "))}<br>${esc(g.institution)}, ${esc(g.place)}</p>
         ${g.labels.length ? `<p class="map-pop-topics">${g.labels.map(esc).join(" · ")}</p>` : ""}`);
       markers.set(g.id, m);
@@ -96,47 +106,76 @@
     form.elements.platform.value = params.get("platform");
   }
 
-  function apply() {
+  function apply(preserveHash) {
     const rawQ = form.elements.q.value.trim();
-    const q = fold(rawQ);
+    const tokens = rawQ ? fold(rawQ).split(/\s+/).filter(Boolean) : [];
     const topic = form.elements.topic.value;
     const platform = form.elements.platform.value;
     const visible = groups.filter((g) => {
       if (topic && !g.topics.includes(topic)) return false;
       if (platform && !g.platforms.includes(platform)) return false;
-      if (q && !fold([g.name, g.pis.join(" "), g.institution, g.place].join(" ")).includes(q)) return false;
+      if (tokens.length) {
+        const hay = fold([g.name, g.pis.join(" "), (g.aliases || []).join(" "), g.institution, g.place].join(" "));
+        if (!tokens.every((t) => hay.includes(t))) return false;
+      }
       return true;
     });
     const ids = new Set(visible.map((g) => g.id));
     cards.forEach((el, id) => { el.hidden = !ids.has(id); });
     if (cluster) {
       cluster.clearLayers();
-      visible.forEach((g) => cluster.addLayer(markers.get(g.id)));
+      const visMarkers = visible.map((g) => markers.get(g.id)).filter(Boolean);
+      if (cluster.addLayers) cluster.addLayers(visMarkers);
+      else visMarkers.forEach((m) => cluster.addLayer(m));
     }
     status.textContent = `${visible.length} group${visible.length === 1 ? "" : "s"}` +
       (visible.length < groups.length ? ` of ${groups.length}.` : ".");
+    if (clearBtn) clearBtn.hidden = !(rawQ || topic || platform);
 
     const sp = new URLSearchParams();
     if (rawQ) sp.set("q", rawQ);
     if (topic) sp.set("topic", topic);
     if (platform) sp.set("platform", platform);
-    const hash = location.hash || "";
+    const hash = preserveHash ? (location.hash || "") : "";
     history.replaceState(null, "", (sp.toString() ? `?${sp}` : location.pathname) + hash);
   }
 
-  form.addEventListener("input", apply);
-  form.addEventListener("change", apply);
+  function focusTarget() {
+    if (!map) return;
+    let target = "";
+    try { target = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
+    if (!target || !markers.has(target)) return;
+    const m = markers.get(target);
+    // If active filters exclude this group, clear filters so zoomToShowLayer can safely locate it
+    if (cluster && cluster.hasLayer && !cluster.hasLayer(m)) {
+      form.elements.q.value = "";
+      form.elements.topic.value = "";
+      form.elements.platform.value = "";
+      apply(true);
+    }
+    const open = () => {
+      m.openPopup();
+      if (mapEl) mapEl.scrollIntoView({ block: "start" });
+    };
+    if (cluster && cluster.zoomToShowLayer) cluster.zoomToShowLayer(m, open);
+    else { map.setView(m.getLatLng(), 6); open(); }
+  }
+
+  form.addEventListener("input", () => apply(false));
+  form.addEventListener("change", () => apply(false));
   form.addEventListener("submit", (e) => e.preventDefault());
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      form.elements.q.value = "";
+      form.elements.topic.value = "";
+      form.elements.platform.value = "";
+      apply(false);
+      form.elements.q.focus();
+    });
+  }
 
   initMap();
-  apply();
-
-  // groups/#<id>: open that group's marker (link from each group page)
-  const target = decodeURIComponent(window.location.hash.slice(1));
-  if (target && markers.has(target) && map) {
-    const m = markers.get(target);
-    if (cluster.zoomToShowLayer) cluster.zoomToShowLayer(m, () => m.openPopup());
-    else { map.setView(m.getLatLng(), 6); m.openPopup(); }
-    mapEl.scrollIntoView({ block: "center" });
-  }
+  apply(true);
+  focusTarget();
+  window.addEventListener("hashchange", focusTarget);
 })();

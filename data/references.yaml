@@ -342,6 +342,7 @@ heck2018remote:
   - Jacob F. Sherson
   journal: Proc. Natl. Acad. Sci. U.S.A.
   volume: '115'
+  pages: E11231-E11237
   year: 2018
   doi: 10.1073/pnas.1716869115
 
@@ -778,8 +779,9 @@ breiding2018homotopy:
   authors:
   - Paul Breiding
   - Sascha Timme
-  booktitle: Lecture Notes in Computer Science
+  booktitle: Mathematical Software – ICMS 2018 (Lecture Notes in Computer Science)
   publisher: Springer International Publishing
+  volume: '10931'
   pages: 458-465
   year: 2018
   doi: 10.1007/978-3-319-96418-8_54
@@ -977,27 +979,6 @@ conolly1986mri:
   year: 1986
   doi: 10.1109/tmi.1986.4307754
 
-sorensen2016speedlimit:
-  type: article
-  title: Exploring the quantum speed limit with computer games
-  authors:
-  - Jens Jakob W. H. Sørensen
-  - Mads Kock Pedersen
-  - Michael Munch
-  - Pinja Haikka
-  - Jesper Halkjær Jensen
-  - Tilo Planke
-  - Morten Ginnerup Andreasen
-  - Miroslav Gajdacz
-  - Klaus Mølmer
-  - Andreas Lieberoth
-  - Jacob F. Sherson
-  journal: Nature
-  volume: '532'
-  pages: 210-213
-  year: 2016
-  doi: 10.1038/nature17620
-
 baladagaggioli2025gates:
   type: preprint
   title: Unitary Gate Synthesis via Polynomial Optimization
@@ -1024,7 +1005,7 @@ popovych2022identification:
   arxiv: '2203.17164'
 
 trowbridge2023collocation:
-  type: preprint
+  type: proceedings
   title: Direct Collocation for Quantum Optimal Control
   authors:
   - Aaron Trowbridge
@@ -1032,7 +1013,10 @@ trowbridge2023collocation:
   - Kevin He
   - David I. Schuster
   - Zachary Manchester
+  booktitle: 2023 IEEE International Conference on Quantum Computing and Engineering (QCE)
+  pages: 1278-1285
   year: 2023
+  doi: 10.1109/qce57702.2023.00144
   arxiv: '2305.03261'
 
 bondar2020uncomputability:
@@ -1323,7 +1307,7 @@ carlini2006brachistochrone:
 
 boscain2005so3:
   type: article
-  title: Time-Optimal Synthesis for Left-Invariant Control Systems on SO (3)
+  title: Time-Optimal Synthesis for Left-Invariant Control Systems on $SO(3)$
   authors:
   - Ugo Boscain
   - Yacine Chitour
@@ -1441,10 +1425,10 @@ ho2006easy:
 
 defouquieres2013landscapes:
   type: article
-  title: A CLOSER LOOK AT QUANTUM CONTROL LANDSCAPES AND THEIR IMPLICATION FOR CONTROL OPTIMIZATION
+  title: A Closer Look at Quantum Control Landscapes and Their Implication for Control Optimization
   authors:
-  - PIERRE DE FOUQUIERES
-  - SOPHIE G. SCHIRMER
+  - Pierre de Fouquieres
+  - Sophie G. Schirmer
   journal: Infin. Dimens. Anal. Quantum. Probab. Relat. Top.
   volume: '16'
   pages: '1350021'
@@ -1735,7 +1719,7 @@ lieb1972finite:
   authors:
   - Elliott H. Lieb
   - Derek W. Robinson
-  journal: Commun.Math. Phys.
+  journal: Commun. Math. Phys.
   volume: '28'
   pages: 251-257
   year: 1972
@@ -2042,7 +2026,7 @@ levitt1979inversion:
   authors:
   - Malcolm H. Levitt
   - Ray Freeman
-  journal: Journal of Magnetic Resonance (1969)
+  journal: Journal of Magnetic Resonance
   volume: '33'
   pages: 473-476
   year: 1979
@@ -2196,7 +2180,7 @@ viola1999decoupling:
 
 uhrig2007keeping:
   type: article
-  title: Keeping a Quantum Bit Alive by Optimized π -Pulse Sequences
+  title: Keeping a Quantum Bit Alive by Optimized π-Pulse Sequences
   authors:
   - Götz S. Uhrig
   journal: Phys. Rev. Lett.
@@ -2224,7 +2208,7 @@ gullion1990xy:
   - Terry Gullion
   - David B Baker
   - Mark S Conradi
-  journal: Journal of Magnetic Resonance (1969)
+  journal: Journal of Magnetic Resonance
   volume: '89'
   pages: 479-484
   year: 1990
@@ -2291,7 +2275,7 @@ ezzell2023survey:
 
 lidar2014review:
   type: chapter
-  title: Review of Decoherence‐Free Subspaces, Noiseless Subsystems, and Dynamical Decoupling
+  title: Review of Decoherence-Free Subspaces, Noiseless Subsystems, and Dynamical Decoupling
   authors:
   - Daniel A. Lidar
   booktitle: Quantum Information and Computation for Chemistry
@@ -2403,7 +2387,7 @@ bylander2011spectroscopy:
   - Yasunobu Nakamura
   - Jaw-Shen Tsai
   - William D. Oliver
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '7'
   pages: 565-570
   year: 2011
@@ -2449,7 +2433,7 @@ soare2014filtering:
   - X. Zhen
   - T. J. Green
   - M. J. Biercuk
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '10'
   pages: 825-829
   year: 2014
@@ -2499,8 +2483,9 @@ torrontegui2013sta:
   - Andreas Ruschhaupt
   - Xi Chen
   - Juan Gonzalo Muga
-  booktitle: Advances In Atomic, Molecular, and Optical Physics
+  booktitle: Advances in Atomic, Molecular, and Optical Physics
   publisher: Elsevier
+  volume: '62'
   pages: 117-169
   year: 2013
   doi: 10.1016/b978-0-12-408090-4.00002-5
@@ -2588,6 +2573,7 @@ sels2017local:
   - Anatoli Polkovnikov
   journal: Proc. Natl. Acad. Sci. U.S.A.
   volume: '114'
+  pages: E3909-E3916
   year: 2017
   doi: 10.1073/pnas.1619826114
 
@@ -2619,7 +2605,7 @@ bason2012driving:
   - Vittorio Giovannetti
   - Riccardo Mannella
   - Oliver Morsch
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '8'
   pages: 147-152
   year: 2012
@@ -2759,7 +2745,7 @@ gaubatz1990stirap:
 
 vitanov2001adiabatic:
   type: article
-  title: LASER-INDUCED POPULATION TRANSFER BY ADIABATIC PASSAGE TECHNIQUES
+  title: Laser-Induced Population Transfer by Adiabatic Passage Techniques
   authors:
   - Nikolay V Vitanov
   - Thomas Halfmann
@@ -2776,8 +2762,7 @@ zener1932crossing:
   title: Non-adiabatic crossing of energy levels
   authors:
   - Clarence Zener
-  journal: Proceedings of the Royal Society of London. Series A, Containing Papers of a Mathematical and
-    Physical Character
+  journal: Proc. R. Soc. Lond. A
   volume: '137'
   pages: 696-702
   year: 1932
@@ -3421,7 +3406,7 @@ grivopoulos2003lyapunov:
   authors:
   - S. Grivopoulos
   - B. Bamieh
-  booktitle: 42nd IEEE International Conference on Decision and Control (IEEE Cat. No.03CH37475)
+  booktitle: 42nd IEEE International Conference on Decision and Control
   volume: '1'
   pages: 434-438
   year: 2003
@@ -3862,7 +3847,7 @@ wang2017experimental:
   - John G. Rarity
   - Anthony Laing
   - Mark G. Thompson
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '13'
   pages: 551-555
   year: 2017
@@ -4085,7 +4070,7 @@ lindblad1976generators:
   title: On the generators of quantum dynamical semigroups
   authors:
   - G. Lindblad
-  journal: Commun.Math. Phys.
+  journal: Commun. Math. Phys.
   volume: '48'
   pages: 119-130
   year: 1976
@@ -4093,7 +4078,7 @@ lindblad1976generators:
 
 gorini1976semigroups:
   type: article
-  title: Completely positive dynamical semigroups of N -level systems
+  title: Completely positive dynamical semigroups of $N$-level systems
   authors:
   - Vittorio Gorini
   - Andrzej Kossakowski
@@ -4106,7 +4091,7 @@ gorini1976semigroups:
 
 breuer2016nonmarkovian:
   type: article
-  title: 'Colloquium : Non-Markovian dynamics in open quantum systems'
+  title: 'Colloquium: Non-Markovian dynamics in open quantum systems'
   authors:
   - Heinz-Peter Breuer
   - Elsi-Mari Laine
@@ -4248,7 +4233,7 @@ verstraete2009dissipation:
   - Frank Verstraete
   - Michael M. Wolf
   - J. Ignacio Cirac
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '5'
   pages: 633-636
   year: 2009
@@ -4280,7 +4265,7 @@ diehl2008driven:
   - B. Kraus
   - H. P. Büchler
   - P. Zoller
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '4'
   pages: 878-883
   year: 2008
@@ -4837,7 +4822,7 @@ hudson1984ito:
   authors:
   - R. L. Hudson
   - K. R. Parthasarathy
-  journal: Commun.Math. Phys.
+  journal: Commun. Math. Phys.
   volume: '93'
   pages: 301-323
   year: 1984
@@ -5754,7 +5739,7 @@ ballance2016hyperfine:
 
 gaebler2016universal:
   type: article
-  title: High-Fidelity Universal Gate Set for Be 9 + Ion Qubits
+  title: High-Fidelity Universal Gate Set for $^9\mathrm{Be}^+$ Ion Qubits
   authors:
   - J. P. Gaebler
   - T. R. Tan
@@ -5985,7 +5970,7 @@ sarovar2020crosstalk:
 
 sung2021coupler:
   type: article
-  title: Realization of High-Fidelity CZ and Z Z -Free iSWAP Gates with a Tunable Coupler
+  title: Realization of High-Fidelity CZ and ZZ-Free iSWAP Gates with a Tunable Coupler
   authors:
   - Youngkyu Sung
   - Leon Ding
@@ -6138,7 +6123,7 @@ escher2011noisy:
   - B. M. Escher
   - R. L. de Matos Filho
   - L. Davidovich
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '7'
   pages: 406-411
   year: 2011
@@ -6260,7 +6245,7 @@ taylor2008magnetometer:
   - A. Yacoby
   - R. Walsworth
   - M. D. Lukin
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '4'
   pages: 810-816
   year: 2008
@@ -7579,11 +7564,12 @@ cheng2020accqoc:
   authors:
   - Jinglei Cheng
   - Haoqing Deng
-  - Xuehai Qia
+  - Xuehai Qian
   booktitle: 2020 ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA)
   pages: 543-555
   year: 2020
   doi: 10.1109/isca45697.2020.00052
+  arxiv: '2003.00376'
 
 dekeijzer2023pulsevqoc:
   type: article
@@ -8178,7 +8164,7 @@ bucker2011twin:
   - Thorsten Schumm
   - Aurélien Perrin
   - Jörg Schmiedmayer
-  journal: Nature Phys
+  journal: Nat. Phys.
   volume: '7'
   pages: 608-611
   year: 2011
@@ -8221,7 +8207,7 @@ couvert2008transport:
   - T. Kawalec
   - G. Reinaudi
   - D. Guéry-Odelin
-  journal: Europhys. Lett.
+  journal: EPL
   volume: '83'
   pages: '13001'
   year: 2008
@@ -8353,7 +8339,7 @@ glaser1998unitary:
   title: 'Unitary Control in Quantum Ensembles: Maximizing Signal Intensity in Coherent Spectroscopy'
   authors:
   - S. J. Glaser
-  - T. Schulte-Herbrüggen
+  - T. Schulte-Herbrüggen
   - M. Sieveking
   - O. Schedletzky
   - N. C. Nielsen
@@ -8601,7 +8587,7 @@ meshulach1998twophoton:
 
 stapelfeldt2003aligning:
   type: article
-  title: 'Colloquium : Aligning molecules with strong laser pulses'
+  title: 'Colloquium: Aligning molecules with strong laser pulses'
   authors:
   - Henrik Stapelfeldt
   - Tamar Seideman
@@ -8684,7 +8670,7 @@ koch2012photoassociation:
 
 gordon1997active:
   type: article
-  title: ACTIVE CONTROL OF THE DYNAMICS OF ATOMS AND MOLECULES
+  title: Active Control of the Dynamics of Atoms and Molecules
   authors:
   - Robert J. Gordon
   - Stuart A. Rice
@@ -8806,7 +8792,7 @@ kuhn2002photon:
 
 gorshkov2007storage:
   type: article
-  title: Photon storage in-Λ-type optically dense atomic media. I. Cavity model
+  title: Photon storage in $\Lambda$-type optically dense atomic media. I. Cavity model
   authors:
   - Alexey V. Gorshkov
   - Axel André
@@ -9211,7 +9197,7 @@ volkov2023detailed:
 
 pechen2012lambda:
   type: article
-  title: Quantum Control Landscape for a Λ‐atom in the Vicinity of Second‐Order Traps
+  title: Quantum Control Landscape for a $\Lambda$-atom in the Vicinity of Second-Order Traps
   authors:
   - Alexander N. Pechen
   - David J. Tannor
@@ -9290,7 +9276,7 @@ russell2018reply:
 
 volkov2025stronger:
   type: article
-  title: Phenomenon of a stronger trapping behavior in Λ -type quantum systems with symmetry
+  title: Phenomenon of a stronger trapping behavior in $\Lambda$-type quantum systems with symmetry
   authors:
   - Boris Volkov
   - Anastasia Myachkova
@@ -9303,7 +9289,7 @@ volkov2025stronger:
 
 birtea2022constraint:
   type: article
-  title: Constraint optimization and SU ( N ) quantum control landscapes
+  title: Constraint optimization and $SU(N)$ quantum control landscapes
   authors:
   - Petre Birtea
   - Ioan Caşu
@@ -9412,7 +9398,7 @@ beauchard2018minimal:
   title: Minimal time for the approximate bilinear control of Schrödinger equations
   authors:
   - Karine Beauchard
-  - Jean‐Michel Coron
+  - Jean-Michel Coron
   - Holger Teismann
   journal: Math Methods in App Sciences
   volume: '41'
@@ -9427,7 +9413,7 @@ boussaid2012smalltime:
   - Nabile Boussaid
   - Marco Caponigro
   - Thomas Chambrion
-  booktitle: 2012 IEEE 51st IEEE Conference on Decision and Control (CDC)
+  booktitle: 2012 51st IEEE Conference on Decision and Control (CDC)
   pages: 1083-1087
   year: 2012
   doi: 10.1109/cdc.2012.6426208
@@ -9536,7 +9522,7 @@ beauchard2026examples:
 
 duca2025smalltime:
   type: article
-  title: Small-Time Controllability for the Nonlinear Schrödinger Equation on \({\mathbb{R}^N}\) via Bilinear
+  title: Small-Time Controllability for the Nonlinear Schrödinger Equation on $\mathbb{R}^N$ via Bilinear
     Electromagnetic Fields
   authors:
   - Alessandro Duca
@@ -9976,7 +9962,7 @@ beauchard2015encyclopedia:
 
 boussaid2025h1:
   type: preprint
-  title: $H^1$ local exact controllability of some one-dimensional bilinear Schr{ö}dinger equations
+  title: $H^1$ local exact controllability of some one-dimensional bilinear Schrödinger equations
   authors:
   - Nabile Boussaïd
   - Alessandro Duca
@@ -10217,16 +10203,6 @@ venuti2021optimal:
   year: 2021
   doi: 10.1103/physrevapplied.16.054023
 
-duca2022nls:
-  type: preprint
-  title: Local exact controllability of the 1D nonlinear Schrödinger equation in the case of Dirichlet
-    boundary conditions
-  authors:
-  - Alessandro Duca
-  - Vahagn Nersesyan
-  year: 2022
-  arxiv: '2202.08723'
-
 meyer2026surrogation:
   type: article
   title: Gradient scalability and Taylor surrogation of quantum cost landscapes
@@ -10310,22 +10286,16 @@ hamerly2013lqg:
   arxiv: '1206.2688'
 
 vladimirov2013filtering:
-  type: preprint
-  title: Coherent Quantum Filtering for Physically Realizable Linear Quantum Plants
+  type: proceedings
+  title: Coherent quantum filtering for physically realizable linear quantum plants
   authors:
   - Igor G. Vladimirov
   - Ian R. Petersen
+  booktitle: 2013 European Control Conference (ECC)
+  pages: 2717-2723
   year: 2013
+  doi: 10.23919/ecc.2013.6669506
   arxiv: '1301.3154'
-
-vladimirov2020homotopy:
-  type: preprint
-  title: A homotopy approach to coherent quantum LQG control synthesis using discounted performance criteria
-  authors:
-  - Igor G. Vladimirov
-  - Ian R. Petersen
-  year: 2020
-  arxiv: '2002.02443'
 
 porotti2022deep:
   type: article
@@ -10444,7 +10414,7 @@ ilin2021adiabatic:
   type: article
   title: Adiabatic theorem for closed quantum systems initialized at finite temperature
   authors:
-  - Nikolai Il‘in
+  - Nikolai Il'in
   - Anastasia Aristova
   - Oleg Lychkovskiy
   journal: Phys. Rev. A
@@ -10787,15 +10757,6 @@ aroch2025thermally:
   year: 2025
   arxiv: '2512.00782'
 
-li2020liegroups:
-  type: preprint
-  title: Ensemble Control on Lie Groups
-  authors:
-  - Jr-Shin Li
-  - Wei Zhang
-  year: 2020
-  arxiv: '2008.03243'
-
 nielsen2006optimal:
   type: article
   title: Optimal control, geometry, and quantum computing
@@ -10897,9 +10858,9 @@ theis2018drag:
   - F Motzoi
   - S Machnes
   - F K Wilhelm
-  journal: Europhysics Letters
+  journal: EPL
   volume: '123'
-  pages: '123_60001'
+  pages: '60001'
   year: 2018
   doi: 10.1209/0295-5075/123/60001
   arxiv: '1809.04919'
@@ -11117,7 +11078,7 @@ gyhm2022extensive:
 
 campaioli2024colloquium:
   type: article
-  title: 'Colloquium : Quantum batteries'
+  title: 'Colloquium: Quantum batteries'
   authors:
   - Francesco Campaioli
   - Stefano Gherardini
@@ -11205,7 +11166,7 @@ montenegro2026cdsim:
 
 anikin2025fast:
   type: article
-  title: Fast Molmer-Sørensen gates in trapped-ion quantum processors with compensated carrier transition
+  title: Fast Mølmer-Sørensen gates in trapped-ion quantum processors with compensated carrier transition
   authors:
   - Evgeny Anikin
   - Andrey Chuchalin
@@ -11230,4 +11191,158 @@ sarkar2026superextensive:
   pages: '160403'
   year: 2026
   doi: 10.1103/vjft-c6fp
+
+zhang2021liegroups:
+  type: article
+  title: Ensemble Control on Lie Groups
+  authors:
+  - Wei Zhang
+  - Jr-Shin Li
+  journal: SIAM J. Control Optim.
+  volume: '59'
+  pages: 3805-3827
+  year: 2021
+  doi: 10.1137/20m1357354
+  arxiv: '2008.03243'
+
+duca2025nls:
+  type: article
+  title: Local Exact Controllability of the One-Dimensional Nonlinear Schrödinger Equation in the Case
+    of Dirichlet Boundary Conditions
+  authors:
+  - Alessandro Duca
+  - Vahagn Nersesyan
+  journal: SIAM J. Control Optim.
+  volume: '63'
+  pages: S20-S36
+  year: 2025
+  doi: 10.1137/23m1556034
+  arxiv: '2202.08723'
+
+vladimirov2021homotopy:
+  type: article
+  title: A Homotopy Approach to Coherent Quantum LQG Control Synthesis Using Discounted Performance Criteria
+  authors:
+  - Igor G. Vladimirov
+  - Ian R. Petersen
+  journal: IFAC-PapersOnLine
+  volume: '54'
+  pages: 166-171
+  year: 2021
+  doi: 10.1016/j.ifacol.2021.06.072
+  arxiv: '2002.02443'
+
+carlini2007unitary:
+  type: article
+  title: Time-optimal unitary operations
+  authors:
+  - Alberto Carlini
+  - Akio Hosoya
+  - Tatsuhiko Koike
+  - Yosuke Okudaira
+  journal: Phys. Rev. A
+  volume: '75'
+  pages: 042308
+  year: 2007
+  doi: 10.1103/physreva.75.042308
+  arxiv: quant-ph/0608039
+
+harty2014trapped:
+  type: article
+  title: High-Fidelity Preparation, Gates, Memory, and Readout of a Trapped-Ion Quantum Bit
+  authors:
+  - T. P. Harty
+  - D. T. C. Allcock
+  - C. J. Ballance
+  - L. Guidoni
+  - H. A. Janacek
+  - N. M. Linke
+  - D. N. Stacey
+  - D. M. Lucas
+  journal: Phys. Rev. Lett.
+  volume: '113'
+  pages: '220501'
+  year: 2014
+  doi: 10.1103/physrevlett.113.220501
+
+palao2002quantum:
+  type: article
+  title: Quantum Computing by an Optimal Control Algorithm for Unitary Transformations
+  authors:
+  - José P. Palao
+  - Ronnie Kosloff
+  journal: Phys. Rev. Lett.
+  volume: '89'
+  pages: '188301'
+  year: 2002
+  doi: 10.1103/physrevlett.89.188301
+
+kobzar2012burbop:
+  type: article
+  title: Exploring the limits of broadband 90° and 180° universal rotation pulses
+  authors:
+  - Kyryl Kobzar
+  - Sebastian Ehni
+  - Thomas E. Skinner
+  - Steffen J. Glaser
+  - Burkhard Luy
+  journal: Journal of Magnetic Resonance
+  volume: '225'
+  pages: 142-160
+  year: 2012
+  doi: 10.1016/j.jmr.2012.09.013
+
+mercurio2025quantumtoolbox:
+  type: article
+  title: 'QuantumToolbox.jl: An efficient Julia framework for simulating open quantum systems'
+  authors:
+  - Alberto Mercurio
+  - Yi-Te Huang
+  - Li-Xun Cai
+  - Yueh-Nan Chen
+  - Vincenzo Savona
+  - Franco Nori
+  journal: Quantum
+  volume: '9'
+  pages: '1866'
+  year: 2025
+  doi: 10.22331/q-2025-09-29-1866
+
+zhang2021fast:
+  type: article
+  title: Universal Fast-Flux Control of a Coherent, Low-Frequency Qubit
+  authors:
+  - Helin Zhang
+  - Srivatsan Chakram
+  - Tanay Roy
+  - Nathan Earnest
+  - Yao Lu
+  - Ziwen Huang
+  - D. K. Weiss
+  - Jens Koch
+  - David I. Schuster
+  journal: Phys. Rev. X
+  volume: '11'
+  pages: '011010'
+  year: 2021
+  doi: 10.1103/physrevx.11.011010
+
+du2016sastirap:
+  type: article
+  title: Experimental realization of stimulated Raman shortcut-to-adiabatic passage with cold atoms
+  authors:
+  - Yan-Xiong Du
+  - Zhen-Tao Liang
+  - Yi-Chao Li
+  - Xian-Xian Yue
+  - Qing-Xian Lv
+  - Wei Huang
+  - Xi Chen
+  - Hui Yan
+  - Shi-Liang Zhu
+  journal: Nat Commun
+  volume: '7'
+  pages: '12479'
+  year: 2016
+  doi: 10.1038/ncomms12479
 

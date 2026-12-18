@@ -13,7 +13,7 @@ posed_by:
       thresholds, while identifying the central hardware obstacle: standard physical CNOT gates fail to commute with
       $Z$ errors on the target qubit and therefore convert phase flips into bit flips during gate execution.
   - key: guillaud2019repetition
-    where: Section III and Appendix (Phys. Rev. X 9, 041053). Explicitly proves a no-go theorem ruling out
+    where: Section IV and Appendix (Phys. Rev. X 9, 041053). Explicitly proves a no-go theorem ruling out
       bias-preserving CNOT (and Toffoli) gates for strictly two-level qubits under continuous Hamiltonian evolution,
       and solves the bypass problem using stabilized dissipative cat qubits in bosonic phase space.
   - key: puri2020biaspreserving
@@ -59,13 +59,14 @@ required — shaped the modern roadmap for cat qubits, Rydberg atoms, and biased
 
 **The two-level no-go theorem.** Guillaud and Mirrahimi proved a sharp **no-go theorem** for strictly two-level qubits
 (two qubits in $\mathbb{C}^2 \otimes \mathbb{C}^2$) [@guillaud2019repetition]: *no* continuous Hamiltonian path
-$U(t) \in \mathrm{SU}(4)$ connecting $U(0) = I$ to $U(T) = \mathrm{CNOT}$ can commute with the dephasing noise model
-(preserve $Z$ bias) at all intermediate times $t \in [0, T]$. The obstruction is topological: the group of
-bias-preserving (diagonal-up-to-permutation / monomial) unitaries on two qubits has disconnected components, and the
-identity $I$ lies in a different connected component from $\mathrm{CNOT}$ (since $\mathrm{CNOT}$ exchanges the target
-computational states $|0\rangle \leftrightarrow |1\rangle$ conditioned on the control being $|1\rangle$). Any
-continuous path in $\mathrm{SU}(4)$ from $I$ to $\mathrm{CNOT}$ must therefore leave the bias-preserving manifold and
-convert intermediate $Z$ errors into bit-flip ($X/Y$) errors [@guillaud2019repetition; @puri2020biaspreserving].
+$U(t) \in \mathrm{U}(4)$ connecting $U(0) = I$ to $U(T) = \mathrm{CNOT}$ (or to $e^{i\pi/4}\mathrm{CNOT} \in \mathrm{SU}(4)$
+up to global phase) can commute with the dephasing noise model (preserve $Z$ bias) at all intermediate times
+$t \in [0, T]$. The obstruction is topological: the group of bias-preserving (diagonal-up-to-permutation / monomial)
+unitaries on two qubits has disconnected components, and the identity $I$ lies in a different connected component from
+$\mathrm{CNOT}$ (since $\mathrm{CNOT}$ exchanges the target computational states $|0\rangle \leftrightarrow |1\rangle$
+conditioned on the control being $|1\rangle$). Any continuous path in $\mathrm{U}(4)$ from $I$ to $\mathrm{CNOT}$ must
+therefore leave the bias-preserving manifold and convert intermediate $Z$ errors into bit-flip ($X/Y$) errors
+[@guillaud2019repetition; @puri2020biaspreserving].
 
 **Bosonic bypass: dissipative and Kerr cat qubits.** Remarkably, the no-go theorem is completely bypassed once the
 logical qubit is encoded in the infinite-dimensional phase space of a [[bosonic-control|bosonic]] oscillator — where
@@ -84,14 +85,14 @@ bias-preserving gate set on [[superconducting|superconducting]] cavity hardware.
 sublevels and Rydberg blockade (where dominant decay is erasure or dephasing within specific sublevels), one can
 implement hardware-efficient bias-preserving CNOT gates in multilevel neutral-atom qubits [@cong2022hardware].
 Conversely, even when restricted strictly to two-level qubits where the no-go prevents a fully bias-preserving CNOT,
-Martinez et al. showed that combining native bias-preserving $\mathrm{CZ}$ gates with residual noise bias in calibrated
-two-level CNOT circuits still yields significant circuit-level threshold and overhead gains in tailored surface codes
-[@martinez2026biased].
+Etxezarreta Martinez et al. showed that combining native bias-preserving $\mathrm{CZ}$ gates with residual noise bias in
+calibrated two-level CNOT circuits still yields significant circuit-level threshold and overhead gains in tailored
+surface codes [@martinez2026biased].
 
 ## Status
 
 **Solved.** The question is completely resolved with a sharp structural dichotomy: a continuous bias-preserving CNOT
-gate is **impossible** in strictly two-level qubits because of a topological obstruction in $\mathrm{SU}(4)$
+gate is **impossible** in strictly two-level qubits because of a topological obstruction in $\mathrm{U}(4)$
 [@guillaud2019repetition], but is **achievable** by embedding the qubit in a larger Hilbert space whose topological
 structure connects $|0\rangle$ and $|1\rangle$ continuously without closing their error-protection gap — most notably
 in stabilized dissipative and Kerr bosonic cat qubits [@guillaud2019repetition; @puri2020biaspreserving] and structured

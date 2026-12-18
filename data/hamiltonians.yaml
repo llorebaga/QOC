@@ -2,7 +2,8 @@
 #
 # Standardized, literature-grounded model Hamiltonians for testing and benchmarking
 # quantum optimal control algorithms across real physical architectures.
-# Every topic id is validated against data/taxonomy.yaml and every ref key against data/references.yaml.
+# Every architecture id matches data/benchmarks.yaml, every topic id matches data/taxonomy.yaml,
+# and every ref key matches data/references.yaml.
 
 - id: transmon-single-qubit
   title: Single transmon qubit with leakage
@@ -12,10 +13,10 @@
   dim: 3–5 levels
   summary: >-
     Weakly anharmonic superconducting oscillator driven by in-phase and quadrature microwave pulses,
-    where fast gates must suppress leakage to |2⟩ and AC Stark phase errors.
+    where fast gates must suppress leakage to $|2\rangle$ and AC Stark phase errors.
   equation: >-
-    H(t) = \Delta |2\rangle\langle 2| + \frac{\Omega_x(t)}{2}\Sigma_x + \frac{\Omega_y(t)}{2}\Sigma_y,
-    \qquad \Sigma_x = |0\rangle\langle 1| + \sqrt{2}\,|1\rangle\langle 2| + \mathrm{h.c.}
+    H(t) = \frac{\Delta}{2} a^{\dagger 2} a^2 + \frac{\Omega_x(t)}{2}\big(a + a^\dagger\big)
+    + \frac{\Omega_y(t)}{2}\,i\big(a^\dagger - a\big)
   dissipation: >-
     Markovian amplitude damping $L_1 = \sqrt{1/T_1}\,a$ and pure dephasing
     $L_\phi = \sqrt{2/T_\phi}\,a^\dagger a$ (typically $T_1, T_\phi \sim 50\text{–}300\,\mu\mathrm{s}$).
@@ -27,11 +28,11 @@
     - { name: Qubit frequency, symbol: '\omega_{01}/2\pi', value: '4.5–5.5 GHz', note: 'Eliminated in the rotating frame' }
     - { name: Anharmonicity, symbol: '\Delta/2\pi', value: '-200 to -330 MHz', note: 'Negative Duffing shift' }
     - { name: Gate duration, symbol: 't_g', value: '4–20 ns', note: 'DRAG standard ~10–20 ns; QOC down to ~4 ns' }
-    - { name: Relaxation / dephasing, symbol: 'T_1, T_\phi', value: '50–300 μs', note: 'Incoherent floor ~10⁻⁴ at 15 ns' }
+    - { name: Relaxation / dephasing, symbol: 'T_1, T_\phi', value: '50–300 μs', note: 'Incoherent floor $\sim 10^{-4}$ at $15\text{ ns}$' }
   tasks:
-    - name: Fast X_π / X_{π/2} gate with minimal leakage
+    - name: Fast $X_\pi / X_{\pi/2}$ gate with minimal leakage
       target: Maximize qubit-subspace average gate fidelity while keeping leakage $P_2(t_g) < 10^{-5}$.
-      baseline: Analytic [[drag|DRAG]] reaches $10^{-5}$ leakage at $10\text{–}20\text{ ns}$; closed-loop/GRAPE reaches $99.76\%$ at $4.16\text{ ns}$.
+      baseline: Analytic [[drag|DRAG]] reaches $10^{-5}$ leakage at $10\text{–}20\text{ ns}$; closed-loop CMA-ES (Werninghaus et al. 2021) reaches $99.76\%$ fidelity ($4.4 \times 10^{-4}$ leakage) at $4.16\text{ ns}$.
     - name: Bandwidth-constrained smooth pulse
       target: Optimize $\Omega_x(t), \Omega_y(t)$ passed through a Gaussian/Butterworth AWG transfer function with zero start/end amplitude.
       baseline: Filtered GRAPE / GOAT / direct collocation.
@@ -44,12 +45,13 @@
     Delta = 2 * np.pi * (-0.250)  # -250 MHz anharmonicity
     a = qt.destroy(N)
     H0 = 0.5 * Delta * (a.dag() * a.dag() * a * a)   # = Delta |2><2|
-    Hx = 0.5 * (a + a.dag())                         # I quadrature
-    Hy = 0.5 * (1j * (a.dag() - a))                  # Q quadrature
+    Hx = 0.5 * (a + a.dag())                         # I quadrature (0.5 * Sigma_x)
+    Hy = 0.5 * (1j * (a.dag() - a))                  # Q quadrature (0.5 * Sigma_y)
 
-    # Optional Lindblad collapse operators (T1 = 100 us, Tphi = 150 us)
+    # Lindblad collapse operators (T1 = 100 us, Tphi = 150 us)
     T1, Tphi = 100e3, 150e3  # ns
     c_ops = [np.sqrt(1 / T1) * a, np.sqrt(2 / Tphi) * (a.dag() * a)]
+    # Propagate: res = qt.mesolve([H0, [Hx, ux], [Hy, uy]], qt.basis(N, 0), tlist, c_ops)
   julia_code: |
     using LinearAlgebra
 
@@ -59,6 +61,10 @@
     H0 = ComplexF64.(0.5 * Delta * (a' * a' * a * a))
     Hx = ComplexF64.(0.5 * (a + a'))
     Hy = 0.5im * (a' - a)
+
+    # Lindblad collapse operators (T1 = 100 us, Tphi = 150 us)
+    T1, Tphi = 100e3, 150e3
+    c_ops = [ComplexF64.(sqrt(1 / T1) * a), ComplexF64.(sqrt(2 / Tphi) * (a' * a))]
     # Use with QuantumControl.jl: H = hamiltonian(H0, (Hx, Ωx), (Hy, Ωy))
   topics: [superconducting, drag, gate-synthesis, grape]
   refs: [koch2007transmon, motzoi2009drag, chen2016leakage, werninghaus2021leakage]
@@ -68,36 +74,37 @@
   architecture: superconducting
   architecture_label: Superconducting
   regimes: [closed, open]
-  dim: 9 levels (3 × 3)
+  dim: 9 levels ($3 \times 3$)
   summary: >-
     Two statically coupled fixed-frequency transmons where driving the control qubit at the target
-    qubit's frequency generates an all-microwave ZX entangling interaction alongside parasitic IX, IZ and ZZ terms.
+    qubit's frequency generates an all-microwave ZX entangling interaction alongside coherent parasitic IX, IZ, and always-on ZZ crosstalk.
   equation: >-
     H(t) = \sum_{j=1}^{2}\!\left(\omega_j a_j^\dagger a_j + \frac{\Delta_j}{2} a_j^{\dagger 2} a_j^2\right)
     + J(a_1^\dagger a_2 + a_1 a_2^\dagger) + \Omega(t)\cos(\omega_2 t + \phi(t))(a_1 + a_1^\dagger)
   dissipation: >-
-    Independent transmon decay $L_{1,j} = \sqrt{1/T_{1,j}}\,a_j$ and dephasing
-    $L_{\phi,j} = \sqrt{2/T_{\phi,j}}\,a_j^\dagger a_j$, plus static always-on $ZZ$ crosstalk.
+    Independent transmon amplitude damping $L_{1,j} = \sqrt{1/T_{1,j}}\,a_j$ and pure dephasing
+    $L_{\phi,j} = \sqrt{2/T_{\phi,j}}\,a_j^\dagger a_j$ ($T_{1,j}, T_{\phi,j} \sim 50\text{–}200\,\mu\mathrm{s}$).
   controls: >-
-    Microwave drive amplitude $\Omega(t)$ and phase $\phi(t)$ on control qubit 1 at target frequency $\omega_2$,
-    optionally paired with a cancellation tone on target qubit 2 ($\Omega_2(t)$) to suppress classical crosstalk and $IX$.
+    Microwave drive amplitude $\Omega(t)$ and phase $\phi(t)$ on control qubit 1 at target frequency $\omega_2$
+    (under RWA in the $\omega_2$ frame: $u_x = \Omega\cos\phi$, $u_y = -\Omega\sin\phi$), optionally paired with a
+    complex cancellation tone on target qubit 2 to suppress classical crosstalk and $IX$. Evaluate $ZX_{\pi/2}$ fidelity in the dressed eigenbasis of $H_0$.
   params:
-    - { name: Qubit detuning, symbol: '(\omega_1 - \omega_2)/2\pi', value: '50–150 MHz', note: 'Straddling regime |Δ_12| < |Δ|' }
-    - { name: Anharmonicities, symbol: '\Delta_{1,2}/2\pi', value: '-300 to -330 MHz', note: 'Must keep at least 3 levels/qubit' }
-    - { name: Static coupling, symbol: 'J/2\pi', value: '2–5 MHz', note: 'Yields ZX rate ~1–4 MHz' }
-    - { name: CR gate time, symbol: 't_g', value: '120–300 ns', note: 'Echoed CR cancels IX and ZI errors' }
+    - { name: Qubit detuning, symbol: '(\omega_1 - \omega_2)/2\pi', value: '50–150 MHz', note: 'Straddling regime $|\Delta_{12}| < |\Delta|$' }
+    - { name: Anharmonicities, symbol: '\Delta_{1,2}/2\pi', value: '-300 to -330 MHz', note: 'Keep at least 3 levels per qubit' }
+    - { name: Static coupling, symbol: 'J/2\pi', value: '2–5 MHz', note: 'Yields $ZX$ rate $\sim 1\text{–}4\text{ MHz}$ and coherent static $ZZ$' }
+    - { name: CR gate time, symbol: 't_g', value: '120–300 ns', note: 'Echoed CR cancels $IX$ and $ZI$ errors' }
   tasks:
-    - name: Echoed or direct ZX_{π/2} (CNOT-equivalent) gate
-      target: Synthesize $U = \exp(-i\frac{\pi}{4} Z\otimes X)$ (up to local $Z$ rotations) with infidelity $< 10^{-3}$ in $< 150\text{ ns}$.
+    - name: Echoed or direct $ZX_{\pi/2}$ (CNOT-equivalent) gate
+      target: Synthesize $U = \exp(-i\frac{\pi}{4} Z\otimes X)$ in the dressed computational basis (up to local $Z$ rotations) with infidelity $< 10^{-3}$ in $< 150\text{ ns}$.
       baseline: Echoed flat-top Gaussian CR pulses (~160–250 ns); QOC shortens gates and suppresses spectator $ZZ$ and leakage.
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # Two 3-level transmons in the frame rotating at target frequency w2 (rad/ns)
+    # Two 3-level transmons in the frame rotating at target frequency w2 (RWA, rad/ns)
+    # Note: cos(w2*t + phi)*(a1 + a1^dag) -> u_x * H_cr_x + u_y * H_cr_y with u_y = -Omega*sin(phi)
     N = 3
-    a = qt.destroy(N)
-    I = qt.qeye(N)
+    a, I = qt.destroy(N), qt.qeye(N)
     a1, a2 = qt.tensor(a, I), qt.tensor(I, a)
 
     d12 = 2 * np.pi * 0.100     # w1 - w2 = 100 MHz
@@ -109,21 +116,29 @@
           + 0.5 * D1 * a1.dag()**2 * a1**2
           + 0.5 * D2 * a2.dag()**2 * a2**2
           + J * (a1.dag() * a2 + a1 * a2.dag()))
-    H_cr_x = 0.5 * (a1 + a1.dag())          # CR I-drive on qubit 1 at w2
-    H_cr_y = 0.5 * 1j * (a1.dag() - a1)     # CR Q-drive on qubit 1 at w2
-    H_can_x = 0.5 * (a2 + a2.dag())         # Optional cancellation tone on qubit 2
+    H_cr_x, H_cr_y   = 0.5 * (a1 + a1.dag()), 0.5 * 1j * (a1.dag() - a1)
+    H_can_x, H_can_y = 0.5 * (a2 + a2.dag()), 0.5 * 1j * (a2.dag() - a2)
+
+    T1, Tphi = 100e3, 150e3  # ns
+    c_ops = [np.sqrt(1/T1)*a1, np.sqrt(1/T1)*a2, np.sqrt(2/Tphi)*a1.dag()*a1, np.sqrt(2/Tphi)*a2.dag()*a2]
+    # Evaluate gate fidelity in the dressed eigenbasis of H0
   julia_code: |
     using LinearAlgebra
 
-    # Two 3-level transmons rotating at w2 (rad/ns)
+    # Two 3-level transmons rotating at w2 (RWA, rad/ns)
     a = [0.0 1.0 0.0; 0.0 0.0 sqrt(2); 0.0 0.0 0.0]
     I3 = Matrix{Float64}(I, 3, 3)
     a1, a2 = kron(a, I3), kron(I3, a)
     d12, D1, D2, J = 2π * 0.100, -2π * 0.310, -2π * 0.330, 2π * 0.0035
 
     H0 = ComplexF64.(d12*(a1'*a1) + 0.5*D1*(a1'^2*a1^2) + 0.5*D2*(a2'^2*a2^2) + J*(a1'*a2 + a1*a2'))
-    H_cr_x = ComplexF64.(0.5 * (a1 + a1'))
-    H_cr_y = 0.5im * (a1' - a1)
+    H_cr_x, H_cr_y   = ComplexF64.(0.5 * (a1 + a1')), 0.5im * (a1' - a1)
+    H_can_x, H_can_y = ComplexF64.(0.5 * (a2 + a2')), 0.5im * (a2' - a2)
+
+    T1, Tphi = 100e3, 150e3
+    c_ops = [ComplexF64.(sqrt(1/T1)*a1), ComplexF64.(sqrt(1/T1)*a2),
+             ComplexF64.(sqrt(2/Tphi)*(a1'*a1)), ComplexF64.(sqrt(2/Tphi)*(a2'*a2))]
+    # Evaluate gate fidelity in the dressed eigenbasis of H0
   topics: [superconducting, gate-synthesis, grape, pulse-level-compilation]
   refs: [rigetti2010crossresonance, sheldon2016crossresonance, krantz2019guide, blais2021cqed]
 
@@ -132,7 +147,7 @@
   architecture: superconducting
   architecture_label: Superconducting
   regimes: [closed, open]
-  dim: 27 levels (3 × 3 × 3)
+  dim: 27 levels ($3 \times 3 \times 3$)
   summary: >-
     Two transmons coupled via a frequency-tunable intermediate transmon coupler, enabling high-contrast
     CZ and ZZ-free iSWAP gates via baseband flux pulses.
@@ -143,91 +158,104 @@
     Qubit and coupler $T_1$ decay plus flux-noise dephasing $\propto |\partial\omega_c/\partial\Phi|$ when the
     coupler is tuned away from its sweet spot.
   controls: >-
-    Baseband flux pulse $\omega_c(t)$ (and optionally $\omega_1(t)$ or $\omega_2(t)$) constrained by flux-line
-    bandwidth ($\lesssim 300\text{–}500\text{ MHz}$) and distortion kernels; must return adiabatically to the
-    $ZZ$-off idling frequency $\omega_c^{\mathrm{idle}}$.
+    Baseband flux pulse $\omega_c(t)$ on the coupler together with flux tuning $\omega_2(t)$ on qubit 2 (with qubit 1
+    fixed, as in Sung et al. 2021), constrained by flux-line bandwidth ($\lesssim 300\text{–}500\text{ MHz}$) and
+    distortion kernels; must return adiabatically to the $ZZ$-off idling frequency $\omega_c^{\mathrm{idle}}$.
   params:
-    - { name: Qubit frequencies, symbol: '\omega_1, \omega_2 / 2\pi', value: '4.16, 4.00 GHz', note: 'Typical Sung et al. (2021) values' }
-    - { name: Coupler range, symbol: '\omega_c(t)/2\pi', value: '4.4–5.45 GHz', note: 'Idle at ZZ = 0 point (~5.45 GHz)' }
-    - { name: Qubit–coupler coupling, symbol: 'g_{1c}, g_{2c}/2\pi', value: '70–100 MHz', note: 'Direct coupling g_12/2π ≈ 5–12 MHz' }
-    - { name: Two-qubit gate time, symbol: 't_g', value: '30–60 ns', note: 'CZ ~60 ns, iSWAP ~30 ns' }
+    - { name: Qubit frequencies, symbol: '\omega_1, \omega_2 / 2\pi', value: '4.16, 4.00 GHz', note: 'Q1 fixed, Q2 flux-tunable (Sung et al. 2021)' }
+    - { name: Coupler range, symbol: '\omega_c(t)/2\pi', value: '4.4–5.45 GHz', note: 'RWA constant-$g$ $ZZ=0$ idle $\approx 5.10\text{ GHz}$ ($\sim 5.45\text{ GHz}$ with full $\sqrt{\omega_c}$ & non-RWA couplings)' }
+    - { name: Qubit–coupler coupling, symbol: 'g_{1c}, g_{2c}/2\pi', value: '70–100 MHz', note: 'Direct coupling $g_{12}/2\pi \approx 5\text{–}12\text{ MHz}$' }
+    - { name: Two-qubit gate time, symbol: 't_g', value: '30–60 ns', note: 'CZ $\sim 60\text{ ns}$, iSWAP $\sim 30\text{ ns}$' }
   tasks:
-    - name: Low-leakage CZ gate (|11⟩ ↔ |20⟩ avoided crossing)
+    - name: Low-leakage CZ gate ($|11\rangle \leftrightarrow |20\rangle$ avoided crossing)
       target: Realize $\mathrm{CZ}$ (up to single-qubit $Z$ phases) with infidelity $< 10^{-3}$ and coupler/qubit leakage $< 10^{-4}$ in $35\text{–}60\text{ ns}$.
-      baseline: Slepian / net-zero flux pulses ($99.76\%$ CZ, $99.87\%$ iSWAP in Sung et al. 2021); Krotov/GRAPE/collocation under flux-line distortion.
+      baseline: Single-lobe cosine-ramped coupler pulses reach $99.76\%$ CZ and $99.87\%$ iSWAP (Sung et al. 2021); net-zero bipolar pulses and Krotov/GRAPE/collocation mitigate flux distortion.
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # 3-mode (Q1, Q2, Coupler) model, 3 levels each (rad/ns)
+    # 3-mode (Q1 fixed, Q2 tunable, Coupler tunable) RWA model, 3 levels each (rad/ns)
     N = 3
     a, I = qt.destroy(N), qt.qeye(N)
-    a1 = qt.tensor(a, I, I)
-    a2 = qt.tensor(I, a, I)
-    ac = qt.tensor(I, I, a)
+    a1, a2, ac = qt.tensor(a, I, I), qt.tensor(I, a, I), qt.tensor(I, I, a)
 
-    # Shift all frequencies by w2 = 4.00 GHz to stay in a slow rotating frame
-    w1, w2, wc0 = 2*np.pi*0.16, 0.0, 2*np.pi*1.45
-    D1, D2, Dc  = -2*np.pi*0.22, -2*np.pi*0.21, -2*np.pi*0.09
-    g1c, g2c, g12 = 2*np.pi*0.072, 2*np.pi*0.073, 2*np.pi*0.005
+    # Frame shifted by w2 = 4.00 GHz; wc0 = 5.10 GHz sits near ZZ = 0 for constant RWA couplings
+    # (Full lab-frame g_jc ~ sqrt(w_j * w_c) + counter-rotating terms shift the idle to ~5.45 GHz)
+    w1, wc0 = 2 * np.pi * 0.16, 2 * np.pi * 1.10
+    D1, D2, Dc  = -2 * np.pi * 0.22, -2 * np.pi * 0.21, -2 * np.pi * 0.09
+    g1c, g2c, g12 = 2 * np.pi * 0.072, 2 * np.pi * 0.073, 2 * np.pi * 0.005
 
-    H0 = (w1*a1.dag()*a1 + wc0*ac.dag()*ac
-          + 0.5*D1*a1.dag()**2*a1**2 + 0.5*D2*a2.dag()**2*a2**2 + 0.5*Dc*ac.dag()**2*ac**2
-          + g1c*(a1.dag()*ac + a1*ac.dag()) + g2c*(a2.dag()*ac + a2*ac.dag())
-          + g12*(a1.dag()*a2 + a1*a2.dag()))
-    Hc = ac.dag() * ac   # Flux-tunable coupler frequency shift u_c(t) * Hc
-    H1 = a1.dag() * a1   # Optional flux tuning of qubit 1
+    H0 = (w1 * a1.dag() * a1 + wc0 * ac.dag() * ac
+          + 0.5 * D1 * a1.dag()**2 * a1**2 + 0.5 * D2 * a2.dag()**2 * a2**2 + 0.5 * Dc * ac.dag()**2 * ac**2
+          + g1c * (a1.dag() * ac + a1 * ac.dag()) + g2c * (a2.dag() * ac + a2 * ac.dag())
+          + g12 * (a1.dag() * a2 + a1 * a2.dag()))
+    Hc = ac.dag() * ac   # Flux-tunable coupler shift u_c(t) * Hc
+    H2 = a2.dag() * a2   # Flux tuning of Q2 to bring |110> <-> |200> near resonance
+
+    T1_q, T1_c, Tphi, Tphi_c = 50e3, 20e3, 80e3, 15e3  # ns (coupler dephasing stronger away from sweet spot)
+    c_ops = [np.sqrt(1/T1_q)*a1, np.sqrt(1/T1_q)*a2, np.sqrt(1/T1_c)*ac,
+             np.sqrt(2/Tphi)*a1.dag()*a1, np.sqrt(2/Tphi)*a2.dag()*a2, np.sqrt(2/Tphi_c)*ac.dag()*ac]
+    # Calibrate idle wc0 by diagonalizing H0 for E_110 - E_100 - E_010 + E_000 = 0
   julia_code: |
     using LinearAlgebra
 
+    # 3-mode (Q1 fixed, Q2 tunable, Coupler tunable) RWA model (rad/ns)
     a = [0.0 1.0 0.0; 0.0 0.0 sqrt(2); 0.0 0.0 0.0]
     I3 = Matrix{Float64}(I, 3, 3)
     a1, a2, ac = kron(a, I3, I3), kron(I3, a, I3), kron(I3, I3, a)
-    w1, wc0 = 2π*0.16, 2π*1.45
-    D1, D2, Dc = -2π*0.22, -2π*0.21, -2π*0.09
-    g1c, g2c, g12 = 2π*0.072, 2π*0.073, 2π*0.005
+    w1, wc0 = 2π * 0.16, 2π * 1.10
+    D1, D2, Dc = -2π * 0.22, -2π * 0.21, -2π * 0.09
+    g1c, g2c, g12 = 2π * 0.072, 2π * 0.073, 2π * 0.005
 
     H0 = ComplexF64.(w1*(a1'*a1) + wc0*(ac'*ac) + 0.5*D1*(a1'^2*a1^2) + 0.5*D2*(a2'^2*a2^2)
          + 0.5*Dc*(ac'^2*ac^2) + g1c*(a1'*ac + a1*ac') + g2c*(a2'*ac + a2*ac') + g12*(a1'*a2 + a1*a2'))
     Hc = ComplexF64.(ac' * ac)
+    H2 = ComplexF64.(a2' * a2)
+
+    T1_q, T1_c, Tphi, Tphi_c = 50e3, 20e3, 80e3, 15e3
+    c_ops = [ComplexF64.(sqrt(1/T1_q)*a1), ComplexF64.(sqrt(1/T1_q)*a2), ComplexF64.(sqrt(1/T1_c)*ac),
+             ComplexF64.(sqrt(2/Tphi)*(a1'*a1)), ComplexF64.(sqrt(2/Tphi)*(a2'*a2)),
+             ComplexF64.(sqrt(2/Tphi_c)*(ac'*ac))]
   topics: [superconducting, open-system-control, krotov, gate-synthesis]
   refs: [sung2021coupler, goerz2014dissipative, krantz2019guide]
 
 - id: fluxonium-qubit
-  title: Heavy fluxonium qubit (low-frequency flux drive)
+  title: Fluxonium qubit (low-frequency flux drive)
   architecture: superconducting
   architecture_label: Superconducting
   regimes: [closed, open]
   dim: 6–10 eigenstates
   summary: >-
-    Superconducting circuit with huge anharmonicity and millisecond coherence at the half-flux sweet spot,
+    Superconducting circuit with huge anharmonicity and millisecond coherence at the half-flux sweet spot
+    (and even lower transition frequencies in the heavy-fluxonium limit $E_C \lesssim 0.5\text{ GHz}$),
     where fast gates enter the strong-driving regime beyond the rotating-wave approximation (RWA).
   equation: >-
     H(t) = 4 E_C n^2 + \frac{1}{2} E_L \varphi^2 - E_J \cos\!\big(\varphi - \varphi_{\mathrm{ext}}\big)
     + u(t)\,\varphi
   dissipation: >-
-    Dielectric loss ($T_1 \sim 0.3\text{–}1\text{ ms}$) and $1/f$ flux noise ($T_{2E} \sim 0.1\text{–}1\text{ ms}$
-    at the sweet spot $\varphi_{\mathrm{ext}} = \pi$).
+    Dielectric loss ($T_1 \sim 0.3\text{–}1\text{ ms}$) with both downward ($\gamma_\downarrow$) and thermal upward
+    ($\gamma_\uparrow = \gamma_\downarrow e^{-\hbar\omega_{01}/k_B T}$) rates since $\hbar\omega_{01} \lesssim k_B T$
+    at $15\text{–}20\text{ mK}$, plus $1/f$ flux noise ($T_{2E} \sim 0.1\text{–}1\text{ ms}$ at $\varphi_{\mathrm{ext}} = \pi$).
   controls: >-
-    Direct baseband or low-frequency flux modulation $u(t)$ coupling to the phase operator $\varphi$ (or charge $n$).
-    Because $\omega_{01}/2\pi$ is only $100\text{–}500\text{ MHz}$ while $\omega_{12}/2\pi \sim 3\text{–}5\text{ GHz}$,
-    gates shorter than $10\text{ ns}$ violate the RWA and require lab-frame optimization.
+    Direct baseband or low-frequency flux modulation $u(t) = E_L\,\delta\varphi_{\mathrm{ext}}(t)$ coupling to the phase
+    operator $\varphi$ in the inductive gauge (or charge $n$). Because $\omega_{01}/2\pi$ is only $150\text{–}500\text{ MHz}$
+    while $\omega_{12}/2\pi \sim 3\text{–}5\text{ GHz}$, gates shorter than $10\text{ ns}$ violate the RWA and require lab-frame optimization.
   params:
-    - { name: Charging / inductive / Josephson, symbol: 'E_C, E_L, E_J / h', value: '1.0, 0.5, 4.0 GHz', note: 'Representative Nguyen et al. (2019) regime' }
-    - { name: Qubit transition, symbol: '\omega_{01}/2\pi', value: '0.15–0.50 GHz', note: 'At sweet spot φ_ext = π' }
-    - { name: Leakage transition, symbol: '\omega_{12}/2\pi', value: '3.0–5.0 GHz', note: 'Large anharmonicity suppresses leakage' }
-    - { name: Coherence times, symbol: 'T_1, T_{2E}', value: '0.3–1.0 ms', note: 'Order of magnitude above typical transmons' }
+    - { name: Charging / inductive / Josephson, symbol: 'E_C, E_L, E_J / h', value: '1.0, 0.5, 4.0 GHz', note: 'Standard high-coherence fluxonium (Nguyen et al. 2019; heavy regime has $E_C \lesssim 0.5\text{ GHz}$)' }
+    - { name: Qubit transition, symbol: '\omega_{01}/2\pi', value: '0.15–0.50 GHz', note: 'At sweet spot $\varphi_{\mathrm{ext}} = \pi$ ($237\text{ MHz}$ for above parameters)' }
+    - { name: Leakage transition, symbol: '\omega_{12}/2\pi', value: '3.0–5.0 GHz', note: 'Large anharmonicity ($3.71\text{ GHz}$ above) suppresses leakage' }
+    - { name: Coherence times, symbol: 'T_1, T_{2E}', value: '0.3–1.0 ms', note: 'Thermal $\bar{n}_{\mathrm{th}} \sim 1$ at $20\text{ mK}$' }
   tasks:
-    - name: Sub-10 ns lab-frame X_π gate beyond the RWA
+    - name: Sub-10 ns lab-frame $X_\pi$ gate beyond the RWA
       target: Synthesize an $X_\pi$ gate in $t_g \approx 5\text{–}10\text{ ns}$ directly in the lab frame with fidelity $> 0.9999$ and leakage to $|2\rangle, |3\rangle < 10^{-5}$.
-      baseline: Standard RWA cosine pulses fail due to Bloch–Siegert shifts and counter-rotating terms; GRAPE / GOAT / smooth spline pulses excel.
+      baseline: Standard RWA cosine pulses fail due to Bloch–Siegert shifts and counter-rotating terms; fast-flux pulses (Zhang et al. 2021) and GRAPE / GOAT / spline pulses excel.
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # Build fluxonium in harmonic-oscillator basis, then project to lowest 6 eigenstates
+    # Standard high-coherence fluxonium in 40-level HO basis, projected to lowest 6 eigenstates (rad/ns)
     N_ho = 40
-    EC, EL, EJ = 2*np.pi*1.0, 2*np.pi*0.5, 2*np.pi*4.0   # rad/ns
+    EC, EL, EJ = 2*np.pi*1.0, 2*np.pi*0.5, 2*np.pi*4.0   # rad/ns -> w01/2pi = 237.2 MHz
     phi_zpf = (2 * EC / EL) ** 0.25
     n_zpf   = 0.5 / phi_zpf
 
@@ -237,9 +265,17 @@
 
     # At half-flux sweet spot (phi_ext = pi): -EJ * cos(phi - pi) = +EJ * cos(phi)
     H_full = 4 * EC * (n * n) + 0.5 * EL * (phi * phi) + EJ * phi.cosm()
+    H_full = 0.5 * (H_full + H_full.dag())
     evals, evecs = H_full.eigenstates(eigvals=6)
     H0 = qt.Qobj(np.diag(evals - evals[0]))
     H_ctrl = qt.Qobj(np.array([[v1.overlap(phi * v2) for v2 in evecs] for v1 in evecs]))
+
+    # Thermal relaxation on 0 <-> 1 at T = 20 mK (n_th ~ 1.3 at 237 MHz, T1 = 500 us)
+    T1, n_th = 500e3, 1.3
+    s01 = qt.basis(6, 0) * qt.basis(6, 1).dag()
+    c_ops = [np.sqrt((1 + n_th) / (T1 * (1 + 2 * n_th))) * s01,
+             np.sqrt(n_th / (T1 * (1 + 2 * n_th))) * s01.dag()]
+    # Propagate lab-frame drive: qt.mesolve([H0, [H_ctrl, u_flux]], qt.basis(6, 0), tlist, c_ops)
   julia_code: |
     using LinearAlgebra
 
@@ -249,20 +285,25 @@
     a = diagm(1 => sqrt.(1:N-1))
     phi = (2*EC/EL)^0.25 * (a + a')
     n = 0.5im / (2*EC/EL)^0.25 * (a' - a)
-    H_full = Hermitian(4*EC*(n*n) + 0.5*EL*(phi*phi) + EJ*cos(phi))
+    H_full = Hermitian(4*EC*(n*n) + 0.5*EL*(phi*phi) + EJ*cos(Symmetric(phi)))
     F = eigen(H_full)
     V = F.vectors[:, 1:6]
     H0 = ComplexF64.(diagm(F.values[1:6] .- F.values[1]))
     H_ctrl = ComplexF64.(V' * phi * V)
+
+    T1, n_th = 500e3, 1.3
+    s01 = zeros(ComplexF64, 6, 6); s01[1, 2] = 1.0
+    c_ops = [sqrt((1 + n_th) / (T1 * (1 + 2 * n_th))) * s01,
+             sqrt(n_th / (T1 * (1 + 2 * n_th))) * s01']
   topics: [superconducting, gate-synthesis, grape, goat, pulse-parametrization]
-  refs: [manucharyan2009fluxonium, nguyen2019fluxonium, blais2021cqed]
+  refs: [manucharyan2009fluxonium, nguyen2019fluxonium, zhang2021fast, blais2021cqed]
 
 - id: dispersive-cqed-bosonic
   title: Dispersively coupled transmon–cavity bosonic mode
   architecture: superconducting
   architecture_label: Superconducting
   regimes: [closed, open]
-  dim: 40–100 levels (2 × N_c)
+  dim: 40–100 levels ($2 \times N_c$)
   summary: >-
     High-Q 3D microwave resonator dispersively coupled to an ancilla transmon — the standard testbed
     for universal bosonic state preparation (Fock, cat, GKP) and logical gates via GRAPE, SNAP, or ECD.
@@ -277,47 +318,56 @@
     $\epsilon_q(t) = \epsilon_{q,x}(t) + i\epsilon_{q,y}(t)$, typically bounded to a few tens of MHz with smooth
     bandwidth constraints; Hilbert space must be truncated high enough ($N_c \ge 20\text{–}40$) to avoid boundary reflection.
   params:
-    - { name: Dispersive shift, symbol: '\chi / 2\pi', value: '0.03–2.0 MHz', note: 'Strong (~1–2 MHz for GRAPE/SNAP) or weak (~30 kHz for ECD)' }
-    - { name: Cavity self-Kerr, symbol: 'K / 2\pi', value: '0.5–10 kHz', note: 'Inherited from ancilla anharmonicity' }
-    - { name: Cavity lifetime, symbol: '1/\kappa', value: '0.5–2 ms', note: 'Longer than ancilla T_1 (~50–150 μs)' }
-    - { name: Control time, symbol: 'T', value: '0.5–2 μs', note: 'Scales with ~few × π/χ (or faster via ECD)' }
+    - { name: Dispersive shift, symbol: '\chi / 2\pi', value: '0.03–2.0 MHz', note: 'Strong ($\sim 1\text{–}2\text{ MHz}$ for GRAPE/SNAP) or weak ($\sim 30\text{ kHz}$ for ECD)' }
+    - { name: Cavity self-Kerr, symbol: 'K / 2\pi', value: '2 Hz – 10 kHz', note: 'Inherited from ancilla ($\sim 2\text{ Hz}$ in weak-$\chi$ ECD, $1\text{–}10\text{ kHz}$ in strong-$\chi$)' }
+    - { name: Cavity lifetime, symbol: '1/\kappa', value: '0.5–2 ms', note: 'Longer than ancilla $T_1$ ($\sim 50\text{–}150\,\mu\mathrm{s}$)' }
+    - { name: Control time, symbol: 'T', value: '0.5–2 μs', note: 'Scales with $\sim \text{few} \times \pi/\chi$ (or faster via ECD)' }
   tasks:
-    - name: Fock |1⟩ or cat-state |α⟩ + |-α⟩ preparation
+    - name: Fock $|1\rangle$ or cat-state $|\alpha\rangle + |-\alpha\rangle$ preparation
       target: Steer $|g, 0\rangle \to |g, \psi_{\mathrm{target}}\rangle$ (e.g., $\alpha = 2$) with fidelity $> 0.995$ in $T \sim 0.5\text{–}1\,\mu\mathrm{s}$.
       baseline: Continuous GRAPE (Heeres et al. 2017) vs. SNAP + displacements (Krastanov et al. 2015) vs. ECD (Eickbusch et al. 2022).
     - name: Logical bosonic gate synthesis
-      target: Synthesize a unitary $X_L$ or $T_L$ on the binomial/cat code subspace $\{|0_L\rangle, |1_L\rangle\} \otimes |g\rangle$.
+      target: Synthesize a unitary $X_L$ or $T_L$ on the binomial/cat code subspace $|g\rangle \otimes \{|0_L\rangle, |1_L\rangle\}$.
       baseline: Subspace GRAPE with ancilla disentangling at $t = T$.
   python_code: |
     import numpy as np
     import qutip as qt
 
     # Ancilla qubit (2 levels) x Cavity (Nc = 25 Fock levels); units: rad/us, time in us
+    # Basis: |g> = qt.basis(2, 0), |e> = qt.basis(2, 1); use sm = destroy(2), NOT qt.sigmam()
     Nc = 25
     chi = 2 * np.pi * 1.5       # 1.5 MHz dispersive shift
     K   = 2 * np.pi * 0.005     # 5 kHz Kerr nonlinearity
     a  = qt.tensor(qt.qeye(2), qt.destroy(Nc))
-    sm = qt.tensor(qt.destroy(2), qt.qeye(Nc))
-    pe = sm.dag() * sm
+    sm = qt.tensor(qt.destroy(2), qt.qeye(Nc))   # |g><e| lowering operator
+    pe = sm.dag() * sm                           # |e><e|
 
     H0 = -chi * (a.dag() * a) * pe - 0.5 * K * (a.dag()**2 * a**2)
     Hc_x, Hc_y = a + a.dag(), 1j * (a.dag() - a)
     Hq_x, Hq_y = sm + sm.dag(), 1j * (sm.dag() - sm)
-  julia_code: |
-    using LinearAlgebra
 
-    # Qubit (2) x Cavity (Nc = 25); units: rad/us
+    kappa, T1_q, Tphi_q = 1 / 1000.0, 100.0, 150.0  # us^-1, us, us
+    c_ops = [np.sqrt(kappa) * a, np.sqrt(1 / T1_q) * sm, np.sqrt(2 / Tphi_q) * pe]
+    # Propagate: qt.mesolve([H0, [Hc_x, ecx], [Hc_y, ecy], [Hq_x, eqx], [Hq_y, eqy]], psi0, tlist, c_ops)
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Qubit (2, |g>=e1, |e>=e2) x Cavity (Nc = 25); sparse matrices, units: rad/us
     Nc = 25
     chi, K = 2π * 1.5, 2π * 0.005
-    a_c = diagm(1 => sqrt.(1:Nc-1))
-    I2, Ic = Matrix{Float64}(I, 2, 2), Matrix{Float64}(I, Nc, Nc)
-    sm_q = [0.0 1.0; 0.0 0.0]
+    a_c = spdiagm(1 => sqrt.(1.0:(Nc - 1)))
+    I2, Ic = sparse(1.0I, 2, 2), sparse(1.0I, Nc, Nc)
+    sm_q = sparse([1], [2], [1.0], 2, 2)  # |g><e|
     a, sm = kron(I2, a_c), kron(sm_q, Ic)
     pe = sm' * sm
 
-    H0 = ComplexF64.(-chi * (a'*a) * pe - 0.5 * K * (a'^2 * a^2))
+    H0 = ComplexF64.(-chi * (a' * a) * pe - 0.5 * K * (a'^2 * a^2))
     Hc_x, Hc_y = ComplexF64.(a + a'), 1im * (a' - a)
     Hq_x, Hq_y = ComplexF64.(sm + sm'), 1im * (sm' - sm)
+
+    kappa, T1_q, Tphi_q = 1 / 1000.0, 100.0, 150.0
+    c_ops = [ComplexF64.(sqrt(kappa) * a), ComplexF64.(sqrt(1 / T1_q) * sm), ComplexF64.(sqrt(2 / Tphi_q) * pe)]
+    # Compatible with QuantumToolbox.jl / QuantumControl.jl time-dependent generators
   topics: [bosonic-control, superconducting, state-preparation, error-correction, grape]
   refs: [krastanov2015universal, heeres2017logical, eickbusch2022ecd, blais2021cqed]
 
@@ -326,34 +376,35 @@
   architecture: trapped-ions
   architecture_label: Trapped ions
   regimes: [closed, open, robust]
-  dim: 4 × N_m (spin × phonons)
+  dim: '$4 \times N_m$ (spin $\times$ phonons)'
   summary: >-
     Two trapped-ion qubits coupled to collective motional modes via a bichromatic laser field,
     requiring simultaneous phase-space closure of all motional modes while staying robust to detuning and heating.
   equation: >-
     H_I(t) = \frac{\Omega(t)}{2}\sum_{m=1}^{M} \Big(\eta_{1m}\sigma_x^{(1)} + \eta_{2m}\sigma_x^{(2)}\Big)
-    \Big(a_m e^{-i\delta_m t} + a_m^\dagger e^{i\delta_m t}\Big)
+    \Big(a_m e^{-i(\delta_m t + \phi(t))} + a_m^\dagger e^{i(\delta_m t + \phi(t))}\Big)
   dissipation: >-
     Motional heating $L_{+,m} = \sqrt{\dot{\bar{n}}_m}\,a_m^\dagger$, $L_{-,m} = \sqrt{\dot{\bar{n}}_m}\,a_m$
     ($\dot{\bar{n}} \sim 10\text{–}100\text{ phonons/s}$) plus slow mode-frequency drift $\delta_m \to \delta_m + \epsilon$.
   controls: >-
-    Time-dependent laser Rabi amplitude $\Omega(t)$ (and optionally frequency/phase modulation $\mu(t)$)
+    Time-dependent laser Rabi amplitude $\Omega(t)$ and motional (differential red/blue) phase $\phi(t)$
     bounded by laser power $\Omega_{\max}/2\pi \lesssim 100\text{–}500\text{ kHz}$; spin–motion disentanglement
-    requires $\alpha_m(T) = -i\int_0^T \frac{\eta_m \Omega(t)}{2} e^{i\delta_m t}\,dt = 0$ for all $m$.
+    requires $\alpha_m(T) = -i\int_0^T \frac{\eta_m \Omega(t)}{2} e^{i(\delta_m t + \phi(t))}\,dt = 0$ for all $m$.
   params:
     - { name: Lamb–Dicke parameters, symbol: '\eta_{1m}, \eta_{2m}', value: '0.05–0.12', note: 'Opposite signs on stretch mode' }
     - { name: Mode detunings, symbol: '\delta_m / 2\pi', value: '10–100 kHz', note: 'Center-of-mass + breathing/stretch modes' }
     - { name: Rabi frequency, symbol: '\Omega / 2\pi', value: '50–300 kHz', note: 'Laser power limit' }
     - { name: Gate duration, symbol: 't_g', value: '50–250 μs', note: 'Shorter with amplitude/phase pulse shaping' }
   tasks:
-    - name: Robust multi-mode XX_{π/2} entangling gate
+    - name: Robust multi-mode $XX_{\pi/2}$ entangling gate
       target: Achieve entangling phase $\Theta(T) = \pi/4$ and simultaneous closure $\alpha_m(T) = 0$ across $M \ge 2$ modes, robust to $\pm 1\text{–}3\text{ kHz}$ mode-frequency drift.
       baseline: Constant-amplitude single-loop MS gate is fragile to drift; amplitude/phase-modulated AM/PM pulses reach $> 99.9\%$ fidelity.
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # 2 ions + 1 collective motional mode (N_ph = 12 Fock levels); units: rad/ms, time in ms
+    # Single-mode (M = 1) reduction: 2 ions + 1 motional mode (N_ph = 12); units: rad/ms, time in ms
+    # For M = 2 (COM + stretch), tensor a second mode with opposite-sign eta: S_x_str = sx⊗I - I⊗sx
     N_ph = 12
     sx, I2, Im = qt.sigmax(), qt.qeye(2), qt.qeye(N_ph)
     a = qt.destroy(N_ph)
@@ -363,36 +414,96 @@
     eta   = 0.08
     delta = 2 * np.pi * 20.0   # 20 kHz detuning from motional sideband
 
-    # In the interaction frame rotating at the bichromatic beatnote (drift = delta * a^\dagger a):
+    # Beatnote frame (drift = delta * A^dag A); undo free phonon rotation exp(-i*delta*T*A^dag*A) at t = T
     H0 = delta * (A.dag() * A)
     H_drive_x = 0.5 * eta * S_x * (A + A.dag())        # u_x(t) = Omega(t) cos(phi(t))
     H_drive_y = 0.5 * eta * S_x * (1j * (A.dag() - A)) # u_y(t) = Omega(t) sin(phi(t))
-  julia_code: |
-    using LinearAlgebra
 
-    # 2 ions + 1 motional mode (N_ph = 12) in laser-beatnote frame (units: rad/ms)
+    n_dot = 0.05  # 50 phonons/s = 0.05 phonons/ms heating rate
+    c_ops = [np.sqrt(n_dot) * A.dag(), np.sqrt(n_dot) * A]
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Single-mode (M = 1) sparse reduction: 2 ions + 1 motional mode (N_ph = 12, rad/ms)
+    # For M = 2 (COM + stretch), add a second mode with opposite-sign stretch coupling (sx⊗I - I⊗sx)
     N_ph = 12
-    sx = [0.0 1.0; 1.0 0.0]; I2 = Matrix{Float64}(I, 2, 2); Im = Matrix{Float64}(I, N_ph, N_ph)
-    a = diagm(1 => sqrt.(1:N_ph-1))
+    sx = sparse([1, 2], [2, 1], [1.0, 1.0], 2, 2)
+    I2, Im = sparse(1.0I, 2, 2), sparse(1.0I, N_ph, N_ph)
+    a = spdiagm(1 => sqrt.(1.0:(N_ph - 1)))
     S_x = kron(sx, I2, Im) + kron(I2, sx, Im)
     A = kron(I2, I2, a)
 
     eta, delta = 0.08, 2π * 20.0
+    # Undo free phonon rotation exp(-i*delta*T*A'*A) when evaluating unitary fidelity at t = T
     H0 = ComplexF64.(delta * (A' * A))
     H_drive_x = ComplexF64.(0.5 * eta * S_x * (A + A'))
     H_drive_y = 0.5im * eta * S_x * (A' - A)
+
+    n_dot = 0.05  # 50 phonons/s = 0.05 phonons/ms
+    c_ops = [ComplexF64.(sqrt(n_dot) * A'), ComplexF64.(sqrt(n_dot) * A)]
   topics: [trapped-ions, gate-synthesis, robust-optimal-control, pulse-parametrization]
   refs: [molmer1999entanglement, sorensen2000thermal, bruzewicz2019ions]
 
+- id: trapped-ion-fast-shuttling
+  title: Fast trapped-ion shuttling in a moving harmonic trap
+  architecture: trapped-ions
+  architecture_label: Trapped ions
+  regimes: [closed, robust]
+  dim: '$N_{\mathrm{ph}}$ (e.g., 20–40 motional Fock levels)'
+  summary: >-
+    Single ion transported over a macroscopic distance $d$ in a segmented QCCD trap by shifting the harmonic
+    potential center $x_0(t)$ — the canonical benchmark for shortcuts to adiabaticity (STA), bang-bang transport,
+    and anharmonicity-robust shuttling.
+  equation: >-
+    H(t) = \hbar\omega_0\,a^\dagger a - \hbar\omega_0\,\frac{x_0(t)}{2 x_{\mathrm{zpf}}}\big(a + a^\dagger\big),
+    \qquad x_{\mathrm{zpf}} = \sqrt{\frac{\hbar}{2 m \omega_0}}
+  dissipation: >-
+    Primarily unitary motional dynamics degraded by anomalous electric-field heating ($\dot{\bar{n}}$), DAC voltage
+    filtering, and weak cubic/quartic trap anharmonicity away from the nominal trap axis.
+  controls: >-
+    Moving trap center $x_0(t) \in [0, d]$ (or dimensionless $u(t) = x_0(t)/(2 x_{\mathrm{zpf}})$) subject to
+    electrode voltage bounds, slew-rate/bandwidth filtering, and zero final velocity $\dot{x}_0(T) = 0$.
+  params:
+    - { name: Axial trap frequency, symbol: '\omega_0 / 2\pi', value: '1–5 MHz', note: 'Oscillation period $T_0 = 2\pi/\omega_0 \sim 0.2\text{–}1\,\mu\mathrm{s}$' }
+    - { name: Transport distance, symbol: 'd', value: '50–400 μm', note: 'Thousands of $x_{\mathrm{zpf}}$ in QCCD zones (scaled down in Fock tests)' }
+    - { name: Transport duration, symbol: 'T', value: '1–10 μs', note: 'Diabatic regime $T \sim 1\text{–}5 \times 2\pi/\omega_0$' }
+  tasks:
+    - name: Excitation-free diabatic ion transport
+      target: Transport the motional ground state from $x_0(0) = 0$ to $x_0(T) = d$ with residual phonon excitation $\Delta\bar{n}(T) < 0.01$ quanta at $T \approx 2\pi/\omega_0$ and robust to $\pm 5\%$ trap-frequency error.
+      baseline: Lewis–Riesenfeld invariant STA / smooth polynomial ramps vs. bang-bang & bandwidth-filtered QOC (Walther et al. 2012; Bowler et al. 2012 achieved $\sim 0.1$ quanta in a few trap cycles).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Moving harmonic trap in dimensionless units (hbar = 1, omega_0 = 1, u(t) = x0(t) / (2 * x_zpf))
+    # Equilibrium state at x0 = d is coherent state |alpha_f> with alpha_f = d / (2 * x_zpf)
+    N_ph = 30
+    a = qt.destroy(N_ph)
+    H0 = a.dag() * a
+    Hu = -(a + a.dag())       # multiplied by dimensionless trap displacement u(t)
+    # Target coherent state for final scaled shift u_f = 2.0: psi_tgt = qt.coherent(N_ph, 2.0)
+    # Propagate: qt.sesolve([H0, [Hu, u_ctrl]], qt.basis(N_ph, 0), tlist)
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Moving harmonic trap (hbar = 1, omega_0 = 1, u(t) = x0(t) / (2 * x_zpf))
+    N_ph = 30
+    a = spdiagm(1 => sqrt.(1.0:(N_ph - 1)))
+    H0 = ComplexF64.(a' * a)
+    Hu = ComplexF64.(-(a + a'))
+    # For final scaled shift u_f, residual phonons = <psi(T)|(a' - u_f)*(a - u_f)|psi(T)>
+  topics: [trapped-ions, shortcuts-to-adiabaticity, state-preparation, robust-optimal-control]
+  refs: [walther2012transport, bowler2012transport, torrontegui2013sta, guery2019sta]
+
 - id: rydberg-blockade-cz
-  title: Two- and three-atom Rydberg blockade gate
+  title: Two-atom Rydberg blockade CZ gate
   architecture: neutral-atoms
   architecture_label: Neutral atoms
   regimes: [closed, open, robust]
-  dim: 9 levels (3 × 3) or 27 (3³)
+  dim: 9 levels ($3 \times 3$)
   summary: >-
-    Two or three optically trapped neutral atoms driven globally on |1⟩ ↔ |r⟩ with strong van der Waals
-    blockade B|rr⟩⟨rr| — a flagship benchmark for time-optimal global phase modulation.
+    Two optically trapped neutral atoms driven globally on $|1\rangle \leftrightarrow |r\rangle$ with strong van der Waals
+    blockade $B|rr\rangle\langle rr|$ — a flagship benchmark for time-optimal global phase modulation (and extendable to three-atom $\mathrm{C}_2\mathrm{Z}$).
   equation: >-
     H(t) = \frac{\Omega(t)}{2}\sum_{j=1}^{2}\!\Big(e^{i\phi(t)}|1\rangle\langle r|_j + \mathrm{h.c.}\Big)
     - \Delta(t)\sum_{j=1}^{2}|r\rangle\langle r|_j + B\,|rr\rangle\langle rr|
@@ -400,18 +511,18 @@
     Spontaneous decay from the Rydberg level $|r\rangle$ at rate $\gamma_r \sim 1/(100\text{–}400\,\mu\mathrm{s})$,
     plus shot-to-shot Doppler detuning $\delta_{\mathrm{Doppler}}$ and laser intensity fluctuations.
   controls: >-
-    Global laser phase $\phi(t)$ (or detuning $\Delta(t) = -\dot\phi(t)$) at constant or smoothly ramped Rabi
-    amplitude $\Omega(t) \le \Omega_{\max}$; no individual atom addressing required.
+    Global laser phase $\phi(t)$ (equivalently detuning $\Delta(t) = +\dot\phi(t)$ in the convention above) at constant
+    or smoothly ramped Rabi amplitude $\Omega(t) \le \Omega_{\max}$; no individual atom addressing required.
   params:
-    - { name: Max Rabi frequency, symbol: '\Omega_{\max} / 2\pi', value: '2–10 MHz', note: 'Sets time scale 1/Ω_max' }
-    - { name: Blockade shift, symbol: 'B / \Omega_{\max}', value: '10–100 (or ∞)', note: 'Finite B requires compensating |rr⟩ phase' }
+    - { name: Max Rabi frequency, symbol: '\Omega_{\max} / 2\pi', value: '2–10 MHz', note: 'Sets time scale $1/\Omega_{\max}$' }
+    - { name: Blockade shift, symbol: 'B / \Omega_{\max}', value: '10–100 (or ∞)', note: 'Finite $B$ requires compensating $|rr\rangle$ phase' }
     - { name: Rydberg lifetime, symbol: '1/\gamma_r', value: '100–400 μs', note: 'Primary fundamental error budget' }
-    - { name: Time-optimal CZ, symbol: '\Omega T', value: '7.612', note: 'Jandura & Pupillo (2022) in B → ∞ limit' }
+    - { name: Time-optimal CZ, symbol: '\Omega T', value: '7.612', note: 'Jandura & Pupillo (2022) in $B \to \infty$ limit' }
   tasks:
     - name: Time-optimal global-phase CZ gate
       target: Implement $\mathrm{CZ} = \mathrm{diag}(1, e^{i\theta}, e^{i\theta}, e^{i(2\theta+\pi)})$ on $\{|00\rangle, |01\rangle, |10\rangle, |11\rangle\}$ minimizing $\Omega T$ and integrated Rydberg population $\int P_r(t)\,dt$.
       baseline: Smooth phase pulse reaches $\Omega T \approx 7.612$ (Jandura & Pupillo 2022), compared to $2.73\pi \approx 8.58$ for the two-pulse Levine–Pichler gate.
-    - name: Robust CZ against finite B and laser amplitude noise
+    - name: Robust CZ against finite $B$ and laser amplitude noise
       target: Maintain infidelity $< 10^{-3}$ across $\pm 5\%$ Rabi fluctuations and finite $B/\Omega = 10\text{–}30$.
       baseline: Robust GRAPE / Pontryagin / spline optimization.
   python_code: |
@@ -419,40 +530,52 @@
     import qutip as qt
 
     # 2 atoms with basis |0>, |1>, |r> (9 levels total); dimensionless units Omega_max = 1
+    p0r = qt.basis(3, 0) * qt.basis(3, 2).dag()   # |0><r|
     p1r = qt.basis(3, 1) * qt.basis(3, 2).dag()   # |1><r|
     pr  = qt.basis(3, 2) * qt.basis(3, 2).dag()   # |r><r|
     I3  = qt.qeye(3)
 
     B = 50.0  # Strong blockade B / Omega_max = 50
     H0 = B * qt.tensor(pr, pr)
-    # Global drive: (Omega/2) * [cos(phi) * Hx + sin(phi) * Hy]
+    # Global drive: Omega * [cos(phi) * Hx + sin(phi) * Hy]  (factor 1/2 already in Hx, Hy)
     Hx = 0.5 * (qt.tensor(p1r + p1r.dag(), I3) + qt.tensor(I3, p1r + p1r.dag()))
     Hy = 0.5 * 1j * (qt.tensor(p1r - p1r.dag(), I3) + qt.tensor(I3, p1r - p1r.dag()))
     H_det = -(qt.tensor(pr, I3) + qt.tensor(I3, pr))
+
+    # Spontaneous Rydberg decay (dimensionless gamma_r / Omega_max = 1e-4, equal branching to |0>, |1>)
+    gamma_r = 1e-4
+    c_ops = [np.sqrt(gamma_r / 2) * op for op in (
+        qt.tensor(p0r, I3), qt.tensor(p1r, I3), qt.tensor(I3, p0r), qt.tensor(I3, p1r))]
   julia_code: |
     using LinearAlgebra
 
     # 2 Rydberg atoms (|0>, |1>, |r>), dimensionless Omega_max = 1
+    p0r = [0.0 0.0 1.0; 0.0 0.0 0.0; 0.0 0.0 0.0]
     p1r = [0.0 0.0 0.0; 0.0 0.0 1.0; 0.0 0.0 0.0]
     pr  = diagm([0.0, 0.0, 1.0])
     I3  = Matrix{Float64}(I, 3, 3)
 
     B = 50.0
     H0 = ComplexF64.(B * kron(pr, pr))
+    # Global drive: Omega * (cos(phi) * Hx + sin(phi) * Hy)  (factor 1/2 already in Hx, Hy)
     Hx = ComplexF64.(0.5 * (kron(p1r + p1r', I3) + kron(I3, p1r + p1r')))
     Hy = 0.5im * (kron(p1r - p1r', I3) + kron(I3, p1r - p1r'))
     H_det = ComplexF64.(-(kron(pr, I3) + kron(I3, pr)))
+
+    gamma_r = 1e-4
+    c_ops = [ComplexF64.(sqrt(gamma_r / 2) * op) for op in (
+        kron(p0r, I3), kron(p1r, I3), kron(I3, p0r), kron(I3, p1r))]
   topics: [neutral-atoms, geometric-control, gate-synthesis, quantum-speed-limits]
-  refs: [jaksch2000rydberg, jandura2022timeoptimal, browaeys2020rydberg]
+  refs: [jaksch2000rydberg, levine2019parallel, jandura2022timeoptimal, browaeys2020rydberg]
 
 - id: rydberg-analog-array
   title: Driven analog Rydberg atom array (many-body Ising)
   architecture: neutral-atoms
   architecture_label: Neutral atoms
   regimes: [closed, open]
-  dim: 2^N (N = 6–20+)
+  dim: '$2^N$ ($N = 7\text{–}20+$)'
   summary: >-
-    1D chain or 2D array of neutral atoms interacting via 1/r⁶ van der Waals repulsion under global
+    1D chain or 2D array of neutral atoms interacting via $1/r^6$ van der Waals repulsion under global
     Rabi amplitude and detuning sweeps — the workhorse testbed for many-body state preparation and QAOA/annealing.
   equation: >-
     H(t) = \frac{\Omega(t)}{2}\sum_{i=1}^{N}\sigma_x^{(i)} - \Delta(t)\sum_{i=1}^{N} n_i
@@ -464,24 +587,29 @@
     Global Rabi amplitude $\Omega(t) \in [0, \Omega_{\max}]$ and global laser detuning
     $\Delta(t) \in [-\Delta_{\max}, +\Delta_{\max}]$ with smooth ramp constraints; optionally local light shifts.
   params:
-    - { name: Blockade radius, symbol: 'R_b / a', value: '1.1–1.5', note: 'Nearest-neighbour blockade (Z₂ phase)' }
+    - { name: Blockade radius, symbol: 'R_b / a', value: '1.1–1.5', note: 'Nearest-neighbor blockade ($\mathbb{Z}_2$ phase)' }
     - { name: Max Rabi frequency, symbol: '\Omega_{\max} / 2\pi', value: '2–5 MHz', note: 'Sets evolution rate' }
     - { name: Detuning sweep, symbol: '\Delta(t) / 2\pi', value: '-10 to +10 MHz', note: 'Crosses quantum phase transition' }
-    - { name: Protocol time, symbol: 'T', value: '1–4 μs', note: 'Limited by N · γ_r decay' }
+    - { name: Protocol time, symbol: 'T', value: '1–4 μs', note: 'Limited by $N \cdot \gamma_r$ decay' }
   tasks:
-    - name: Fast GHZ or antiferromagnetic Z₂ state preparation
-      target: Steer $|g\rangle^{\otimes N}$ to the $\mathbb{Z}_2$ Néel state $|rgrg\dots\rangle$ or $N$-atom GHZ cat state in minimal time $T$.
+    - name: Fast GHZ or antiferromagnetic $\mathbb{Z}_2$ state preparation
+      target: >-
+        Steer $|g\rangle^{\otimes N}$ to the reflection-symmetric $\mathbb{Z}_2$ Néel state $|rgr\dots gr\rangle$
+        (for odd $N$, e.g. $N = 7, 9$) or the even-parity $\mathbb{Z}_2$ GHZ cat state $(|rgrg\dots\rangle + |grgr\dots\rangle)/\sqrt{2}$
+        (for even $N$, since a single Néel state has fidelity $\le 0.5$ under reflection-symmetric global driving without local light shifts).
       baseline: Linear adiabatic ramps vs. dCRAB / GRAPE / QAOA schedules (Omran et al. 2019 prepared 20-atom GHZ states with optimal control).
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # 1D Rydberg chain of N atoms with spacing a = 1, Rb/a = 1.2 (C6 = Omega_max * Rb^6)
-    N = 8
+    # 1D Rydberg chain of odd N = 7 atoms (unique reflection-symmetric Neel state |rgrgrgr>)
+    # Spacing a = 1, Rb/a = 1.2 (C6 = Omega_max * Rb^6, Omega_max = 1)
+    N = 7
     Rb = 1.2
     C6 = Rb ** 6
     I2, sx = qt.qeye(2), qt.sigmax()
     n_op = qt.basis(2, 1) * qt.basis(2, 1).dag()
+    decay_op = qt.basis(2, 0) * qt.basis(2, 1).dag()  # |g><r|
 
     def site(op, i):
         return qt.tensor([op if k == i else I2 for k in range(N)])
@@ -490,19 +618,26 @@
                 for i in range(N) for j in range(i + 1, N))
     H_x = 0.5 * sum(site(sx, i) for i in range(N))   # multiplied by Omega(t)
     H_n = -sum(site(n_op, i) for i in range(N))      # multiplied by Delta(t)
+    gamma_r = 1e-4
+    c_ops = [np.sqrt(gamma_r) * site(decay_op, i) for i in range(N)]
   julia_code: |
-    using LinearAlgebra
+    using SparseArrays, LinearAlgebra
 
-    # 1D Rydberg chain of N atoms (sparse recommended for N >= 12)
-    N, Rb = 8, 1.2
+    # 1D Rydberg chain of odd N = 7 atoms (sparse operators scale cleanly to N = 12+)
+    N, Rb = 7, 1.2
     C6 = Rb^6
-    I2 = Matrix{Float64}(I, 2, 2); sx = [0.0 1.0; 1.0 0.0]; n_op = [0.0 0.0; 0.0 1.0]
+    I2 = sparse(1.0I, 2, 2)
+    sx = sparse([1, 2], [2, 1], [1.0, 1.0], 2, 2)
+    n_op = sparse([2], [2], [1.0], 2, 2)
+    decay_op = sparse([1], [2], [1.0], 2, 2)
     site(op, i) = reduce(kron, [k == i ? op : I2 for k in 1:N])
 
     H_int = ComplexF64.(sum((C6 / abs(i - j)^6) * site(n_op, i) * site(n_op, j)
                         for i in 1:N for j in (i+1):N))
     H_x = ComplexF64.(0.5 * sum(site(sx, i) for i in 1:N))
     H_n = ComplexF64.(-sum(site(n_op, i) for i in 1:N))
+    gamma_r = 1e-4
+    c_ops = [ComplexF64.(sqrt(gamma_r) * site(decay_op, i)) for i in 1:N]
   topics: [neutral-atoms, many-body-control, state-preparation, crab, variational-algorithms]
   refs: [omran2019cat, browaeys2020rydberg, ebadi2022mis]
 
@@ -514,138 +649,472 @@
   dim: 4 levels (2 spins)
   summary: >-
     Two electron spins in a semiconductor double quantum dot with voltage-controlled non-negative exchange
-    J(t) ≥ 0 and a static Zeeman gradient ΔB_z, dominated by 1/f charge noise and quasistatic magnetic noise.
+    $J(t) \ge 0$ and a static Zeeman gradient $\Delta B_z$, dominated by $1/f$ charge noise and quasistatic magnetic noise.
   equation: >-
     H(t) = \frac{J(t)}{4}\,\boldsymbol{\sigma}^{(1)}\!\cdot\boldsymbol{\sigma}^{(2)}
-    + \frac{B_1}{2}\sigma_z^{(1)} + \frac{B_2}{2}\sigma_z^{(2)}
-    + \frac{\Omega_1(t)}{2}\sigma_x^{(1)} + \frac{\Omega_2(t)}{2}\sigma_x^{(2)}
+    + \frac{\Delta B_z}{4}\big(\sigma_z^{(1)} - \sigma_z^{(2)}\big)
+    + \sum_{j=1}^{2}\frac{1}{2}\big(\Omega_{x,j}(t)\sigma_x^{(j)} + \Omega_{y,j}(t)\sigma_y^{(j)}\big)
   dissipation: >-
     Quasistatic / $1/f^\alpha$ charge noise entering exponentially through $J(\varepsilon + \delta\varepsilon) \approx
     J(\varepsilon)\exp(\delta\varepsilon/\varepsilon_0)$, plus nuclear Overhauser / micromagnet $B_z$ fluctuations
     ($T_2^* \sim 1\text{–}20\,\mu\mathrm{s}$ in $^{28}\text{Si}$).
   controls: >-
     Unipolar baseband exchange pulse $J(t) \ge 0$ ($J_{\max}/2\pi \sim 5\text{–}50\text{ MHz}$) via barrier/detuning
-    gates, plus optional EDSR microwave drives $\Omega_j(t)$. Positivity $J(t) \ge 0$ and the nonlinear sensitivity
-    $dJ/d\varepsilon \propto J$ make noise-robust pulse design genuinely nontrivial.
+    gates, plus optional EDSR microwave drives $\Omega_{x,j}(t), \Omega_{y,j}(t)$ in the rotating frame (RWA) of the
+    average Zeeman field. Positivity $J(t) \ge 0$ and the nonlinear sensitivity $dJ/d\varepsilon \propto J$ make noise-robust pulse design genuinely nontrivial.
   params:
-    - { name: Exchange coupling, symbol: 'J(t) / 2\pi', value: '0–30 MHz', note: 'Strictly non-negative J(t) ≥ 0' }
-    - { name: Zeeman gradient, symbol: '\Delta B_z / 2\pi', value: '20–300 MHz', note: 'Micromagnet gradient (J << ΔB_z gives CZ)' }
-    - { name: Charge-noise sensitivity, symbol: '\delta J / J', value: '0.5–3% RMS', note: '1/f charge noise dominates at large J' }
+    - { name: Exchange coupling, symbol: 'J(t) / 2\pi', value: '0–30 MHz', note: 'Strictly non-negative $J(t) \ge 0$' }
+    - { name: Zeeman gradient, symbol: '\Delta B_z / 2\pi', value: '20–300 MHz', note: 'Micromagnet gradient ($J \ll \Delta B_z$ gives CZ)' }
+    - { name: Charge-noise sensitivity, symbol: '\delta J / J', value: '0.5–3% RMS', note: '$1/f$ charge noise dominates at large $J$' }
     - { name: Two-qubit gate time, symbol: 't_g', value: '20–150 ns', note: 'Sub-100 ns CZ / SWAP gates' }
   tasks:
     - name: Charge-noise-robust CZ or singlet–triplet rotation
-      target: Implement $\mathrm{CZ}$ (or $S\text{–}T_0$ single-qubit gate) with fidelity $> 0.999$ while cancelling first- and second-order sensitivity to $\delta J/J$ and $\delta(\Delta B_z)$.
-      baseline: Filter-function GRAPE (`qopt`, Teske et al. 2022) and closed-loop robust pulses (Cerfontaine et al. 2020).
+      target: Implement $\mathrm{CZ}$ (or $S\text{–}T_0$ single-qubit gate) with fidelity $> 0.999$ while canceling first- and second-order sensitivity to $\delta J/J$ and $\delta(\Delta B_z)$.
+      baseline: High-fidelity Si/SiGe CZ gates exceed $99.5\%$ (Xue et al. 2022); filter-function GRAPE ([qopt](/resources/#sw-qopt), Teske et al. 2022) and closed-loop $S\text{–}T_0$ optimization (demonstrated in GaAs by Cerfontaine et al. 2020) suppress charge and magnetic noise.
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # 2 electron spins in rotating frame of average Zeeman field (rad/ns, time in ns)
+    # 2 electron spins in rotating frame of average Zeeman field (RWA, rad/ns, time in ns)
     sx, sy, sz, I2 = qt.sigmax(), qt.sigmay(), qt.sigmaz(), qt.qeye(2)
     dBz = 2 * np.pi * 0.100  # 100 MHz Zeeman gradient between dots 1 and 2
 
-    H0 = 0.25 * dBz * (qt.tensor(sz, I2) - qt.tensor(I2, sz))
+    H0     = 0.25 * dBz * (qt.tensor(sz, I2) - qt.tensor(I2, sz))
     H_exch = 0.25 * (qt.tensor(sx, sx) + qt.tensor(sy, sy) + qt.tensor(sz, sz))  # control J(t) >= 0
-    H_x1 = 0.5 * qt.tensor(sx, I2)  # optional EDSR drive on spin 1
-    H_x2 = 0.5 * qt.tensor(I2, sx)  # optional EDSR drive on spin 2
+    H_x1, H_y1 = 0.5 * qt.tensor(sx, I2), 0.5 * qt.tensor(sy, I2)
+    H_x2, H_y2 = 0.5 * qt.tensor(I2, sx), 0.5 * qt.tensor(I2, sy)
+    # Quasistatic / 1/f noise generators for filter-function or ensemble robust QOC:
+    H_noise_J, H_noise_dBz = H_exch, 0.25 * (qt.tensor(sz, I2) - qt.tensor(I2, sz))
   julia_code: |
     using LinearAlgebra
 
-    # 2 electron spins in Si/SiGe double quantum dot (rad/ns)
+    # 2 electron spins in Si/SiGe double quantum dot (RWA rotating frame, rad/ns)
     sx = [0.0 1.0; 1.0 0.0]; sy = [0.0 -1im; 1im 0.0]; sz = [1.0 0.0; 0.0 -1.0]
     I2 = Matrix{Float64}(I, 2, 2)
-    dBz = 2π * 0.100  # 100 MHz Zeeman gradient
+    dBz = 2π * 0.100
 
-    H0 = ComplexF64.(0.25 * dBz * (kron(sz, I2) - kron(I2, sz)))
-    H_exch = ComplexF64.(0.25 * (kron(sx, sx) + kron(sy, sy) + kron(sz, sz))) # J(t) >= 0
+    H0     = ComplexF64.(0.25 * dBz * (kron(sz, I2) - kron(I2, sz)))
+    H_exch = ComplexF64.(0.25 * (kron(sx, sx) + kron(sy, sy) + kron(sz, sz)))  # J(t) >= 0
+    H_x1, H_y1 = ComplexF64.(0.5 * kron(sx, I2)), 0.5 * kron(sy, I2)
+    H_x2, H_y2 = ComplexF64.(0.5 * kron(I2, sx)), 0.5 * kron(I2, sy)
+    H_noise_J, H_noise_dBz = H_exch, ComplexF64.(0.25 * (kron(sz, I2) - kron(I2, sz)))
   topics: [spins, robust-optimal-control, filter-functions, gate-synthesis]
-  refs: [burkard2023spin, cerfontaine2020closedloop, teske2022qopt]
+  refs: [burkard2023spin, xue2022threshold, cerfontaine2020closedloop, teske2022qopt]
 
 - id: nv-center-hyperfine
-  title: NV center coupled to a ¹³C nuclear spin
+  title: NV center coupled to a $^{13}\mathrm{C}$ nuclear spin
   architecture: spins
   architecture_label: Spins & defects
   regimes: [closed, open, robust]
-  dim: 6 levels (3 × 2) or 4 (2 × 2)
+  dim: 6 levels ($3 \times 2$) or 4 ($2 \times 2$)
   summary: >-
     Room-temperature diamond NV electronic spin coupled via anisotropic hyperfine interaction to a
-    nearby ¹³C nuclear spin — a classic system for indirect nuclear control, robust gates, and quantum sensing.
+    nearby $^{13}\mathrm{C}$ nuclear spin — a classic system for indirect nuclear control, robust gates, and quantum sensing.
   equation: >-
-    H(t) = D S_z^2 + \gamma_e B_z S_z + \gamma_n B_z I_z + S_z\big(A_\parallel I_z + A_\perp I_x\big)
+    H(t) = D S_z^2 + \gamma_e B_z S_z - \gamma_n B_z I_z + S_z\big(A_\parallel I_z + A_\perp I_x\big)
     + \Omega_x(t) S_x + \Omega_y(t) S_y
   dissipation: >-
     Quasistatic / Ornstein–Uhlenbeck magnetic bath dephasing on the electron spin ($T_2^* \sim 1\text{–}50\,\mu\mathrm{s}$,
     $T_2 \sim 0.5\text{–}2\text{ ms}$ under DD), while the nuclear spin coherence reaches seconds.
   controls: >-
-    Microwave quadratures $\Omega_x(t), \Omega_y(t)$ driving only the electron spin ($\Omega_{\max}/2\pi \sim 5\text{–}25\text{ MHz}$);
-    the $^{13}\text{C}$ nuclear spin is steered indirectly through the anisotropic hyperfine coupling $A_\perp S_z I_x$.
+    Microwave quadratures driving only the electron spin ($\Omega_{\max}/2\pi \sim 5\text{–}25\text{ MHz}$); in the
+    2-level $\{|0\rangle, |-1\rangle\}$ rotating-frame reduction below, the spin-1 $\frac{1}{\sqrt{2}}$ matrix element
+    and RWA factor $\frac{1}{2}$ are absorbed into effective qubit Rabi drives $\frac{1}{2}(\Omega_x^{\mathrm{eff}}\sigma_x + \Omega_y^{\mathrm{eff}}\sigma_y)$.
+    The $^{13}\text{C}$ nuclear spin is steered indirectly through the anisotropic hyperfine coupling $A_\perp S_z I_x$.
   params:
     - { name: Zero-field splitting, symbol: 'D / 2\pi', value: '2.87 GHz', note: 'Eliminated in electron rotating frame' }
-    - { name: Nuclear Larmor freq., symbol: '\gamma_n B_z / 2\pi', value: '0.1–1.0 MHz', note: 'At B_z ≈ 100–1000 G' }
-    - { name: Hyperfine couplings, symbol: 'A_\parallel, A_\perp / 2\pi', value: '20–500 kHz', note: 'Depends on ¹³C lattice site' }
-    - { name: Electron Rabi limit, symbol: '\Omega_{\max} / 2\pi', value: '5–20 MHz', note: 'MW amplitude inhomogeneity ~5%' }
+    - { name: Nuclear Larmor freq., symbol: '\gamma_n B_z / 2\pi', value: '0.1–1.0 MHz', note: 'At $B_z \approx 100\text{–}1000\text{ G}$ ($\gamma_n > 0$ for $^{13}\mathrm{C}$)' }
+    - { name: Hyperfine couplings, symbol: 'A_\parallel, A_\perp / 2\pi', value: '20–500 kHz', note: 'Depends on $^{13}\mathrm{C}$ lattice site' }
+    - { name: Electron Rabi limit, symbol: '\Omega_{\max} / 2\pi', value: '5–20 MHz', note: 'MW amplitude inhomogeneity $\sim 5\%$' }
   tasks:
     - name: Indirect electron–nuclear CNOT / Bell state preparation
       target: Synthesize an entangling gate between electron $\{|0\rangle, |-1\rangle\}$ and $^{13}\text{C}$ using electron-only microwave drives, robust to $\pm 100\text{ kHz}$ detuning and $\pm 5\%$ amplitude errors.
-      baseline: Dynamical-decoupling resonances vs. GRAPE / dCRAB (Dolde et al. 2014; Rembold et al. 2020; QuOCS).
+      baseline: Dynamical-decoupling conditional resonances (Taminiau et al. 2012) vs. GRAPE / dCRAB (Rembold et al. 2020; [QuOCS](/resources/#sw-quocs)).
   python_code: |
     import numpy as np
     import qutip as qt
 
     # Effective NV electron qubit {|0>, |-1>} x 13C nuclear spin-1/2 (units: rad/us, time in us)
-    # In electron rotating frame: Sz_eff = diag(0, -1)
+    # In electron rotating frame: Sz_eff = diag(0, -1); nuclear Zeeman enters as -w_n * Iz (gamma_n > 0)
     Sz_e = qt.Qobj([[0, 0], [0, -1]])
     Sx_e, Sy_e, I2 = 0.5 * qt.sigmax(), 0.5 * qt.sigmay(), qt.qeye(2)
     Ix, Iz = 0.5 * qt.sigmax(), 0.5 * qt.sigmaz()
 
-    w_n = 2 * np.pi * 0.43      # 430 kHz nuclear Larmor (B_z ~ 400 G)
+    w_n = 2 * np.pi * 0.43      # 430 kHz nuclear Larmor magnitude (B_z ~ 400 G)
     A_par = 2 * np.pi * 0.15    # 150 kHz parallel hyperfine
     A_perp = 2 * np.pi * 0.08   # 80 kHz perpendicular hyperfine
 
-    H0 = w_n * qt.tensor(I2, Iz) + qt.tensor(Sz_e, A_par * Iz + A_perp * Ix)
-    Hx = qt.tensor(Sx_e, I2)
-    Hy = qt.tensor(Sy_e, I2)
+    H0 = -w_n * qt.tensor(I2, Iz) + qt.tensor(Sz_e, A_par * Iz + A_perp * Ix)
+    Hx = qt.tensor(Sx_e, I2)    # multiplied by effective Rabi drive Omega_x^eff(t)
+    Hy = qt.tensor(Sy_e, I2)    # multiplied by effective Rabi drive Omega_y^eff(t)
+
+    T2_e = 500.0  # us (Markovian dephasing proxy; use quasistatic Sz_e ensemble for T2*)
+    c_ops = [np.sqrt(2 / T2_e) * qt.tensor(Sz_e, I2)]
   julia_code: |
     using LinearAlgebra
 
     # Effective NV {|0>, |-1>} x 13C spin-1/2 in electron rotating frame (rad/us)
+    # Hx, Hy use effective qubit Rabi drives; nuclear Zeeman enters as -w_n * Iz (gamma_n > 0)
     Sz_e = [0.0 0.0; 0.0 -1.0]; I2 = Matrix{Float64}(I, 2, 2)
     Sx_e = 0.5 * [0.0 1.0; 1.0 0.0]; Sy_e = 0.5 * [0.0 -1im; 1im 0.0]
     Ix, Iz = Sx_e, 0.5 * [1.0 0.0; 0.0 -1.0]
 
     w_n, A_par, A_perp = 2π * 0.43, 2π * 0.15, 2π * 0.08
-    H0 = ComplexF64.(w_n * kron(I2, Iz) + kron(Sz_e, A_par * Iz + A_perp * Ix))
+    H0 = ComplexF64.(-w_n * kron(I2, Iz) + kron(Sz_e, A_par * Iz + A_perp * Ix))
     Hx, Hy = ComplexF64.(kron(Sx_e, I2)), kron(Sy_e, I2)
+
+    T2_e = 500.0
+    c_ops = [ComplexF64.(sqrt(2 / T2_e) * kron(Sz_e, I2))]
   topics: [spins, quantum-sensing, robust-optimal-control, dynamical-decoupling, crab]
-  refs: [dolde2014entanglement, rembold2020nvsensing, rossignolo2023quocs]
+  refs: [taminiau2012nuclear, rembold2020nvsensing, rossignolo2023quocs]
+
+- id: nmr-broadband-ensemble
+  title: Inhomogeneous NMR spin-1/2 ensemble
+  architecture: spins
+  architecture_label: Spins & defects
+  regimes: [closed, robust]
+  dim: 2 ($M$-member ensemble)
+  summary: >-
+    Classic magnetic-resonance ensemble testbed: designing one common RF pulse that steers a 2D box of
+    detuning offsets and $B_1$ amplitude inhomogeneities with uniform high fidelity.
+  equation: >-
+    H(\delta,\alpha,t) = \frac{\delta}{2}\sigma_z + \frac{\alpha}{2}\big(u_x(t)\sigma_x + u_y(t)\sigma_y\big)
+  dissipation: >-
+    Coherent static dispersion in Larmor detuning $\delta \in [-\Delta, +\Delta]$ and RF field scale
+    $\alpha \in [1 - \epsilon, 1 + \epsilon]$ across the sample.
+  controls: >-
+    Bounded transverse RF quadratures $\sqrt{u_x(t)^2 + u_y(t)^2} \le \Omega_{\max}$ applied identically to all
+    $M$ ensemble members, optionally subject to probe-ringdown bandwidth filtering.
+  params:
+    - { name: Detuning bandwidth, symbol: '\delta / \Omega_{\max}', value: '[-2, +2] to [-5, +5]', note: 'Sampled on 21–101 grid points' }
+    - { name: RF amplitude spread, symbol: '\alpha', value: '[0.8, 1.2]', note: '$\pm 20\%$ $B_1$ inhomogeneity' }
+    - { name: Pulse duration, symbol: '\Omega_{\max} T', value: '4π–12π', note: 'Trades off duration against robustness box' }
+  tasks:
+    - name: Broadband excitation (BEBOP) & universal rotation (BURBOP)
+      target: >-
+        Achieve point-to-point excitation $I_z \to I_x$ (BEBOP) or universal unitary rotation $R_x(\pi/2)$ (BURBOP)
+        with fidelity $> 0.99$ across $(\delta/\Omega_{\max}, \alpha) \in [-2, 2] \times [0.8, 1.2]$ in minimal $\Omega_{\max} T$.
+      baseline: Composite pulses (BB1, CORPSE) vs. ensemble optimal control / GRAPE (Skinner et al. 2003; Kobzar et al. 2004, 2012; Khaneja et al. 2005).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Broadband NMR spin-1/2 ensemble over (detuning, B1 scale) grid (Omega_max = 1)
+    sx, sy, sz = qt.sigmax(), qt.sigmay(), qt.sigmaz()
+    deltas = np.linspace(-2.0, 2.0, 21)
+    alphas = np.linspace(0.8, 1.2, 5)
+    ensemble = [(0.5 * d * sz, 0.5 * a * sx, 0.5 * a * sy)
+                for d in deltas for a in alphas]  # 105 (H0, Hx, Hy) members
+    # Maximize mean fidelity across `ensemble` under common controls (ux, uy)
+  julia_code: |
+    using LinearAlgebra
+
+    # Broadband NMR spin-1/2 ensemble over (detuning, B1 scale) grid (Omega_max = 1)
+    sx = [0.0 1.0; 1.0 0.0]; sy = [0.0 -1im; 1im 0.0]; sz = [1.0 0.0; 0.0 -1.0]
+    deltas = range(-2.0, 2.0, length=21)
+    alphas = range(0.8, 1.2, length=5)
+    ensemble = [(ComplexF64.(0.5 * d * sz), ComplexF64.(0.5 * a * sx), 0.5 * a * sy)
+                for d in deltas for a in alphas]  # 105-element 1D Vector
+  topics: [robust-optimal-control, spins, composite-pulses, grape]
+  refs: [skinner2003broadband, kobzar2004broadband, kobzar2012burbop, khaneja2005grape]
+
+- id: cavity-qed-photon-shaping
+  title: Atom–cavity single-photon wavepacket shaping
+  architecture: photonics
+  architecture_label: Photonics
+  regimes: [closed, open]
+  dim: 4 levels (reduced single-excitation manifold)
+  summary: >-
+    Three-level $\Lambda$ atom coupled to a leaky optical cavity, where shaping the laser drive
+    $\Omega(t)$ sculpts the temporal profile of an emitted single photon for deterministic quantum-network transfer.
+  equation: >-
+    H(t) = g\big(|e\rangle\langle g|\,a + \mathrm{h.c.}\big)
+    + \frac{1}{2}\big(\Omega(t)\,|e\rangle\langle u| + \Omega^*(t)\,|u\rangle\langle e|\big) + \Delta_e |e\rangle\langle e|
+  dissipation: >-
+    Cavity out-coupling $L_c = \sqrt{\kappa}\,a$ (which produces the desired output photon wavepacket
+    $f_{\mathrm{out}}(t) = \sqrt{\kappa}\,\langle g, 1|\psi(t)\rangle$ from the conditional no-jump
+    wavefunction $|\psi(t)\rangle$) competing against atomic spontaneous emission
+    $L_\gamma = \sqrt{\gamma}\,|g\rangle\langle e|$.
+  controls: >-
+    Complex laser Rabi envelope $\Omega(t) = \Omega_x(t) + i\Omega_y(t)$ driving $|u\rangle \leftrightarrow |e\rangle$;
+    cooperativity $C = 4g^2/(\kappa\gamma)$ bounds the maximal emission efficiency by $\eta_{\max} = C/(C + 1)$.
+  params:
+    - { name: Atom–cavity coupling, symbol: 'g / \kappa', value: '0.5–5', note: 'Sets emission bandwidth and cooperativity' }
+    - { name: Cavity decay rate, symbol: '\kappa', value: '1.0 (dimensionless)', note: 'Sets time unit $1/\kappa$ (typically $1\text{–}50\text{ MHz}$)' }
+    - { name: Atomic decay rate, symbol: '\gamma / \kappa', value: '0.05–0.5', note: 'Spontaneous loss channel limiting $\eta_{\max}$' }
+    - { name: Cooperativity, symbol: 'C = 4g^2/(\kappa\gamma)', value: '10–200', note: 'Maximal photon-emission efficiency $C/(C+1)$' }
+  tasks:
+    - name: Time-symmetric single-photon wavepacket synthesis
+      target: >-
+        Match the emitted output wavepacket $f_{\mathrm{out}}(t) = \sqrt{\kappa}\,\langle g, 1|\psi(t)\rangle$ (with
+        no-jump conditional state $|\psi(t)\rangle$) to a target time-symmetric envelope (e.g., $\mathrm{sech}$ or
+        Gaussian) with overlap $> 0.99$ and efficiency approaching $C/(C+1)$.
+      baseline: Analytic inverse cavity-QED shaping (Cirac et al. 1997; Kuhn et al. 2002) vs. amplitude-limited GRAPE / Krotov (also used for microwave photon transfer, Kurpiers et al. 2018).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Reduced 4-state basis: |0>=|u,0>, |1>=|e,0>, |2>=|g,1>, |3>=|g,0> (units: kappa = 1)
+    u0, e0, g1, g0 = [qt.basis(4, k) for k in range(4)]
+    g, kappa, gamma, Delta_e = 2.0, 1.0, 0.2, 0.0  # cooperativity C = 4*g^2/(kappa*gamma) = 80
+
+    H0 = g * (e0 * g1.dag() + g1 * e0.dag()) + Delta_e * (e0 * e0.dag())
+    Hx = 0.5 * (e0 * u0.dag() + u0 * e0.dag())          # Re Omega(t)
+    Hy = 0.5 * 1j * (e0 * u0.dag() - u0 * e0.dag())     # Im Omega(t): 0.5*(Omega|e><u| + Omega*|u><e|)
+    # L_c emits the output photon (|g,1> -> |g,0>); L_gamma is spontaneous loss (|e,0> -> |g,0>)
+    c_ops = [np.sqrt(kappa) * (g0 * g1.dag()), np.sqrt(gamma) * (g0 * e0.dag())]
+    # Initial state: u0; conditional non-Hermitian wavepacket amplitude = sqrt(kappa) * <g1|psi(t)>
+  julia_code: |
+    using LinearAlgebra
+
+    # Reduced 4-state basis: |1>=|u,0>, |2>=|e,0>, |3>=|g,1>, |4>=|g,0> (units: kappa = 1)
+    g, kappa, gamma, Delta_e = 2.0, 1.0, 0.2, 0.0
+    ket(k) = [j == k ? 1.0 : 0.0 for j in 1:4]
+    u0, e0, g1, g0 = ket(1), ket(2), ket(3), ket(4)
+
+    H0 = ComplexF64.(g * (e0 * g1' + g1 * e0') + Delta_e * (e0 * e0'))
+    Hx = ComplexF64.(0.5 * (e0 * u0' + u0 * e0'))
+    Hy = 0.5im * (e0 * u0' - u0 * e0')
+    c_ops = [ComplexF64.(sqrt(kappa) * (g0 * g1')), ComplexF64.(sqrt(gamma) * (g0 * e0'))]
+  topics: [photonics, state-preparation, open-system-control, adiabatic-passage]
+  refs: [cirac1997network, kuhn2002photon, kurpiers2018transfer]
+
+- id: optomechanical-sideband-cooling
+  title: Linearized cavity optomechanical cooling & state swap
+  architecture: photonics
+  architecture_label: Photonics
+  regimes: [closed, open]
+  dim: '$N_a \times N_b$ (e.g., $6 \times 25 = 150$ for low-$\bar{n}_{\mathrm{th}}$ Fock dynamics; $4\times 4$ Gaussian covariance matrix for arbitrary $\bar{n}_{\mathrm{th}}$)'
+  summary: >-
+    Driven optical cavity coupled via radiation pressure to a thermal mechanical resonator — a canonical
+    open-system bosonic benchmark for pulsed ground-state cooling beyond the steady-state backaction limit
+    and coherent phonon–photon state transfer.
+  equation: >-
+    H(t) = -\Delta\,a^\dagger a + \omega_m\,b^\dagger b - G(t)\big(a + a^\dagger\big)\big(b + b^\dagger\big)
+  dissipation: >-
+    Optical cavity loss $L_a = \sqrt{\kappa}\,a$ and thermal mechanical bath
+    $L_{b,-} = \sqrt{\gamma_m(\bar{n}_{\mathrm{th}} + 1)}\,b$, $L_{b,+} = \sqrt{\gamma_m \bar{n}_{\mathrm{th}}}\,b^\dagger$.
+  controls: >-
+    Pump-enhanced optomechanical coupling $G(t) = g_0\sqrt{n_{\mathrm{cav}}(t)} \ge 0$ (and optional detuning
+    $\Delta(t)$ near the red sideband $\Delta = -\omega_m$), bounded by cavity stability $G(t) < \omega_m / 2$.
+  params:
+    - { name: Mechanical frequency, symbol: '\omega_m', value: '1.0 (dimensionless)', note: 'Typically $1\text{ MHz}\text{–}5\text{ GHz}$' }
+    - { name: Sideband ratio, symbol: '\kappa / \omega_m', value: '0.1–2.0', note: 'Resolved ($\kappa < \omega_m$) vs. unresolved cooling regimes' }
+    - { name: Drive coupling, symbol: 'G_{\max} / \omega_m', value: '0.1–0.4', note: 'Strong-coupling regime when $G > \kappa/4$' }
+    - { name: Thermal bath, symbol: '\gamma_m / \omega_m, \bar{n}_{\mathrm{th}}', value: '10⁻⁴, 2–100', note: 'Fock truncation needs $N_b \gg \bar{n}_{\mathrm{th}}$; use Gaussian covariance equations for $\bar{n}_{\mathrm{th}} \gtrsim 10$' }
+  tasks:
+    - name: Pulsed optomechanical ground-state cooling
+      target: Minimize final mechanical occupancy $\langle b^\dagger b\rangle(T)$ starting from a thermal state, beating continuous-wave red-sideband cooling in finite time $T \sim 2\text{–}10 \times 2\pi/\omega_m$.
+      baseline: Steady-state sideband cooling ($\bar{n}_{\mathrm{ba}} = (\kappa/4\omega_m)^2$, Chan et al. 2011; Aspelmeyer et al. 2014) vs. pulsed/modulated QOC cooling beyond the RWA.
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Linearized optomechanics in units omega_m = 1 (red-detuned Delta = -1.0)
+    # Use n_th = 2.0 with Nb = 25 (tail probability (2/3)^25 < 4e-5); for n_th >= 10 use Gaussian covariance ODEs
+    Na, Nb = 6, 25
+    a = qt.tensor(qt.destroy(Na), qt.qeye(Nb))
+    b = qt.tensor(qt.qeye(Na), qt.destroy(Nb))
+
+    wm, Delta = 1.0, -1.0
+    kappa, gm, n_th = 0.2, 1e-4, 2.0
+
+    H0 = -Delta * (a.dag() * a) + wm * (b.dag() * b)
+    HG = -(a + a.dag()) * (b + b.dag())   # multiplied by pump-enhanced coupling G(t) >= 0
+    c_ops = [np.sqrt(kappa) * a, np.sqrt(gm * (n_th + 1)) * b, np.sqrt(gm * n_th) * b.dag()]
+    # Propagate: qt.mesolve([H0, [HG, G_ctrl]], rho0, tlist, c_ops)
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Linearized optomechanics (sparse, dim = Na*Nb = 150; units omega_m = 1)
+    # n_th = 2.0 fits cleanly inside Nb = 25 (tail < 4e-5); for n_th >= 10 use Gaussian covariance ODEs
+    Na, Nb = 6, 25
+    a0, b0 = spdiagm(1 => sqrt.(1.0:(Na - 1))), spdiagm(1 => sqrt.(1.0:(Nb - 1)))
+    Ia, Ib = sparse(1.0I, Na, Na), sparse(1.0I, Nb, Nb)
+    a, b = kron(a0, Ib), kron(Ia, b0)
+
+    wm, Delta, kappa, gm, n_th = 1.0, -1.0, 0.2, 1e-4, 2.0
+    H0 = ComplexF64.(-Delta * (a' * a) + wm * (b' * b))
+    HG = ComplexF64.(-(a + a') * (b + b'))
+    c_ops = [ComplexF64.(sqrt(kappa) * a),
+             ComplexF64.(sqrt(gm * (n_th + 1)) * b),
+             ComplexF64.(sqrt(gm * n_th) * b')]
+  topics: [photonics, open-system-control, linear-quantum-systems, quantum-thermodynamics]
+  refs: [aspelmeyer2014optomechanics, chan2011groundstate]
+
+- id: bec-optical-lattice-transport
+  title: Ultracold bosons in a 1D optical lattice (Bose–Hubbard)
+  architecture: cold-atoms
+  architecture_label: Cold atoms
+  regimes: [closed, robust]
+  dim: '$\binom{N_a + L - 1}{N_a}$ (e.g., 35 for $L = N_a = 4$)'
+  summary: >-
+    Interacting ultracold bosons in a 1D optical lattice with tunable tunneling $J(t)$ and on-site interaction
+    $U(t)$ — the canonical many-body testbed for fast superfluid-to-Mott-insulator crossings via CRAB/dCRAB.
+  equation: >-
+    H(t) = -J(t)\sum_{i=1}^{L-1}\big(b_i^\dagger b_{i+1} + b_{i+1}^\dagger b_i\big)
+    + \frac{U(t)}{2}\sum_{i=1}^{L} n_i(n_i - 1) + \sum_{i=1}^{L} V_i(t)\, n_i
+  dissipation: >-
+    Primarily closed unitary dynamics with shot-to-shot atom-number fluctuations, finite temperature, and
+    lattice-depth calibration drift.
+  controls: >-
+    Lattice depth $V_0(t)$ (setting the dimensionless ratio $J(t)/U(t)$ monotonically) and optional harmonic
+    confinement or lattice shaking $V_i(t)$, bounded by laser power and acoustic-optic modulator bandwidth.
+  params:
+    - { name: Lattice sites / bosons, symbol: 'L, N_a', value: '4–10 (unit filling)', note: 'Unit filling $N_a = L$ has Mott ground state $|1,1,\dots,1\rangle$' }
+    - { name: Interaction ratio, symbol: 'U / J', value: '0.1 to 40', note: '1D SF–MI critical point near $(U/J)_c \approx 3.4$' }
+    - { name: Ramp duration, symbol: 'U T / \hbar', value: '1–20', note: 'Adiabatic ramps require $U T \gg 10$; QOC succeeds near $U T \sim 2\text{–}5$' }
+  tasks:
+    - name: Fast superfluid-to-Mott-insulator crossing
+      target: Steer the superfluid ground state at $U/J \ll 1$ to the unit-filled Mott insulator $|1,1,\dots,1\rangle$ at $U/J \gg 1$ with fidelity $> 0.99$ well below adiabatic ramp times.
+      baseline: Exponential/linear ramps vs. CRAB/dCRAB (Doria et al. 2011; Rosi et al. 2013; van Frank et al. 2016).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Exact fixed-particle-number Bose-Hubbard chain: L = 4 sites, N_a = 4 bosons (dim = 35)
+    L, Na = 4, 4
+    def fock_basis(sites, n_tot):
+        if sites == 1:
+            return [(n_tot,)]
+        return [(k,) + r for k in range(n_tot + 1) for r in fock_basis(sites - 1, n_tot - k)]
+
+    states = fock_basis(L, Na)
+    idx = {s: k for k, s in enumerate(states)}
+    dim = len(states)
+    H_hop = np.zeros((dim, dim))
+    H_int = np.zeros((dim, dim))
+
+    for k, s in enumerate(states):
+        H_int[k, k] = 0.5 * sum(n * (n - 1) for n in s)
+        for i in range(L - 1):
+            for a, b in ((i, i + 1), (i + 1, i)):
+                if s[b] > 0:
+                    t = list(s); t[a] += 1; t[b] -= 1
+                    H_hop[idx[tuple(t)], k] -= np.sqrt((s[a] + 1) * s[b])
+
+    H_hop, H_int = qt.Qobj(H_hop), qt.Qobj(H_int)
+    n_sites = [qt.Qobj(np.diag([float(s[i]) for s in states])) for i in range(L)]  # for optional V_i(t) n_i
+    # Total Hamiltonian: H(t) = J(t) * H_hop + U(t) * H_int + sum_i V_i(t) * n_sites[i]; Mott index = idx[(1,1,1,1)]
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Exact fixed-particle-number Bose-Hubbard chain: L = 4 sites, N_a = 4 bosons (sparse, dim = 35)
+    function fock_basis(sites, n_tot)
+        sites == 1 && return [(n_tot,)]
+        [(k, r...) for k in 0:n_tot for r in fock_basis(sites - 1, n_tot - k)]
+    end
+
+    L, Na = 4, 4
+    states = fock_basis(L, Na)
+    idx = Dict(s => k for (k, s) in enumerate(states))
+    dim = length(states)
+    rows, cols, vals = Int[], Int[], Float64[]
+    int_diag = zeros(Float64, dim)
+
+    for (k, s) in enumerate(states)
+        int_diag[k] = 0.5 * sum(n * (n - 1) for n in s)
+        for i in 1:(L - 1), (a, b) in ((i, i + 1), (i + 1, i))
+            if s[b] > 0
+                t = collect(s); t[a] += 1; t[b] -= 1
+                push!(rows, idx[Tuple(t)]); push!(cols, k); push!(vals, -sqrt((s[a] + 1) * s[b]))
+            end
+        end
+    end
+    H_hop = ComplexF64.(sparse(rows, cols, vals, dim, dim))
+    H_int = ComplexF64.(spdiagm(0 => int_diag))
+    n_sites = [ComplexF64.(spdiagm(0 => [Float64(s[i]) for s in states])) for i in 1:L]
+    # H(t) = J(t) * H_hop + U(t) * H_int + sum_i V_i(t) * n_sites[i]; Mott target = idx[(1, 1, 1, 1)]
+  topics: [cold-atoms, many-body-control, state-preparation, crab]
+  refs: [bloch2008manybody, doria2011crab, rosi2013fast, vanfrank2016complex]
+
+- id: bec-double-well-splitting
+  title: Two-mode BEC double-well splitter (Bosonic Josephson junction)
+  architecture: cold-atoms
+  architecture_label: Cold atoms
+  regimes: [closed, robust]
+  dim: '$N_a + 1$ (e.g., $21\text{–}101$ for $N_a = 20\text{–}100$ atoms)'
+  summary: >-
+    Interacting Bose–Einstein condensate in a tunable double-well potential mapped to collective spin operators
+    $\mathbf{J}$ — a compact, experimentally verified testbed for number-squeezed and twin-Fock atom-interferometer
+    state preparation.
+  equation: >-
+    H(t) = \chi\,J_z^2 - \Omega(t)\,J_x + \delta(t)\,J_z
+  dissipation: >-
+    Unitary evolution in the two-mode limit; experimental errors include finite temperature, shot-to-shot total atom
+    number variation $N_a \pm \delta N_a$, and phase-diffusion dephasing from stray magnetic gradients.
+  controls: >-
+    Barrier-controlled tunneling $\Omega(t) \ge 0$ (starting from $\Omega \gg N_a\chi$ and ramping to zero) and
+    optional well tilt $\delta(t)$ subject to RF/optical-trap bandwidth limits.
+  params:
+    - { name: Total atom number, symbol: 'N_a = 2j', value: '20–1000', note: 'Hilbert-space dimension scales linearly as $N_a + 1$' }
+    - { name: Nonlinearity, symbol: '\chi', value: '1.0 (dimensionless)', note: 'Sets interaction timescale $1/\chi$ ($\sim \text{ms}$ on atom chips)' }
+    - { name: Tunneling range, symbol: '\Omega(t) / (N_a \chi)', value: '0 to 10', note: 'Rabi ($\Omega \gg N_a\chi$) to Fock ($\Omega \to 0$) regimes' }
+  tasks:
+    - name: Fast number-squeezed / twin-Fock interferometric splitting
+      target: Steer the coherent state $|j, m_x = +j\rangle$ (ground state of $-J_x$) to a highly number-squeezed or twin-Fock state $|j, m_z = 0\rangle$ well below adiabatic splitting times while staying robust to atom-number fluctuations.
+      baseline: Linear/adiabatic barrier ramps vs. GRAPE / CRAB / STA splitting (Schaff et al. 2010; van Frank et al. 2016).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Two-mode Bosonic Josephson junction for N_a = 20 bosons (collective spin j = 10, dim = 21)
+    Na = 20
+    j = Na / 2.0
+    Jx, Jz = qt.jmat(j, "x"), qt.jmat(j, "z")
+
+    chi = 1.0            # dimensionless nonlinear interaction energy
+    H0 = chi * (Jz * Jz)
+    H_tun = -Jx          # multiplied by non-negative tunneling rate Omega(t) >= 0
+    H_tilt = Jz          # multiplied by optional double-well bias delta(t)
+
+    # Initial coherent state (ground state of -Jx) and twin-Fock target |j, m_z = 0>
+    _, psi0 = (-Jx).groundstate()
+    psi_twin = qt.basis(Na + 1, Na // 2)
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Two-mode Bosonic Josephson junction for N_a = 20 bosons (j = 10, dim = 21)
+    Na = 20
+    j = Na / 2.0
+    m = collect(j:-1:-j)
+    Jz = ComplexF64.(spdiagm(0 => m))
+    off = [sqrt(j * (j + 1) - m[k] * m[k + 1]) for k in 1:Na]
+    Jx = ComplexF64.(0.5 * (spdiagm(1 => off) + spdiagm(-1 => off)))
+
+    chi = 1.0
+    H0, H_tun, H_tilt = chi * (Jz * Jz), -Jx, Jz
+    # Initial coherent state = eigenvector of -Jx with min eigenvalue; twin-Fock = e_{Na ÷ 2 + 1}
+  topics: [cold-atoms, quantum-sensing, state-preparation, shortcuts-to-adiabaticity, grape]
+  refs: [bloch2008manybody, schaff2010fast, vanfrank2016complex]
 
 - id: lambda-three-level
-  title: Three-level Λ system with decaying intermediate state
-  architecture: amo
-  architecture_label: AMO & molecules
+  title: Three-level $\Lambda$ system with decaying intermediate state
+  architecture: molecules
+  architecture_label: Molecules & AMO
   regimes: [closed, open]
   dim: 3 levels
   summary: >-
-    Canonical atomic/molecular three-level Λ system with a lossy intermediate excited state — the universal
+    Canonical atomic/molecular three-level $\Lambda$ system with a lossy intermediate excited state — the universal
     benchmark comparing counter-intuitive STIRAP, counterdiabatic shortcuts, and open-system optimal control.
   equation: >-
-    H(t) = \Delta_P |2\rangle\langle 2| + \frac{\Omega_P(t)}{2}\big(|1\rangle\langle 2| + \mathrm{h.c.}\big)
-    + \frac{\Omega_S(t)}{2}\big(|2\rangle\langle 3| + \mathrm{h.c.}\big)
+    H(t) = \Delta_P |2\rangle\langle 2| + \left(\frac{\Omega_P(t)}{2}|1\rangle\langle 2| + \mathrm{h.c.}\right)
+    + \left(\frac{\Omega_S(t)}{2}|2\rangle\langle 3| + \mathrm{h.c.}\right)
   dissipation: >-
     Spontaneous emission from $|2\rangle$ at rate $\Gamma$ (into $|1\rangle, |3\rangle$, or to a dark loss state $|4\rangle$
-    via $L = \sqrt{\Gamma}\,|4\rangle\langle 2|$ for non-Hermitian / Lindblad benchmarking).
+    via $L = \sqrt{\Gamma}\,|4\rangle\langle 2|$ for Lindblad benchmarking).
   controls: >-
     Pump $\Omega_P(t)$ and Stokes $\Omega_S(t)$ Rabi envelopes (optionally complex/chirped), bounded by total pulse
-    energy $\int_0^T (\Omega_P^2 + \Omega_S^2)\,dt \le E_{\max}$ or peak amplitude $\Omega_{\max}$.
+    energy $\int_0^T (|\Omega_P|^2 + |\Omega_S|^2)\,dt \le E_{\max}$ or peak amplitude $\Omega_{\max}$.
   params:
-    - { name: Peak Rabi frequency, symbol: '\Omega_{\max}', value: '1.0 (dimensionless)', note: 'Sets time unit 1/Ω_max' }
-    - { name: Excited decay rate, symbol: '\Gamma / \Omega_{\max}', value: '0.1–2.0', note: 'Penalizes transient population P_2(t)' }
-    - { name: One-photon detuning, symbol: '\Delta_P / \Omega_{\max}', value: '0–5', note: 'Two-photon resonance Δ_P = Δ_S' }
-    - { name: Transfer time, symbol: '\Omega_{\max} T', value: '5–30', note: 'STIRAP needs Ω_max T ≳ 10' }
+    - { name: Peak Rabi frequency, symbol: '\Omega_{\max}', value: '1.0 (dimensionless)', note: 'Sets time unit $1/\Omega_{\max}$' }
+    - { name: Excited decay rate, symbol: '\Gamma / \Omega_{\max}', value: '0.1–2.0', note: 'Penalizes transient population $P_2(t)$' }
+    - { name: One-photon detuning, symbol: '\Delta_P / \Omega_{\max}', value: '0–5', note: 'Two-photon resonance $\Delta_P = \Delta_S$' }
+    - { name: Transfer time, symbol: '\Omega_{\max} T', value: '5–30', note: 'STIRAP needs $\Omega_{\max} T \gtrsim 10$' }
   tasks:
-    - name: Loss-free |1⟩ → |3⟩ population transfer
+    - name: Loss-free $|1\rangle \to |3\rangle$ population transfer
       target: Maximize $P_3(T)$ while minimizing integrated excited-state loss $\Gamma \int_0^T P_2(t)\,dt$ for short $\Omega_{\max} T \sim 5\text{–}10$.
-      baseline: Counter-intuitive STIRAP vs. superadiabatic STIRAP (sa-STIRAP) vs. Krotov/GRAPE.
+      baseline: Counter-intuitive STIRAP (Gaubatz et al. 1990; Bergmann et al. 1998) vs. superadiabatic STIRAP (Du et al. 2016) vs. Krotov/GRAPE.
   python_code: |
     import numpy as np
     import qutip as qt
@@ -658,75 +1127,184 @@
     H0 = Delta_P * (e2 * e2.dag())
     H_pump   = 0.5 * (e1 * e2.dag() + e2 * e1.dag())
     H_stokes = 0.5 * (e2 * e3.dag() + e3 * e2.dag())
-    # Non-Hermitian effective loss or Lindblad jump into |1> / |3>:
+    # Lindblad decay from |2> equally into |1> and |3>
     c_ops = [np.sqrt(Gamma / 2) * (e1 * e2.dag()), np.sqrt(Gamma / 2) * (e3 * e2.dag())]
+    # Propagate: qt.mesolve([H0, [H_pump, Op], [H_stokes, Os]], e1, tlist, c_ops)
   julia_code: |
     using LinearAlgebra
 
     # 3-level Lambda system (|1>, |2>, |3>), dimensionless Omega_max = 1
-    Delta_P = 0.0
+    Delta_P, Gamma = 0.0, 0.5
     H0       = ComplexF64.([0.0 0.0 0.0; 0.0 Delta_P 0.0; 0.0 0.0 0.0])
     H_pump   = ComplexF64.(0.5 * [0.0 1.0 0.0; 1.0 0.0 0.0; 0.0 0.0 0.0])
     H_stokes = ComplexF64.(0.5 * [0.0 0.0 0.0; 0.0 0.0 1.0; 0.0 1.0 0.0])
-  topics: [adiabatic-passage, shortcuts-to-adiabaticity, state-preparation, open-system-control]
-  refs: [bergmann1998coherent, kumar2016scstirap, vitanov2017stirap]
+    L12 = ComplexF64.([0.0 1.0 0.0; 0.0 0.0 0.0; 0.0 0.0 0.0])
+    L32 = ComplexF64.([0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 1.0 0.0])
+    c_ops = [sqrt(Gamma / 2) * L12, sqrt(Gamma / 2) * L32]
+  topics: [molecules, adiabatic-passage, shortcuts-to-adiabaticity, state-preparation, open-system-control]
+  refs: [gaubatz1990stirap, bergmann1998coherent, du2016sastirap, vitanov2017stirap]
 
-- id: nmr-ensemble-spin-chain
-  title: Inhomogeneous NMR spin ensemble & XX spin chain
-  architecture: many-body
-  architecture_label: Many-body & NMR
-  regimes: [closed, robust]
-  dim: 2 × M (ensemble) or 2^N (chain)
+- id: molecular-rigid-rotor
+  title: Linear polar molecule rotational control (rigid rotor)
+  architecture: molecules
+  architecture_label: Molecules & AMO
+  regimes: [closed]
+  dim: '$J_{\max} + 1$ ($m = 0$ sector, typically 12–20)'
   summary: >-
-    Two classic foundational QOC testbeds: broadband robust spin control over a (detuning, amplitude) box
-    and single-excitation state transfer along an N-spin chain at the quantum speed limit.
+    Linear polar molecule driven by shaped THz/IR electric fields or non-resonant laser pulses in the
+    rotational ladder — the standard molecular benchmark for field-free orientation, alignment, and zero-area pulse constraints.
   equation: >-
-    H_{\mathrm{ens}}(\delta,\alpha,t) = \frac{\delta}{2}\sigma_z + \frac{\alpha}{2}\big(u_x(t)\sigma_x + u_y(t)\sigma_y\big),
-    \qquad H_{\mathrm{chain}}(t) = J\sum_{i=1}^{N-1}(\sigma_x^{(i)}\sigma_x^{(i+1)} + \sigma_y^{(i)}\sigma_y^{(i+1)}) + u(t)\sigma_z^{(1)}
+    H(t) = B\,\hat{J}^2 - \mu E(t)\cos\theta - \frac{\Delta\alpha}{4}\,\mathcal{E}_0^2(t)\cos^2\theta
   dissipation: >-
-    Primarily coherent static inhomogeneity $(\delta, \alpha)$ across the sample (NMR / MRI) or boundary-field
-    control constraints (spin chains).
+    Collisionless gas-phase unitary evolution; finite rotational temperature enters as a thermal initial
+    density matrix $\rho_0 \propto \sum_{J,m} e^{-B J(J+1)/k_B T}|J, m\rangle\langle J, m|$.
   controls: >-
-    In the NMR ensemble: bounded transverse RF field $\sqrt{u_x^2 + u_y^2} \le \Omega_{\max}$ applied identically
-    to all $M$ ensemble members. In the spin chain: single local field $u(t)$ on site 1 (or $N$-site fields)
-    testing controllability and QSL scaling $T_{\mathrm{QSL}} \propto N/J$.
+    Linearly polarized THz/IR field $E(t)$ subject to the physical zero-area constraint $\int_0^T E(t)\,dt = 0$
+    and peak-field / fluence bounds (plus optional non-resonant laser envelope squared $\mathcal{E}_0^2(t) = 2 I(t)/(\varepsilon_0 c) \ge 0$ for alignment).
   params:
-    - { name: Detuning bandwidth, symbol: '\delta / \Omega_{\max}', value: '[-2, +2] to [-5, +5]', note: 'Sampled on 21–101 grid points' }
-    - { name: RF amplitude spread, symbol: '\alpha', value: '[0.8, 1.2]', note: '±20% B₁ inhomogeneity' }
-    - { name: Spin chain length, symbol: 'N', value: '4–50 spins', note: 'Single-excitation sector has dim N' }
-    - { name: Transfer QSL, symbol: 'J T_{\mathrm{QSL}}', value: '≈ N / 2', note: 'Lieb–Robinson speed limit scaling' }
+    - { name: Rotational constant, symbol: 'B', value: '1.0 (dimensionless)', note: 'Sets rotational revival period $T_{\mathrm{rev}} = \pi\hbar / B$' }
+    - { name: Truncation order, symbol: 'J_{\max}', value: '10–20', note: 'Keep high enough to prevent population hitting $J_{\max}$' }
+    - { name: Dimensionless coupling, symbol: '\mu E_{\max} / B', value: '2–15', note: 'Strong-field THz regime couples multiple $J$ levels' }
   tasks:
-    - name: Broadband universal rotation (BEBOP / BURBOP)
-      target: Achieve fidelity $> 0.99$ across the entire $(\delta/\Omega_{\max}, \alpha) \in [-2, 2] \times [0.8, 1.2]$ box in minimal duration $\Omega_{\max} T$.
-      baseline: Composite pulses (BB1, CORPSE) vs. ensemble GRAPE (Skinner et al. 2003; Kobzar et al. 2004; Khaneja et al. 2005).
-    - name: Spin-chain end-to-end state transfer at QSL
-      target: Transfer $|10\dots 0\rangle \to |0\dots 01\rangle$ along an $N$-spin $XX$ chain near $T_{\mathrm{QSL}}$.
-      baseline: Caneva et al. (2009), Murphy et al. (2010), Machnes et al. (2011) DYNAMO suite.
+    - name: Maximum field-free molecular orientation $\langle\cos\theta\rangle$
+      target: Maximize $\langle\cos\theta\rangle$ at $t = T$ from $|J = 0, m = 0\rangle$ under the zero-area constraint $\int_0^T E(t)\,dt = 0$ and bounded fluence $\int_0^T E(t)^2\,dt \le \mathcal{F}_{\max}$.
+      baseline: Krotov / GRAPE with spectral zero-DC projection (Koch et al. 2019); non-resonant $\mathcal{E}_0^2(t)$ alone aligns $\langle\cos^2\theta\rangle$ without orienting (Stapelfeldt & Seideman 2003).
   python_code: |
     import numpy as np
     import qutip as qt
 
-    # (A) Broadband NMR ensemble: grid of (detuning, B1 scale) pairs (Omega_max = 1)
-    sx, sy, sz = qt.sigmax(), qt.sigmay(), qt.sigmaz()
-    deltas = np.linspace(-2.0, 2.0, 21)
-    alphas = np.linspace(0.8, 1.2, 5)
-    ensemble = [(0.5*d*sz, 0.5*a*sx, 0.5*a*sy) for d in deltas for a in alphas]
+    # Linear polar rigid rotor in the m = 0 subspace, J = 0..J_max (units: B = 1, hbar = 1)
+    J_max = 12
+    dim = J_max + 1
+    H0 = qt.Qobj(np.diag([J * (J + 1.0) for J in range(dim)]))
 
-    # (B) N-spin XX chain in the single-excitation subspace (dimension N, fast even for N = 50)
-    N, J = 10, 1.0
-    H0_chain = qt.Qobj(J * (np.diag(np.ones(N - 1), 1) + np.diag(np.ones(N - 1), -1)))
-    Hc_chain = qt.Qobj(np.diag([1.0] + [0.0] * (N - 1)))  # Local z-control on site 1
+    # Build extended (dim+1)x(dim+1) cos(theta) so (cos^2)[J_max, J_max] includes the J_max <-> J_max+1 term
+    cos_ext = np.zeros((dim + 1, dim + 1))
+    for J in range(J_max + 1):
+        c = (J + 1.0) / np.sqrt((2 * J + 1.0) * (2 * J + 3.0))
+        cos_ext[J, J + 1] = cos_ext[J + 1, J] = c
+    H_dip   = -qt.Qobj(cos_ext[:dim, :dim])              # multiplied by u_E(t) = mu * E(t) / B (zero-area)
+    H_align = -qt.Qobj((cos_ext @ cos_ext)[:dim, :dim])  # multiplied by u_I(t) = Delta_alpha * E0(t)^2 / (4 * B)
+    # Propagate: qt.sesolve([H0, [H_dip, u_E]], qt.basis(dim, 0), tlist)
   julia_code: |
     using LinearAlgebra
 
-    # (A) NMR ensemble grid (Omega_max = 1)
-    sx = [0.0 1.0; 1.0 0.0]; sy = [0.0 -1im; 1im 0.0]; sz = [1.0 0.0; 0.0 -1.0]
-    ensemble = [(ComplexF64.(0.5*d*sz), ComplexF64.(0.5*a*sx), 0.5*a*sy)
-                for d in range(-2.0, 2.0, length=21), a in range(0.8, 1.2, length=5)]
+    # Linear polar rigid rotor in the m = 0 subspace, J = 0..J_max (units: B = 1)
+    J_max = 12
+    dim = J_max + 1
+    H0 = ComplexF64.(diagm([J * (J + 1.0) for J in 0:J_max]))
 
-    # (B) N-spin XX chain in the single-excitation subspace (dim = N)
+    # Build extended (dim+1)x(dim+1) cos(theta) so cos^2(theta) is exact at the J_max boundary
+    cos_ext = zeros(Float64, dim + 1, dim + 1)
+    for J in 0:J_max
+        c = (J + 1.0) / sqrt((2J + 1.0) * (2J + 3.0))
+        cos_ext[J + 1, J + 2] = cos_ext[J + 2, J + 1] = c
+    end
+    H_dip   = ComplexF64.(-cos_ext[1:dim, 1:dim])                 # u_E(t) = mu * E(t) / B
+    H_align = ComplexF64.(-(cos_ext * cos_ext)[1:dim, 1:dim])     # u_I(t) = Delta_alpha * E0(t)^2 / (4 * B)
+  topics: [molecules, state-preparation, krotov, grape, pulse-parametrization]
+  refs: [koch2019rotation, stapelfeldt2003aligning]
+
+- id: xx-spin-chain-transfer
+  title: Nearest-neighbor XX spin chain (state transfer at the QSL)
+  architecture: many-body
+  architecture_label: Many-body chains
+  regimes: [closed]
+  dim: '$N$ (single-excitation) or $2^N$'
+  summary: >-
+    One-dimensional nearest-neighbor $XX$ spin chain steered by a single local boundary control field —
+    a classic solvable benchmark for Lieb–Robinson quantum speed limits and many-body optimal control.
+  equation: >-
+    H_{\mathrm{chain}}(t) = \frac{J}{2}\sum_{i=1}^{N-1}\big(\sigma_x^{(i)}\sigma_x^{(i+1)} + \sigma_y^{(i)}\sigma_y^{(i+1)}\big)
+    + \frac{u(t)}{2}\sigma_z^{(1)}
+  dissipation: >-
+    Closed unitary dynamics testing controllability, boundary-control bottlenecks, and Lieb–Robinson speed limits.
+  controls: >-
+    Single local magnetic-field control $u(t)$ on site 1 (or $N$ local fields $u_i(t)$) steering an excitation across the
+    chain; in the single-excitation sector ($|0\rangle = |\downarrow\rangle, |1\rangle = |\uparrow\rangle$), hopping
+    amplitude is $J$ and the site-1 shift is $+u(t)|e_1\rangle\langle e_1|$ up to global phase $-\frac{1}{2}u(t)I$.
+  params:
+    - { name: Spin chain length, symbol: 'N', value: '4–50 spins', note: 'Single-excitation sector has dimension $N$' }
+    - { name: Hopping strength, symbol: 'J', value: '1.0 (dimensionless)', note: 'Maximum group velocity $v_{\max} = 2J$' }
+    - { name: Transfer QSL, symbol: 'J T_{\mathrm{QSL}}', value: '≈ N / 2', note: 'Lieb–Robinson speed limit scaling' }
+  tasks:
+    - name: End-to-end single-excitation transfer at the QSL
+      target: Transfer $|10\dots 0\rangle \to |0\dots 01\rangle$ along an $N$-spin $XX$ chain near $J T_{\mathrm{QSL}} \approx N/2$ with fidelity $> 0.999$.
+      baseline: Unmodulated chain (Bose 2003) vs. GRAPE / Krotov / [DYNAMO](/resources/#sw-dynamo) (Caneva et al. 2009; Murphy et al. 2010; Machnes et al. 2011).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # N-spin XX chain in the single-excitation subspace (dim = N, fast even for N = 50)
+    # Convention: |0>=|down>, |1>=|up>, so (J/2)(sx sx + sy sy) -> hopping J and (u/2) sz^(1) -> +u |e1><e1|
     N, J = 10, 1.0
-    H0_chain = ComplexF64.(J * (diagm(1 => ones(N-1)) + diagm(-1 => ones(N-1))))
-    Hc_chain = ComplexF64.(diagm(vcat(1.0, zeros(N-1))))
-  topics: [robust-optimal-control, spins, composite-pulses, state-preparation, quantum-speed-limits, grape]
-  refs: [skinner2003broadband, kobzar2004broadband, khaneja2005grape, bose2003chain, caneva2009qsl, murphy2010chain, machnes2011dynamo]
+    H0_chain = qt.Qobj(J * (np.diag(np.ones(N - 1), 1) + np.diag(np.ones(N - 1), -1)))
+    Hc_chain = qt.Qobj(np.diag([1.0] + [0.0] * (N - 1)))  # Local z-control on site 1
+    # Propagate: qt.sesolve([H0_chain, [Hc_chain, u_ctrl]], qt.basis(N, 0), tlist)
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # N-spin XX chain in the single-excitation subspace (dim = N; |0>=|down>, |1>=|up>)
+    N, J = 10, 1.0
+    H0_chain = ComplexF64.(J * (spdiagm(1 => ones(N - 1)) + spdiagm(-1 => ones(N - 1))))
+    Hc_chain = ComplexF64.(spdiagm(0 => vcat(1.0, zeros(N - 1))))
+    # Use with QuantumControl.jl: H = hamiltonian(H0_chain, (Hc_chain, u_ctrl))
+  topics: [many-body-control, state-preparation, quantum-speed-limits, grape]
+  refs: [bose2003chain, caneva2009qsl, murphy2010chain, machnes2011dynamo]
+
+- id: mixed-field-ising-chain
+  title: Non-integrable mixed-field Ising spin chain
+  architecture: many-body
+  architecture_label: Many-body chains
+  regimes: [closed]
+  dim: '$2^N$ (e.g., 64 for $N = 6$)'
+  summary: >-
+    Chaotic, non-integrable 1D Ising chain with fixed longitudinal field $h_z$ and bounded global transverse
+    control $u(t)$ — the canonical many-body testbed for glassy control landscapes, reinforcement learning,
+    local counterdiabatic driving, and controllability phase transitions.
+  equation: >-
+    H(t) = -J\sum_{i=1}^{N-1}\sigma_z^{(i)}\sigma_z^{(i+1)} - h_z\sum_{i=1}^{N}\sigma_z^{(i)}
+    - u(t)\sum_{i=1}^{N}\sigma_x^{(i)}
+  dissipation: >-
+    Closed unitary many-body dynamics isolating non-integrable chaos, orthogonality bottlenecks, and control-landscape
+    glassiness under bounded global driving.
+  controls: >-
+    Single bounded global transverse field $u(t) \in [-u_{\max}, +u_{\max}]$ (often bang-bang $u(t) \in \{-4, +4\}$
+    as in Bukov et al. 2018, or smooth continuous ramps for GRAPE/local CD).
+  params:
+    - { name: Chain length, symbol: 'N', value: '6–14 spins', note: 'Full Hilbert space $2^N$; use parity/reflection sector for $N \ge 10$' }
+    - { name: Longitudinal field, symbol: 'h_z / J', value: '1.0', note: 'Breaks integrability ($h_z \neq 0$)' }
+    - { name: Control bound, symbol: 'u_{\max} / J', value: '4.0', note: 'Bounded global transverse field $|u(t)| \le u_{\max}$' }
+    - { name: Protocol duration, symbol: 'J T', value: '1–5', note: 'Exhibits glassy control-phase transition near $J T_c \sim 2\text{–}3$' }
+  tasks:
+    - name: Ground-state-to-ground-state transfer across the glassy control transition
+      target: Steer the ground state at $u_i = -2J$ to the ground state at $u_f = +2J$ under $|u(t)| \le 4J$, mapping optimal fidelity versus total duration $J T$.
+      baseline: Bang-bang RL & Monte Carlo vs. GRAPE / local counterdiabatic schedules (Bukov et al. 2018, 2019; Sels & Polkovnikov 2017).
+  python_code: |
+    import numpy as np
+    import qutip as qt
+
+    # Non-integrable 1D mixed-field Ising chain, N = 6 spins (dim = 64; units J = 1)
+    N, J, hz = 6, 1.0, 1.0
+    I2, sx, sz = qt.qeye(2), qt.sigmax(), qt.sigmaz()
+    site = lambda op, i: qt.tensor([op if k == i else I2 for k in range(N)])
+
+    H0 = -J * sum(site(sz, i) * site(sz, i + 1) for i in range(N - 1)) - hz * sum(site(sz, i) for i in range(N))
+    Hx = -sum(site(sx, i) for i in range(N))   # multiplied by global transverse control u(t) in [-4, 4]
+    _, psi_i = (H0 + (-2.0) * Hx).groundstate()
+    _, psi_f = (H0 + (+2.0) * Hx).groundstate()
+  julia_code: |
+    using SparseArrays, LinearAlgebra
+
+    # Non-integrable 1D mixed-field Ising chain, N = 6 spins (sparse, dim = 64; units J = 1)
+    N, J, hz = 6, 1.0, 1.0
+    I2 = sparse(1.0I, 2, 2)
+    sx = sparse([1, 2], [2, 1], [1.0, 1.0], 2, 2)
+    sz = sparse([1, 2], [1, 2], [1.0, -1.0], 2, 2)
+    site(op, i) = reduce(kron, [k == i ? op : I2 for k in 1:N])
+
+    H0 = ComplexF64.(-J * sum(site(sz, i) * site(sz, i + 1) for i in 1:(N - 1)) - hz * sum(site(sz, i) for i in 1:N))
+    Hx = ComplexF64.(-sum(site(sx, i) for i in 1:N))
+    # H(t) = H0 + u(t) * Hx with bounded |u(t)| <= 4.0
+  topics: [many-body-control, control-landscapes, machine-learning-control, shortcuts-to-adiabaticity, quantum-speed-limits]
+  refs: [bukov2018phases, bukov2019geometric, sels2017local]

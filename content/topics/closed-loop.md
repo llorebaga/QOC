@@ -49,15 +49,15 @@ The classic choice is a [[gradient-free|gradient-free]] method: genetic algorith
   speed up the tune-up tenfold, reaching 0.999 average Clifford fidelity in about a minute [@rol2017restless].
   Optimizing every sample of the waveform in closed loop produced a 4.16 ns gate with 0.044 % leakage
   [@werninghaus2021leakage].
-- **Spins and atoms.** Autonomous closed-loop calibration of NV-centre spin operations [@frank2017autonomous], online
+- **Spins and atoms.** Autonomous closed-loop calibration of NV-center spin operations [@frank2017autonomous], online
   optimization of ultracold-atom experiments with machine-learning surrogates [@wigley2016fast], and remote
   optimization involving citizen scientists [@heck2018remote].
 
 ## Hybrid: model first, device second
 
 Pure closed-loop optimization from scratch is slow. **Ad-HOC** first optimizes on a model with gradients, then refines
-the near-optimal pulse on the device with a gradient-free search. In typical solid-state settings this improved gate
-fidelities by an order of magnitude [@egger2014adhoc]. Starting from a good model-based guess, and optimizing only the
+the near-optimal pulse on the device with a gradient-free search. In typical solid-state settings this reduced gate
+infidelities by an order of magnitude [@egger2014adhoc]. Starting from a good model-based guess, and optimizing only the
 few parameters that matter, is the most common practical strategy.
 
 ## Gradients from the device

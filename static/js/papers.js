@@ -20,7 +20,10 @@
 
   /* ------------------------------------------------------------ helpers */
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fold = (s) => String(s || "")
+    .replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/[đĐ]/g, "d")
+    .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[œŒ]/g, "oe").replace(/ı/g, "i")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const params = () => new URLSearchParams(window.location.search);
 
   function loadAbstracts(year) {
@@ -85,6 +88,7 @@
   /* ------------------------------------------------------------ papers page */
   function initPapers() {
     const form = root.querySelector("[data-tracker-form]");
+    const clearBtn = root.querySelector("[data-tracker-clear]");
     const status = root.querySelector("[data-tracker-status]");
     const topicPos = Object.fromEntries(data.topics.map((t, i) => [t[0], i]));
     const haystack = data.papers.map((p) => fold(p[2] + " " + p[3].map((i) => data.authors[i][0]).join(" ")));
@@ -98,6 +102,7 @@
       const q = form.elements.q.value.trim();
       const topic = form.elements.topic.value;
       const year = form.elements.year.value;
+      if (clearBtn) clearBtn.hidden = !(q || topic || year);
       const tokens = fold(q).split(/\s+/).filter(Boolean);
       const ti = topic in topicPos ? topicPos[topic] : -1;
 
@@ -129,7 +134,7 @@
       if (topic) parts.push(`in ${data.topics[ti] ? data.topics[ti][1] : topic}`);
       if (year) parts.push(`from ${year}`);
       if (q) parts.push(`matching “${q}”`);
-      status.textContent = `${idx.length.toLocaleString("en")} paper${idx.length === 1 ? "" : "s"}${parts.length ? " " + parts.join(", ") : ""}, newest first.`;
+      status.textContent = `${idx.length.toLocaleString("en-US")} paper${idx.length === 1 ? "" : "s"}${parts.length ? " " + parts.join(", ") : ""}, newest first.`;
 
       if (pushURL) {
         const u = new URLSearchParams();
@@ -181,7 +186,7 @@
     const title = root.ownerDocument.querySelector("[data-author-title]");
     const lead = root.ownerDocument.querySelector("[data-author-lead]");
     if (ai < 0) {
-      lead.textContent = "No tracked paper has an author with this name.";
+      lead.textContent = "No author found for this link.";
       return;
     }
     const papers = data.papers.filter((p) => p[3].includes(ai));
@@ -189,7 +194,7 @@
     const years = papers.map((p) => p[1].slice(0, 4));
     title.textContent = name;
     document.title = `${name} — QOC papers`;
-    lead.textContent = `${papers.length} tracked paper${papers.length === 1 ? "" : "s"}` +
+    lead.textContent = `${papers.length} paper${papers.length === 1 ? "" : "s"}` +
       (years.length ? `, ${years[years.length - 1]}–${years[0]}.` : ".");
 
     const topicCount = {}, coCount = {};
@@ -198,10 +203,22 @@
       p[3].forEach((c) => { if (c !== ai) coCount[c] = (coCount[c] || 0) + 1; });
     });
     const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
-    root.querySelector("[data-author-topics]").innerHTML = top(topicCount, 10).map(([t, n]) => {
+    const topTopics = top(topicCount, 10);
+    const statsEl = root.querySelector("[data-author-stats]");
+    if (statsEl) {
+      const span = years.length ? (years[years.length - 1] === years[0] ? years[0] : `${years[years.length - 1]}–${years[0]}`) : "—";
+      const mainTopic = topTopics.length ? data.topics[topTopics[0][0]][1] : "—";
+      const coTotal = Object.keys(coCount).length;
+      statsEl.innerHTML =
+        `<div><dt>Papers</dt><dd>${papers.length.toLocaleString("en-US")}</dd></div>` +
+        `<div><dt>Active span</dt><dd>${esc(span)}</dd></div>` +
+        `<div><dt>Top topic</dt><dd>${esc(mainTopic)}</dd></div>` +
+        `<div><dt>Co-authors</dt><dd>${coTotal.toLocaleString("en-US")}</dd></div>`;
+    }
+    root.querySelector("[data-author-topics]").innerHTML = topTopics.map(([t, n]) => {
       const [tid, label, fam] = data.topics[t];
       return `<li><a class="topic-chip" href="${base}topics/${tid}/" style="--fam: var(--fam-${fam})">${esc(label)}</a> <span class="muted">${n}</span></li>`;
-    }).join("") || `<li class="muted">None classified.</li>`;
+    }).join("") || `<li class="muted">No topic tags.</li>`;
     root.querySelector("[data-author-coauthors]").innerHTML =
       top(coCount, 12).map(([c, n]) => `<li>${link(+c)} <span class="muted">${n}</span></li>`).join("") ||
       `<li class="muted">No co-authors.</li>`;

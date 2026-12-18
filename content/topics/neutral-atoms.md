@@ -21,7 +21,7 @@ software:
 ---
 
 **Neutral-atom arrays** hold single atoms in optical tweezers and make them interact by exciting them to Rydberg
-states, whose strong dipole–dipole interaction blocks double excitation within a few micrometres
+states, whose strong dipole–dipole interaction blocks double excitation within a few micrometers
 [@jaksch2000rydberg; @saffman2010rydberg]. Arrays of hundreds of atoms in arbitrary geometries serve both as analog
 quantum simulators and as gate-based processors [@browaeys2020rydberg]. The atoms are identical and the qubits
 long-lived. The controls are lasers, often applied globally, and tweezers that can rearrange and move the atoms.
@@ -35,8 +35,8 @@ the processor dynamic, non-local connectivity [@bluvstein2022transport].
 ## Gates
 
 - **Blockade gates.** In the blockade regime, only one atom of a pair can be excited, so the laser pulse acquires a
-  phase that depends on both atoms. A CZ gate can be driven by a global pulse that needs no single-site addressing
-  [@levine2019parallel].
+  phase that depends on both atoms. A CZ gate can be driven by a sequence of two global pulses with a phase jump,
+  needing no single-site addressing [@levine2019parallel].
 - **Optimal control.** Shaped, analytic DRAG-type pulses reduce leakage and improve Rydberg-gate fidelity
   [@theis2016rydberg]. Numerical and semi-analytic optimal control found the time-optimal CZ and CCZ pulses,
   smooth and with only a few parameters [@jandura2022timeoptimal]. Fast single-pulse gates of this kind, together

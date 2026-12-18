@@ -22,7 +22,7 @@ measurement in the loop.
 
 ## Input–output and quantum stochastic models
 
-A system coupled to a field is modelled by quantum stochastic differential equations: the field acts as quantum noise
+A system coupled to a field is modeled by quantum stochastic differential equations: the field acts as quantum noise
 driving the system, and the system modifies the outgoing field [@hudson1984ito; @gardiner1985inputoutput]. In the
 **SLH framework**, each component is described by a triple $(S, L, H)$: a scattering matrix for the fields, coupling
 operators to the fields, and an internal Hamiltonian. Networks are assembled with the *series* and *concatenation*

@@ -1,0 +1,271 @@
+# Unified quantum optimal control benchmark catalog.
+#
+# Separates:
+#   - `methods`: numerical optimization methods and analytic control baselines (linked to topics and software).
+#   - `architectures`: physical hardware platforms (1-to-1 with `data/hamiltonians.yaml`).
+#   - `suites`: quantitative Mittelmann-style ranking runs imported from Benchmark_QOC.
+#               Leave empty until verified numeric logs are attached; never fabricate scores.
+#
+# Schema for `suites` entries (Mittelmann-style, ready for Benchmark_QOC):
+#   - id: unitary-gates-closed
+#     title: Unitary gate synthesis (closed systems)
+#     metric: runtime_s               # runtime_s | evals | infidelity (lower is better)
+#     unit: s
+#     target_infidelity: 1.0e-4       # accuracy gate for status: ok (else marked inaccurate)
+#     shift: 1.0                      # SGM shift parameter s > 0
+#     timeout: 600                    # wall-clock limit (s); base penalty for unsolved
+#     penalty_factor: 1.0             # 1.0 (timeout) or 2.0 (PAR-2)
+#     fastest_tol: 1.05               # within 5% of best counts as Fastest
+#     date: "2026-XX-XX"
+#     hardware: "CPU/GPU model, RAM, threads"
+#     seeds: 10                       # multi-start budget; values are medians
+#     repo_url: "https://github.com/llorebaga/Benchmark_QOC"
+#     repo_commit: "<sha>"
+#     note: "Protocol summary."
+#     solvers:
+#       - { id: grape-qutip, label: GRAPE, package: qutip-qoc, package_id: qutip-qoc, version: "0.2.0", topic: grape, config: "L-BFGS-B" }
+#     instances:
+#       - { id: transmon-x, label: "Transmon X", hamiltonian: transmon-single-qubit, task: "Fast X gate", dim: 3, n_steps: 40 }
+#     scores:
+#       grape-qutip:
+#         transmon-x: { value: 0.42, infidelity: 8.3e-6, evals: 310, status: ok }  # ok | inaccurate | timeout | fail | oom
+
+methods:
+  - id: grape
+    name: GRAPE / discrete-adjoint shooting
+    topic: grape
+    family: Gradient
+    param: Piecewise / B-spline
+    derivatives: 1st / Quasi- & Hessian
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Ensemble
+    software: [qutip-qoc, qutip-qtrl, quantumcontrol-jl, quocs, qopt, spinach, quandary, juqbox-jl]
+    note: Exact discrete-adjoint gradients on PWC or B-spline pulses, routinely paired with L-BFGS-B, IPOPT, or regularized Newton–Raphson; standard finite-dimensional baseline.
+
+  - id: krotov
+    name: Krotov
+    topic: krotov
+    family: Gradient
+    param: Continuous / grid
+    derivatives: First-order
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Ensemble
+    software: [quantumcontrol-jl, krotov]
+    note: Sequential updates with guaranteed monotonic convergence in the continuous-time limit (with a second-order term for non-convex costs).
+
+  - id: goat
+    name: GOAT
+    topic: goat
+    family: Gradient
+    param: Analytic basis
+    derivatives: 1st / 2nd-order
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Ensemble
+    software: [qutip-qoc, c3]
+    note: Coupled forward ODEs yielding exact gradients (and Hessians) directly in compact, hardware-friendly analytic pulse bases.
+
+  - id: autodiff
+    name: Autodiff (shooting)
+    topic: autodiff-control
+    family: Gradient
+    param: Piecewise / spline
+    derivatives: AD (1st / 2nd)
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Ensemble / smooth
+    software: [dynamiqs, qutip-qoc, qutip-jax, paraqeet, jaxquantum, diffrax]
+    note: Reverse-mode automatic differentiation through forward ODE or propagator solvers (JAX / GPU) with arbitrary custom cost terms.
+
+  - id: collocation
+    name: Direct collocation
+    topic: second-order-methods
+    family: Sparse NLP
+    param: Spline / trajectory
+    derivatives: Exact sparse 2nd
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Path-constrained
+    software: [piccolo-jl]
+    note: Simultaneous state-and-control transcription solved by sparse interior-point NLP (e.g. IPOPT); natively handles free-time and state-path constraints.
+
+  - id: crab
+    name: CRAB / dCRAB
+    topic: crab
+    family: Gradient-free
+    param: Randomized basis
+    derivatives: None (or AD)
+    optimality: Local
+    open_systems: "Yes"
+    robustness: Ensemble / closed-loop
+    software: [quocs, qutip-qoc, qutip-qtrl]
+    note: Low-dimensional dressed basis with Nelder–Mead or Powell (and gradient-based GROUP variants); excels in closed-loop and tensor-network propagation.
+
+  - id: evolutionary
+    name: Closed-loop / evolutionary (CMA-ES, BO)
+    topic: closed-loop
+    family: Gradient-free
+    param: Low-dim / AWG samples
+    derivatives: None (model-free)
+    optimality: Heuristic
+    open_systems: "Yes"
+    robustness: Direct hardware
+    software: [m-loop, pycma, nlopt, boulder-opal]
+    note: Derivative-free search (CMA-ES, Bayesian optimization, Nelder–Mead) run directly on noisy experimental measurements.
+
+  - id: qcpop
+    name: Polynomial optimization (QCPOP)
+    topic: polynomial-optimization
+    family: Global
+    param: Analytic / PWC
+    derivatives: SDP / Homotopy
+    optimality: Certified (truncated)
+    open_systems: Partial
+    robustness: Partial
+    software: [qcontrolpolyopt, tssos, homotopycontinuation-jl]
+    note: Moment–SOS semidefinite relaxations or homotopy continuation giving certified global optima of the truncated polynomial dynamics (verified a posteriori).
+
+  - id: lyapunov
+    name: Lyapunov / feedback tracking
+    topic: lyapunov-control
+    family: Constructive
+    param: State-feedback law
+    derivatives: None
+    optimality: Constructive
+    open_systems: "Yes"
+    robustness: Feedback-stabilized
+    software: [qutip, quantumtoolbox-jl]
+    note: Explicit closed-form control laws guaranteeing monotone decrease of a Lyapunov function along the trajectory (implemented on general simulation substrates such as QuTiP or QuantumToolbox.jl).
+
+  - id: drag
+    name: DRAG
+    topic: drag
+    family: Analytic
+    param: Closed-form envelope
+    derivatives: None
+    optimality: Perturbative
+    open_systems: "No"
+    robustness: Built-in (leakage)
+    software: [qctrl-open-controls]
+    note: Analytic quadrature derivative shaping with minimal calibration parameters for weakly anharmonic multilevel qubits.
+
+  - id: composite
+    name: Composite pulses
+    topic: composite-pulses
+    family: Analytic
+    param: Pulse sequence
+    derivatives: None
+    optimality: Order-by-order
+    open_systems: "No"
+    robustness: Built-in (errors)
+    software: [qctrl-open-controls]
+    note: Short phase-switched sequences (e.g. BB1, CORPSE, QSP) canceling systematic amplitude or detuning errors without numerical search.
+
+  - id: sta
+    name: Shortcuts to adiabaticity
+    topic: shortcuts-to-adiabaticity
+    family: Analytic
+    param: Counterdiabatic / invariant
+    derivatives: None
+    optimality: Exact / variational
+    open_systems: Partial
+    robustness: Partial
+    software: [qutip, quantumoptics-jl]
+    note: Fast state transfer without waiting for the adiabatic limit via dynamical invariants or approximate adiabatic gauge potentials (simulated on general substrates such as QuTiP or QuantumOptics.jl).
+
+  - id: rl
+    name: Reinforcement learning
+    topic: machine-learning-control
+    family: Learning
+    param: Discrete / continuous
+    derivatives: None (model-free)
+    optimality: Heuristic
+    open_systems: "Yes"
+    robustness: Domain randomization
+    software: [jax, dynamiqs]
+    note: Learns open- or closed-loop control policies (including real-time measurement feedback) directly from noisy trajectories or hardware shots (typically built on JAX / dynamiqs simulation substrates).
+
+architectures:
+  - id: superconducting
+    title: Superconducting circuits
+    short_label: Superconducting
+    topic: superconducting
+    encoding: Anharmonic Josephson modes (transmon, fluxonium) & cavity bosons
+    drive: Microwave pulses (GHz) and baseband flux lines
+    timescale: 4 ns – 2 µs
+    challenges: Leakage to non-computational levels, ZZ crosstalk, 1/f flux noise, microwave-line distortion
+    summary: Lithographic cryogenic circuits offering fast, flexible microwave and flux control alongside high-Q bosonic cavities.
+
+  - id: trapped-ions
+    title: Trapped ions
+    short_label: Trapped ions
+    topic: trapped-ions
+    encoding: Hyperfine, Zeeman, or optical internal states coupled via shared phonon modes
+    drive: Optical/Raman lasers or microwave gradients
+    timescale: 1–250 µs
+    challenges: Crowded motional-mode spectra, mode-frequency drift, motional heating, off-resonant carrier excitation
+    summary: Atomic ions confined in electromagnetic traps with long coherence and all-to-all connectivity inside a crystal.
+
+  - id: neutral-atoms
+    title: Neutral atoms & Rydberg arrays
+    short_label: Neutral atoms
+    topic: neutral-atoms
+    encoding: Ground-state hyperfine/clock levels excited transiently to Rydberg states
+    drive: Global and site-addressed laser pulses, optical tweezers
+    timescale: 0.1–4 µs
+    challenges: Rydberg-state decay, Doppler shifts, laser intensity/phase noise, finite blockade strength
+    summary: Reconfigurable optical-tweezer arrays using strong dipolar Rydberg blockade for fast native multi-qubit gates and analog many-body control.
+
+  - id: spins
+    title: Spins & solid-state defects
+    short_label: Spins & defects
+    topic: spins
+    encoding: Semiconductor quantum-dot spins, diamond NV centers, and NMR nuclear-spin ensembles
+    drive: Baseband gate voltages (exchange), ESR/NMR microwave & RF pulses
+    timescale: 10 ns – 1 ms
+    challenges: 1/f charge noise, hyperfine bath dephasing, static detuning & B1 inhomogeneity, crosstalk
+    summary: Compact solid-state and magnetic-resonance spin systems combining fast exchange or RF control with long-lived nuclear memories.
+
+  - id: photonics
+    title: Photonics & cavity QED
+    short_label: Photonics
+    topic: photonics
+    encoding: Single-photon temporal wavepackets, optical modes, and atom–cavity / optomechanical interfaces
+    drive: Shaped Raman control lasers, electro-optic modulators, cavity feedback
+    timescale: ns – µs
+    challenges: Photon loss, finite cooperativity, mode matching, thermal mechanical decoherence
+    summary: Optical and microwave flying-qubit interfaces where pulse shaping sculpts photon wavepackets and cools mechanical modes.
+
+  - id: cold-atoms
+    title: Ultracold atoms & optical lattices
+    short_label: Cold atoms
+    topic: cold-atoms
+    encoding: Bose–Einstein condensates and lattice bosons in optical traps and atom chips
+    drive: Time-dependent optical-lattice depth, lattice shaking, magnetic/RF microtraps
+    timescale: 0.1–50 ms
+    challenges: Atom-number and temperature fluctuations, many-body interactions, destructive readout
+    summary: Macroscopic quantum gases and Bose–Hubbard lattices testing shortcuts to adiabaticity, many-body crossings, and atom interferometry.
+
+  - id: molecules
+    title: Molecules & multilevel AMO
+    short_label: Molecules & AMO
+    topic: molecules
+    encoding: Discrete electronic, vibrational, and rotational manifolds (Λ / rigid-rotor ladders)
+    drive: Shaped optical, Raman, infrared, or zero-area THz pulses
+    timescale: fs – µs
+    challenges: Intermediate-state spontaneous decay, dense rovibrational spectra, zero-area field constraints
+    summary: Historical birthplace of QOC covering dark-state STIRAP transfer, field-free molecular orientation, and coherent chemistry.
+
+  - id: many-body
+    title: Many-body spin chains
+    short_label: Many-body chains
+    topic: many-body-control
+    encoding: Coupled 1D/2D spin lattices and interacting many-body registers
+    drive: Global fields or local boundary controls
+    timescale: Scaled in 1/J
+    challenges: Exponential Hilbert-space growth, Lieb–Robinson speed limits, local-control bottlenecks
+    summary: Solvable and non-integrable interacting spin models benchmarking quantum speed limits, tensor-network QOC, and scalability.
+
+suites: []

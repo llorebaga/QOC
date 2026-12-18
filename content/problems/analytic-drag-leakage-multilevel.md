@@ -1,22 +1,23 @@
 ---
 title: Exact analytic leakage elimination via DRAG in fast, frequency-crowded multilevel qubits
 question: >-
-  For a weakly anharmonic multilevel qubit (such as a transmon or fluxonium) driven at gate durations approaching the
-  inverse anharmonicity $T \sim 1/|\alpha|$ — and potentially coupled to spectator qubits with crowded spectral lines —
-  when can the exact counterdiabatic DRAG frame equations be solved analytically (or by a convergent asymptotic
-  expansion) to eliminate leakage and phase errors simultaneously across multiple unwanted transitions?
+  For a weakly anharmonic multilevel qubit (such as a transmon) — or a multilevel superconducting qubit coupled to
+  spectator qubits with crowded spectral lines — driven at gate durations approaching the inverse anharmonicity
+  $T \sim 1/|\alpha|$, when can the exact counterdiabatic DRAG frame equations be solved analytically (or by a
+  convergent asymptotic expansion) to eliminate leakage and phase errors simultaneously across multiple unwanted
+  transitions?
 status: partial
 topics: [drag, superconducting, gate-synthesis, pulse-parametrization]
 posed_by:
   - key: theis2018drag
     where: >-
-      Section 4 and Outlook (EPL 123, 60001). Reviews ten years of DRAG and its exact counterdiabatic formulation in a
-      rotating adiabatic frame, noting that the resulting coupled nonlinear differential equations are not analytically
-      solvable in general and that convergence, higher-order scaling near $T \sim 1/|\alpha|$, and simultaneous
-      suppression of multiple crowded transitions remain open.
+      Sections 3–4 and Section 6 (Summary) (EPL 123, 60001). Reviews ten years of DRAG and its exact counterdiabatic
+      formulation in a rotating adiabatic frame, noting that the resulting coupled nonlinear differential equations are
+      not analytically solvable in general and that convergence, higher-order scaling near $T \sim 1/|\alpha|$, and
+      simultaneous suppression of multiple crowded transitions remain open.
   - key: hyyppa2024fast
     where: >-
-      Sections I and VI (PRX Quantum 5, 030353). Evaluates analytical pulse-shaping families (including FAST DRAG) for
+      Sections I and IV (PRX Quantum 5, 030353). Evaluates analytical pulse-shaping families (including FAST DRAG) for
       suppressing transmon leakage across multiple transitions and finite bandwidth, highlighting remaining limits on
       simultaneous ultra-fast gate duration, higher-level excitation, and hardware constraints.
 added: 2026-12-17
@@ -28,14 +29,16 @@ review: draft
 
 Consider a weakly anharmonic [[superconducting]] qubit (such as a transmon) modeled as a truncated nonlinear oscillator
 with states $\{|0\rangle, |1\rangle, |2\rangle, \dots\}$ and anharmonicity $\alpha = \omega_{12} - \omega_{01}$ (plus,
-in a multi-qubit processor, $K$ nearby spectator or crosstalk transitions at detunings $\{\Delta_j\}$). In the frame
-rotating at the qubit frequency $\omega_{01}$ under a two-quadrature microwave drive with in-phase component
-$\mathcal{E}_x(t)$, quadrature component $\mathcal{E}_y(t)$, and optional time-dependent detuning $\delta(t)$:
+in a multi-qubit processor, $K$ nearby spectator or crosstalk transitions at detunings $\{\Delta_m^{\mathrm{spec}}\}_{m=1}^K$).
+In the frame rotating at the time-dependent drive frequency $\omega_d(t) = \omega_{01} - \delta(t)$ under a
+two-quadrature microwave drive with in-phase component $\mathcal{E}_x(t)$, quadrature component $\mathcal{E}_y(t)$, and
+detuning $\delta(t)$:
 
-$$H(t) = \delta(t)\,\Pi_{1+} + \alpha\, |2\rangle\langle 2| + \sum_{j \ge 3} \Delta_j\, |j\rangle\langle j|
-+ \sum_{j \ge 1} \frac{\lambda_j}{2}\Big[\big(\mathcal{E}_x(t) - i\mathcal{E}_y(t)\big)|j-1\rangle\langle j| + \mathrm{h.c.}\Big],$$
+$$H(t) = \delta(t)\,\hat{n} + \alpha\, |2\rangle\langle 2| + \sum_{j \ge 3} \Delta_j\, |j\rangle\langle j|
++ \sum_{j \ge 1} \frac{\lambda_j}{2}\Big[\big(\mathcal{E}_x(t) - i\mathcal{E}_y(t)\big)|j-1\rangle\langle j| + \mathrm{h.c.}\Big], \qquad \hat{n} = \sum_{j \ge 1} j\,|j\rangle\langle j|,$$
 
-where $\lambda_1 = 1$ and $\lambda_2 \approx \sqrt{2}$ for a transmon [@motzoi2009drag; @gambetta2011analytic].
+where $\Delta_j = \omega_{0j} - j\omega_{01}$ (so $\Delta_3 \approx 3\alpha$ for a Duffing oscillator) and
+$\lambda_1 = 1$, $\lambda_2 \approx \sqrt{2}$ for a transmon [@motzoi2009drag; @gambetta2011analytic].
 
 **[[drag|Derivative Removal by Adiabatic Gate]] (DRAG)** transforms into a time-dependent dressed frame via
 $V(t) = \exp[-i S(t)]$ designed to decouple the computational subspace $\{|0\rangle, |1\rangle\}$ from leakage states
@@ -46,12 +49,12 @@ and phase errors *exactly* across arbitrarily short duration $T$ or $K \ge 2$ un
 |2\rangle$, $|2\rangle \to |3\rangle$, counter-rotating terms, and spectator qubits) requires solving a coupled
 nonlinear hierarchy of ODEs in $S(t)$ [@theis2018drag].
 
-**Question.** Given anharmonicity $\alpha$, $K$ unwanted transition frequencies $\{\Delta_j\}$, and finite gate duration
-$T \sim 1/|\alpha|$ (plus finite control bandwidth), can one derive exact or constructively convergent closed-form
-[[pulse-parametrization|analytic pulse shapes]] $\big(\mathcal{E}_x(t), \mathcal{E}_y(t), \delta(t)\big)$ that
-simultaneously suppress leakage below a target error $\epsilon$ across all $K$ transitions while preserving arbitrary
-target single-qubit (or two-qubit) [[gate-synthesis|gates]] and robustness to control-amplitude or frequency drift
-[@theis2018drag; @hyyppa2024fast; @harutyunyan2026kam]?
+**Question.** Given anharmonicity $\alpha$, $K$ unwanted transition frequencies $\{\Delta_m^{\mathrm{spec}}\}$, and
+finite gate duration $T \sim 1/|\alpha|$ (plus finite control bandwidth), can one derive exact or constructively
+convergent closed-form [[pulse-parametrization|analytic pulse shapes]] $\big(\mathcal{E}_x(t), \mathcal{E}_y(t),
+\delta(t)\big)$ that simultaneously suppress leakage below a target error $\epsilon$ across all $K$ transitions while
+preserving arbitrary target single-qubit (or two-qubit) [[gate-synthesis|gates]] and robustness to control-amplitude or
+frequency drift [@theis2018drag; @hyyppa2024fast; @harutyunyan2026kam]?
 
 ## Why it matters
 

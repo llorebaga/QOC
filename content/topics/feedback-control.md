@@ -17,7 +17,7 @@ key_papers:
 **Measurement-based feedback** steers a quantum system using information gained *while* it evolves. A measurement
 record is processed in real time, often into an estimate of the quantum state, and the controls are adjusted
 accordingly. This lets control react to stochastic events: random measurement back-action, noise, errors. Open-loop
-pulses cannot do that. It is the quantum analogue of classical feedback control, with one essential difference:
+pulses cannot do that. It is the quantum analog of classical feedback control, with one essential difference:
 measuring disturbs the system.
 
 ## Continuous measurement and quantum filtering
@@ -39,7 +39,7 @@ mathematically rigorous form of this state estimation is **quantum filtering** [
   explicit state estimation [@wiseman1993homodyne].
 - **Estimation-based (Bayesian) feedback.** The full conditional state is tracked and the control is a function of it.
   For linear systems this is closely analogous to classical linear-quadratic-Gaussian (LQG) control
-  [@doherty1999estimation]. Global stabilization of states using filters and geometric control is analysed in
+  [@doherty1999estimation]. Global stabilization of states using filters and geometric control is analyzed in
   [@mirrahimi2007stabilizing]; see [[lyapunov-control]].
 - **Measurement as the control.** Slowly varying the measured observable drags the state along its eigenstate through the
   quantum Zeno effect. This has been demonstrated with a superconducting qubit [@hacohengourgy2018zeno] and optimized

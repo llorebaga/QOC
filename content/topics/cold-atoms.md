@@ -24,7 +24,7 @@ many-body states, and building the beam splitters and mirrors of atom interferom
 
 ## Transport, compression and splitting
 
-- **Moving atoms.** Transport with optical tweezers on the timescale of a trap period leaves no centre-of-mass
+- **Moving atoms.** Transport with optical tweezers on the timescale of a trap period leaves no center-of-mass
   excitation for a discrete set of durations, set by the Fourier transform of the velocity profile
   [@couvert2008transport].
 - **Shortcuts to adiabaticity.** Engineered trap trajectories based on invariants of motion decompressed a cold cloud

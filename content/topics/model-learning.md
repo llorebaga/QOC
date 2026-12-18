@@ -32,7 +32,7 @@ device, learn a better model, then optimize on it.
   measurement. With sequential Monte Carlo and adaptive experiment design, it can run *online*, track parameters that
   change between experiments, and tolerate unknown noise [@granade2012robust].
 - **Quantum-assisted learning.** A trusted quantum simulator can learn the Hamiltonian of a larger, untrusted one
-  [@wiebe2014hamiltonian]. A photonic quantum simulator has been used this way to learn the Hamiltonian of an NV-centre
+  [@wiebe2014hamiltonian]. A photonic quantum simulator has been used this way to learn the Hamiltonian of an NV-center
   spin [@wang2017experimental].
 - **Learning the model itself.** An automated, machine-learning agent can propose and test *candidate Hamiltonians*, not
   only their parameters, and identify which interactions are present [@gentile2021learning].

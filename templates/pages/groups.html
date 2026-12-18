@@ -2,7 +2,7 @@
 {% from "partials/icons.html" import icon %}
 {% block title %}Research groups — QOC{% endblock %}
 {% block description %}Research groups working on quantum optimal control around the world, with their topics and papers.{% endblock %}
-{% block head %}
+{% block head_vendor %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha256-YSWCMtmNZNwqex4CEw1nQhvFub2lmU7vcCKP+XVwwXA=" crossorigin="">
@@ -13,16 +13,15 @@
   <div class="wrap">
     <p class="eyebrow">{{ groups|length }} groups · {{ groups | map(attribute='country') | unique | list | length }} countries</p>
     <h1>Research groups</h1>
-    <p class="lead">Groups working on quantum optimal control. Their topics come from the PIs' papers in the
-      <a href="{{ url('papers/') }}">tracker</a>; every entry is checked against the group's own website.</p>
+    <p class="lead">Academic and national-lab research groups working on quantum optimal control worldwide.</p>
     <p class="tracker-links">
-      <a href="https://github.com/llorebaga/QOC/issues/new?template=add-group.yml" rel="noopener">Submit a group</a>
+      <a href="{{ url('about/?topic=group&from=groups/#contribute') }}">Submit a group</a>
     </p>
   </div>
 </section>
 
 <div class="wrap groups" data-groups>
-  <form class="tracker-toolbar" data-groups-form>
+  <form class="tracker-toolbar" role="search" data-groups-form>
     <label class="tracker-search">
       {{ icon('search') }}
       <span class="visually-hidden">Search groups</span>
@@ -45,6 +44,7 @@
         <option value="{{ t.id }}">{{ t.title }}</option>{% endfor %}{% endfor %}
       </select>
     </label>
+    <button type="button" class="tracker-clear" data-groups-clear hidden>Clear</button>
   </form>
   <p class="tracker-status" role="status" aria-live="polite" data-groups-status>{{ groups|length }} groups.</p>
 
@@ -59,10 +59,13 @@
 <div class="wrap groups groups-below" data-groups-below>
 
   <ul class="group-list" data-groups-list>
-    {% for g in groups | sort(attribute='name') %}
-    <li class="group-card card" data-group="{{ g.id }}">
-      <h2 class="group-card-title"><a href="{{ url('groups/' ~ g.id ~ '/') }}">{{ g.name }}</a></h2>
-      <p class="group-card-meta">{{ g.pis | join(', ') }} · {{ g.institution }}{% if g.get('city') %}, {{ g.city }}{% endif %}, {{ g.country }}</p>
+    {% for g in groups %}
+    <li class="group-card card" id="card-{{ g.id }}" data-group="{{ g.id }}">
+      <div class="group-card-head">
+        <h2 class="group-card-title"><a href="{{ url('groups/' ~ g.id ~ '/') }}">{{ g.name }}</a></h2>
+        {% if g.papers %}<span class="group-card-count">{{ g.papers|length }} {{ 'paper' if g.papers|length == 1 else 'papers' }}</span>{% endif %}
+      </div>
+      <p class="group-card-meta">{{ g.pis | join(', ') }} · {{ g.institution }}{% if g.get('city') and g.city != g.country %}, {{ g.city }}{% endif %}, {{ g.country }}</p>
       {% if g.topics %}
       <ul class="paper-topics">
         {% for t in g.topics[:5] %}{% set tt = taxonomy.topics[t] %}
@@ -74,16 +77,8 @@
     {% endfor %}
   </ul>
 
-  <aside class="card tracker-note">
-    {{ icon('info') }}
-    <div>
-      <h2>About this list</h2>
-      <p>The list starts with well-known groups and grows over time. An entry needs a website that names its PIs; the
-        location is the institution's entry on Wikidata, and the topics are the most frequent ones among the PIs'
-        tracked papers (so they reflect recent output, not a self-description). Missing a group, or found an error?
-        Please <a href="https://github.com/llorebaga/QOC/issues/new?template=add-group.yml" rel="noopener">submit a group on GitHub</a>.</p>
-    </div>
-  </aside>
+  <p class="muted edit-hint">Missing a group or spotted an error?
+    <a href="{{ url('about/?topic=group&from=groups/#contribute') }}">Let us know</a>.</p>
 </div>
 
 <script type="application/json" id="groups-data">{{ groups_json | safe }}</script>

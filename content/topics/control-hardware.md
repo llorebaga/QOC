@@ -40,7 +40,7 @@ the electronics become a scaling problem in their own right.
   optimization itself [@hincks2015nonlinear].
 - **Distortion.** Cables and filters distort pulses before they reach the device. The qubit can measure the
   distortion, of microwave pulses [@gustavsson2013distortions] or of flux pulses [@rol2020distortion], and the
-  measured response can be pre-compensated. The qubit can also act as a vector network analyser of its own control
+  measured response can be pre-compensated. The qubit can also act as a vector network analyzer of its own control
   line [@jerger2019vna]. See [[model-learning]].
 
 ## Real-time control and feedback
@@ -70,7 +70,7 @@ control can use.
 
 ## Software stacks
 
-Above the electronics sits software that compiles circuits into pulse schedules, calibrates them and analyses
+Above the electronics sits software that compiles circuits into pulse schedules, calibrates them and analyzes
 results. It includes pulse-level languages [@cross2022openqasm3], calibration frameworks [@wittler2021c3] and tools
 that combine control, characterization and optimization [@ball2021software]. See [[pulse-level-compilation]] and
 [[closed-loop]].

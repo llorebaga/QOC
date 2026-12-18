@@ -5,12 +5,12 @@ site:
   full_title: QOC — Quantum Optimal Control
   tagline: Quantum optimal control, mapped.
   description: >-
-    A living guide to quantum optimal control: the methods, the limits, the
-    people and the open questions, with new arXiv papers tracked daily.
+    A concise guide to quantum optimal control: methods, limits, papers,
+    open problems, benchmarks, and research groups.
   lang: en
   # Overridden at build time with --base (e.g. /QOC/ on GitHub Pages).
   base_url: /
-  # Public origin of the site (the base path is added at build time), used for absolute links in feeds.
+  # Public origin of the site (the base path is added at build time).
   url: https://llorebaga.github.io
 
 # Main navigation (order matters). `id` must match a section below or a page.
@@ -18,98 +18,49 @@ nav:
   - { id: map, label: Field map }
   - { id: papers, label: Papers }
   - { id: open-problems, label: Open problems }
-  - { id: hamiltonians, label: Hamiltonians }
+  - { id: benchmarks, label: Benchmarks }
   - { id: groups, label: Groups }
   - { id: resources, label: Resources }
   - { id: about, label: About }
 
-# The main sections of the site. Used for the home-page cards and, while a
-# section is still being built, for its placeholder page.
-#   status: live | building | next | planned
-#   page:   template used for the section page ("placeholder" = generic page)
+# The main sections of the site.
+#   page: template used for the section page
 sections:
   - id: map
     title: Field map
-    icon: map
-    phase: 2
-    status: live
     page: map
     summary: >-
-      An interactive map of the field: every area and method, how they connect,
-      and an article per topic with the essential background and key papers.
-    features:
-      - Interactive graph of topics, grouped into families
-      - One article per topic — intuition, equations, key papers, software
-      - Links from every topic to its papers, groups and open problems
+      Interactive map of quantum optimal control: areas, methods, connections,
+      and concise articles with key references.
 
   - id: papers
-    title: Paper tracker
-    icon: papers
-    phase: 3
-    status: live
+    title: Papers
     page: papers
     summary: >-
-      New quantum control papers from arXiv, collected automatically every day
-      and classified into the topics of the field map.
-    features:
-      - Daily automatic fetch from arXiv, filtered for relevance
-      - Classification into field-map topics, with filters and search
-      - Author pages — click any author to see all their tracked papers
-      - Atom feeds per topic, weekly digest and topic trends
+      Quantum optimal control papers searchable by keyword, topic, year, and author.
 
   - id: open-problems
     title: Open problems
-    icon: question
-    phase: 5
-    status: live
     page: problems
     summary: >-
-      A curated list of specific, well-posed open questions in quantum optimal
-      control — with context, partial results and references.
-    features:
-      - Precise problem statements, each with the paper that poses it
-      - Status tracking — open, partial progress, solved
-      - Linked to the topics of the field map
+      Well-posed open questions in quantum optimal control, with known results
+      and source references.
 
-  - id: hamiltonians
-    title: Hardware Hamiltonians
-    icon: pulse
-    phase: 6
-    status: live
-    page: hamiltonians
+  - id: benchmarks
+    title: Benchmarks
+    page: benchmarks
     summary: >-
-      Standardized control Hamiltonians across real quantum architectures — with
-      realistic parameters, noise models, benchmark tasks and starter code.
-    features:
-      - Superconducting, trapped-ion, neutral-atom, spin, AMO and many-body models
-      - Experimental parameter tables, constraints and literature baselines
-      - Copy-paste Python (QuTiP) and Julia starter snippets plus JSON export
+      Quantum optimal control methods, hardware architectures, standardized
+      Hamiltonians, and benchmark baselines.
 
   - id: groups
     title: Research groups
-    icon: globe
-    phase: 4
-    status: live
     page: groups
     summary: >-
-      A world map of the groups working on quantum optimal control — who they
-      are, where they are, and what they work on.
-    features:
-      - Interactive world map with clustering
-      - Filter by topic and experimental platform
-      - Group pages linked to their papers in the tracker
+      World map and directory of research groups working on quantum optimal control.
 
   - id: resources
     title: Resources
-    icon: book
-    phase: 6
-    status: live
     page: resources
     summary: >-
-      Software packages, essential reviews, tutorials and books, a glossary of
-      the field's terms, and a timeline of its history.
-    features:
-      - Software directory
-      - Essential reading — reviews, tutorials, books, landmark papers
-      - Glossary of terms
-      - A timeline of the field
+      Software packages, essential reading, glossary, and timeline.

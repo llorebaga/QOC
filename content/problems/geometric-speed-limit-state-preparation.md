@@ -48,13 +48,13 @@ $T_{\mathrm{QSL}} \ge d_{\mathcal{M}_0} / \sqrt{\overline{\delta E^2}}$ [@bukov2
 ## Why it matters
 
 Standard [[quantum-speed-limits|quantum speed limits]] such as Mandelstam–Tamm assume unconstrained access to all
-Hamiltonians on Hilbert space. In [[many-body-control|many-body systems]] of size $L$, the energy variance grows as
-$\sqrt{L}$ while the Fubini–Study angle between states is at most $\pi/2$, making the unconstrained bound vanish in the
-thermodynamic limit even when local control is exponentially hard [@bukov2019geometric]. The conjecture promised a
-universal, control-restricted speed limit governed solely by the adiabatic quantum geometry of $\mathcal{M}_0$: if
-true, any non-equilibrium optimal protocol would remain fundamentally bounded by the adiabatic geodesic length,
-implying exponentially long [[state-preparation|state-preparation]] times in glassy or chaotic many-body systems
-[@bukov2019geometric; @koch2022roadmap].
+Hamiltonians on Hilbert space. In [[many-body-control|many-body systems]] of size $L$, the energy standard deviation
+$\Delta E$ grows as $\sqrt{L}$ (variance $\propto L$) while the Fubini–Study angle between states is at most $\pi/2$,
+making the unconstrained bound vanish in the thermodynamic limit even when local control is exponentially hard
+[@bukov2019geometric]. The conjecture promised a universal, control-restricted speed limit governed solely by the
+adiabatic quantum geometry of $\mathcal{M}_0$: if true, any non-equilibrium optimal protocol would remain fundamentally
+bounded by the adiabatic geodesic length, implying exponentially long [[state-preparation|state-preparation]] times in
+glassy or chaotic many-body systems [@bukov2019geometric; @koch2022roadmap].
 
 ## Known results
 
@@ -83,8 +83,8 @@ constructed explicit unit-fidelity counterexamples with $l_E < d_{\mathcal{M}_0}
 - a squeezed harmonic oscillator at fixed squeezing parameter $r$; and
 - a **linearly controlled qutrit** $H(\lambda) = H_0 + \lambda K$ (matching the linear control form tested in
   [@bukov2019geometric]), where constant evolution under $H_0$ for $T = \pi/\omega$ maps $|\psi_0(-\lambda_*)\rangle$
-  to $|\psi_0(\lambda_*)\rangle$ with $l_E < d_{\mathcal{M}_0}$ for $a > 1$ and sufficiently large $|\lambda_*|$
-  [@goll2026curved].
+  to $|\psi_0(\lambda_*)\rangle$ with $l_E < d_{\mathcal{M}_0}$ for suitable Hamiltonian coupling ratios and
+  sufficiently large $|\lambda_*|$ [@goll2026curved].
 
 ## Status
 

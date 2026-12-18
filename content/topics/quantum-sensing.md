@@ -11,7 +11,7 @@ key_papers:
   - key: pang2017adaptive
     note: For time-dependent signals, control is generally needed to reach the optimal Fisher information — and can beat the usual time scaling.
   - key: poggiali2018sensing
-    note: Optimal control with a cost function built for sensing, demonstrated on an NV centre.
+    note: Optimal control with a cost function built for sensing, demonstrated on an NV center.
   - key: zhou2018heisenberg
     note: When and how quantum error correction restores Heisenberg-limited sensing under Markovian noise.
 ---
@@ -35,7 +35,7 @@ best-developed route to this enhancement [@pezze2018ensembles]. Preparing them i
 - **Filtering the signal.** Pulse sequences make a sensor respond to fields at selected frequencies while averaging
   out noise. The same sequences that protect a qubit act as frequency filters ([[filter-functions]]
   [@cywinski2008dephasing]). This turns spins into lock-in detectors of oscillating fields: nanoscale magnetometers
-  based on NV centres in diamond [@taylor2008magnetometer], sensors of individual weakly coupled nuclear spins
+  based on NV centers in diamond [@taylor2008magnetometer], sensors of individual weakly coupled nuclear spins
   [@taminiau2012nuclear], and noise spectrometers [@alvarez2011spectrum]. See [[dynamical-decoupling]].
 - **Control raises the bound.** Usually the dynamics is taken as fixed and only the probe state and measurement are
   optimized. Adding controls during the evolution raises the attainable precision, beyond the limits the coherence
@@ -44,8 +44,8 @@ best-developed route to this enhancement [@pezze2018ensembles]. Preparing them i
   control is generally adaptive. For a qubit in a rotating field, it gives a $T^4$ scaling of the Fisher information
   in the rotation frequency, beyond the usual $T^2$ [@pang2017adaptive].
 - **Optimal control built for sensing.** Standard gate or state fidelities are the wrong cost here. A sensing cost
-  function accounts for both the unknown field and the noise. Optimized with it, controls on an NV centre improved
-  the sensitivity to a broad set of time-varying fields [@poggiali2018sensing]. Optimal control for NV-centre sensing
+  function accounts for both the unknown field and the noise. Optimized with it, controls on an NV center improved
+  the sensitivity to a broad set of time-varying fields [@poggiali2018sensing]. Optimal control for NV-center sensing
   has been reviewed in [@rembold2020nvsensing]. See [[spins]].
 
 ## Adaptive measurements

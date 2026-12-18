@@ -85,7 +85,7 @@ Two cases recur:
 
 - **Shooting.** Solving the boundary-value problem by guessing the initial co-state and integrating forward
   ("shooting") works for low-dimensional systems. Larger problems are solved by gradient iterations ([[grape]],
-  [[krotov]]), which converge towards normal extremals.
+  [[krotov]]), which converge toward normal extremals.
 - **Existence matters.** The principle assumes that an optimum exists. With unbounded controls, or without
   penalties, it may not — the infimum can be approached without being reached.
 - **Sufficiency.** Second-order conditions, or a direct comparison of all extremals, are needed to confirm optimality.

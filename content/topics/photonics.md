@@ -7,7 +7,7 @@ key_papers:
   - key: reck1994unitary
     note: Any discrete unitary on optical modes can be built from beam splitters and phase shifters.
   - key: novikova2007storage
-    note: Optimal input pulse shapes for light storage, found by time reversal and demonstrated in warm vapour.
+    note: Optimal input pulse shapes for light storage, found by time reversal and demonstrated in warm vapor.
   - key: aspelmeyer2014optomechanics
     note: Review of cavity optomechanics — radiation-pressure coupling, cooling and quantum control of motion.
   - key: magrini2021mechanical
@@ -32,7 +32,7 @@ therefore acts on the matter that emits, stores or scatters light, or on the cla
   dark-state polariton, by turning a control field down [@fleischhauer2000polaritons]. The retrieval efficiency of
   storage in an atomic ensemble is set by its optical depth or cooperativity, whatever the technique, and optimal
   storage strategies follow from this [@gorshkov2007storage]. Time reversal gives optimal input pulse shapes, as
-  demonstrated in warm rubidium vapour [@novikova2007storage].
+  demonstrated in warm rubidium vapor [@novikova2007storage].
 - **Quantum dots.** Semiconductor quantum dots in photonic nanostructures are bright single-photon sources whose
   emission can be engineered [@lodahl2015dots].
 

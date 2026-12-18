@@ -34,8 +34,9 @@ its stationary point:
 $$\Delta\mathbf u = -\big[\nabla^2 J(\mathbf u)\big]^{-1}\, \nabla J(\mathbf u).$$
 
 Close to a non-degenerate optimum this converges quadratically. But the Hessian $\nabla^2 J$ of a problem with
-$n$ control parameters is an $n \times n$ matrix that can be expensive to compute and is not positive-definite away
-from the optimum.
+$n$ control parameters is an $n \times n$ matrix that can be expensive to compute and is generally indefinite away
+from the optimum (for minimizing a cost or infidelity $J$, it is positive-definite only near a local minimum; for
+maximizing fidelity, negative-definite near a local maximum).
 
 **Quasi-Newton** methods avoid computing it. BFGS updates an approximation $B_k$ of the Hessian from the change in
 the gradient along each step, so that it satisfies the *secant condition*
@@ -53,11 +54,11 @@ region that guarantees sufficient progress, these are robust, general-purpose me
   depends on using the exact rather than the first-order gradient, because quasi-Newton methods are sensitive to
   gradient errors [@defouquieres2011second]. Frameworks that compare update strategies systematically include such
   hybrids [@machnes2011dynamo].
-- **Newton GRAPE.** The Hessian of the GRAPE fidelity turns out to be unusually cheap, with the same asymptotic
-  cost as the fidelity itself. Regularized so that it is positive-definite far from the optimum (rational function
-  optimization), Newton–Raphson GRAPE needs fewer trajectory evaluations than other GRAPE variants
-  [@goodwin2016newton]. Newton methods for spin systems have also been analysed from the
-  numerical-analysis side [@ciaramella2015newton].
+- **Newton GRAPE.** The Hessian of the GRAPE infidelity turns out to be unusually cheap, with the same asymptotic
+  cost as the fidelity itself. Regularized so that it is positive-definite far from the minimum — equivalently,
+  negative-definite when maximizing fidelity (rational function optimization) — Newton–Raphson GRAPE needs fewer
+  trajectory evaluations than other GRAPE variants [@goodwin2016newton]. Newton methods for spin systems have also
+  been analyzed from the numerical-analysis side [@ciaramella2015newton].
 - **Krotov with quasi-Newton updates** combines Krotov's sequential update with BFGS-style acceleration
   [@eitan2011krotovbfgs]; see [[krotov]].
 - **Constraints.** Hard limits on amplitudes, slopes, energy or populations of unwanted levels are handled by

@@ -16,7 +16,7 @@ posed_by:
       physically realistic, bounded-order charging Hamiltonians realize a genuine extensive speedup.
   - key: campaioli2024colloquium
     where: >-
-      Sections III, IV, and VII (Rev. Mod. Phys. 96, 031001). Reviews quantum batteries and highlights as central open
+      Sections II, III, V, and VII (Rev. Mod. Phys. 96, 031001). Reviews quantum batteries and highlights as central open
       questions the tight physical limits on charging power, energy density, extractable work (ergotropy), and storage
       lifetime under realistic local control, finite interaction strength, and open-system dissipation.
   - key: sarkar2026superextensive
@@ -81,9 +81,12 @@ terms of $k$ and $m$ — implying that strictly local, bounded-$(k, m)$ interact
 for non-interacting uniform batteries [@campaioli2017charging].
 
 **Quantum speed limits and the entanglement/global-operation barrier.** Julià-Farré et al. decomposed charging power via
-geometric [[quantum-speed-limits]] into a product of evolution speed (energy variance of $H_C$) and the variance of
-$H_B$ (tied to multipartite entanglement / quantum Fisher information), distinguishing genuine quantum speedups from
-classical enhancements caused solely by increasing the charger's energy spread [@juliafarre2020bounds]. Gyhm, Šafránek,
+geometric [[quantum-speed-limits]] into a product of evolution speed (governed by the energy standard deviation
+$\Delta H_C$) and the energy standard deviation $\Delta H_B$ (so that $P^2 \le 4\,\mathrm{Var}(H_C)\,\mathrm{Var}(H_B)$
+— or, more tightly for mixed states, $P^2 \le \mathrm{Var}(H_C)\,F_Q(\rho, H_B)$ where the quantum Fisher information
+$F_Q(\rho, H_B) \le 4\,\mathrm{Var}(H_B)$ ties $\mathrm{Var}(H_B)$ to multipartite entanglement), distinguishing genuine
+quantum speedups from classical enhancements caused solely by increasing the charger's energy spread
+[@juliafarre2020bounds]. Gyhm, Šafránek,
 and Rosa proved a landmark no-go theorem for non-interacting batteries: under bounded charging interaction order $k$
 and uniform local normalization, $\Gamma$ is upper-bounded by a function of $k$ alone (independent of $N$, without even
 restricting the participation number $m$), proving that an extensive charging advantage ($\Gamma \propto N$, i.e.

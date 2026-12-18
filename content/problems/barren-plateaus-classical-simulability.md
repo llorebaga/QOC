@@ -8,9 +8,10 @@ status: open
 topics: [variational-algorithms, control-landscapes, controllability]
 posed_by:
   - key: cerezo2025simulability
-    where: Title question and Section II, Eq. (5) ($\overline{\mathrm{BP}} \overset{?}{\subset} \mathrm{CSIM}$ or
-      $\mathrm{QESIM}$). The Perspective collects case-by-case evidence that known mechanisms for provably avoiding
-      barren plateaus confine the dynamics to polynomially sized, classically simulable subspaces.
+    where: Title question and Eq. (5) (Nat. Commun. 16, 7907; Section II of arXiv:2312.09121;
+      $\overline{\mathrm{BP}} \overset{?}{\subset} \mathrm{CSIM}$ or $\mathrm{QESIM}$). The Perspective collects
+      case-by-case evidence that known mechanisms for provably avoiding barren plateaus confine the dynamics to
+      polynomially sized, classically simulable subspaces.
 added: 2026-11-23
 updated: 2026-11-23
 review: draft

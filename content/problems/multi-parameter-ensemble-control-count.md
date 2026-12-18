@@ -78,8 +78,8 @@ varying controls [@augier2018adiabatic], though extending adiabatic construction
 higher dimensions remains open (see [adiabatic simultaneous operator controllability](../adiabatic-simultaneous-operator-control/)).
 
 **Structure theory and Lie-group generalizations.** Chen established a general Lie-algebraic structure theory for
-ensemble controllability, observability, and duality [@chen2019ensemble], and Li and Zhang extended separating-polynomial
-and Lie-extension criteria to ensemble control on compact Lie groups such as $SO(n)$ and $SU(n)$ [@li2020liegroups].
+ensemble controllability, observability, and duality [@chen2019ensemble], and Zhang and Li extended separating-polynomial
+and Lie-extension criteria to ensemble control on compact Lie groups such as $SO(n)$ and $SU(n)$ [@zhang2021liegroups].
 These frameworks supply sufficient conditions (often assuming $m \ge 2$ controls generating nested brackets that separate
 all points of $\Theta$ with non-vanishing homogeneous polynomials), and show that polynomial dependence on $\theta$
 can create symmetries or invariant subspaces blocking controllability whenever too few independent directions exist.
@@ -94,7 +94,7 @@ simultaneously [@koch2022roadmap].
 ## Status
 
 **Open.** Exact sufficient conditions exist for two-parameter Bloch ensembles with $m = 2$ controls [@li2006ensemble]
-and for broad classes of multi-control ensembles on Lie groups [@chen2019ensemble; @li2020liegroups], while sharp
+and for broad classes of multi-control ensembles on Lie groups [@chen2019ensemble; @zhang2021liegroups], while sharp
 single-control results cover special $p = 1$ cases [@robin2022ensemble]. Determining the minimal number of controls for
 general multi-parameter ($p \ge 2$) quantum ensembles — and the precise role of replacing a control with drift —
 remains open [@koch2022roadmap].

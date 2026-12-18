@@ -30,10 +30,11 @@ Consider an $n$-level [[open-system-control|open quantum system]] with Hamiltoni
 (the control Hamiltonians $H_1, \dots, H_m$ generate all of $\mathfrak{su}(n)$), coupled via a switchable rate
 $\gamma(t) \ge 0$ to a Markovian thermal bath at temperature $T > 0$:
 
-$$\dot\rho(t) = -i\Big[H_S + \sum_{j=1}^{m} u_j(t)\,H_j,\; \rho(t)\Big] - \gamma(t)\,\Gamma_T\big(\rho(t)\big),
+$$\dot\rho(t) = -i\Big[H_S + \sum_{j=1}^{m} u_j(t)\,H_j,\; \rho(t)\Big] + \gamma(t)\,\mathcal{D}_T\big(\rho(t)\big),
 \qquad \rho(0) = \rho_0,$$
 
-where the Gorini–Kossakowski–Sudarshan–Lindblad (GKLS) dissipator $\Gamma_T$ has the thermal Gibbs state
+where the Gorini–Kossakowski–Sudarshan–Lindblad (GKLS) dissipator $\mathcal{D}_T(\rho) = \sum_k \big(V_k \rho V_k^\dagger
+- \frac{1}{2}\{V_k^\dagger V_k, \rho\}\big)$ has the thermal Gibbs state
 $D = \rho_{\mathrm{Gibbs}} = e^{-H_S/T} / \mathrm{Tr}(e^{-H_S/T}) > 0$ as its unique fixed point
 [@dirr2019reachable; @vomende2020dmajorization].
 

@@ -9,7 +9,7 @@ key_papers:
   - key: rach2015dcrab
     note: dCRAB. Changing the random basis in successive "super-iterations" removes the false traps introduced by a truncated basis.
   - key: muller2022decade
-    note: Review of ten years of CRAB and dCRAB, across platforms from cold atoms to NV centres and superconducting qubits.
+    note: Review of ten years of CRAB and dCRAB, across platforms from cold atoms to NV centers and superconducting qubits.
 software:
   - name: QuOCS
     url: https://github.com/Quantum-OCS/QuOCS
@@ -35,8 +35,9 @@ a truncated basis,
 $$u(t) = u_0(t)\left[1 + \frac{1}{\lambda(t)}\sum_{n=1}^{N_c}
 \Big(A_n \sin(\omega_n t) + B_n \cos(\omega_n t)\Big)\right],$$
 
-where $\lambda(t)$ enforces boundary conditions — for example that the correction vanishes at $t=0$ and $t=T$
-[@caneva2011crab]. The frequencies are the Fourier harmonics with a random detuning,
+where $\lambda(t)$ enforces boundary conditions — for example choosing $\lambda(t) \to \infty$ (so $1/\lambda(t) \to 0$)
+at $t=0$ and $t=T$ with $u_0(t)$ already satisfying the endpoint conditions [@caneva2011crab]. The frequencies are the
+Fourier harmonics with a random detuning,
 
 $$\omega_n = \frac{2\pi n\,(1 + r_n)}{T}, \qquad r_n \in [-\tfrac12, \tfrac12] \text{ random},$$
 

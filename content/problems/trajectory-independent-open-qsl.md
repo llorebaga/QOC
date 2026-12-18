@@ -10,9 +10,9 @@ topics: [quantum-speed-limits, open-system-control, geometric-control]
 posed_by:
   - key: deffner2017review
     where: >-
-      Section 4 and Concluding Remarks (J. Phys. A 50, 453001). Reviews Mandelstam–Tamm and Margolus–Levitin bounds for
-      driven and open systems, emphasizing that existing open-system QSLs depend explicitly on the realized trajectory
-      $\rho(t)$ and are generically loose compared to the true minimum evolution time.
+      Sections 4, 5.3, and 8 (Final remarks) (J. Phys. A 50, 453001). Reviews Mandelstam–Tamm and Margolus–Levitin
+      bounds for driven and open systems, emphasizing that existing open-system QSLs depend explicitly on the realized
+      trajectory $\rho(t)$ and are generically loose compared to the true minimum evolution time.
   - key: pires2016generalized
     where: >-
       Section V (Phys. Rev. X 6, 021031). Derives an infinite family of geometric QSLs from contractive Riemannian metrics
@@ -36,8 +36,9 @@ according to a time-local master equation
 $$\dot{\rho}(t) = \mathcal{L}_{u(t)}\big(\rho(t)\big), \qquad \rho(0) = \rho_0, \qquad u \in \mathcal{U},$$
 
 where $\mathcal{U}$ specifies the admissible controls (for example, bounded amplitudes $|u_k(t)| \le u_{\max}$, a
-fixed annealing schedule $s(t) \in [0, 1]$, or a family of CPTP generators). Let $T^*(\rho_0 \to \rho_f)$ denote the
-true minimum time over all admissible protocols $u \in \mathcal{U}$ achieving $\rho(T) = \rho_f$.
+fixed annealing schedule $s(t) \in [0, 1]$, or a family of GKSL generators of CPTP evolutions). Let
+$T^*(\rho_0 \to \rho_f)$ denote the true minimum time over all admissible protocols $u \in \mathcal{U}$ achieving
+$\rho(T) = \rho_f$.
 
 A **[[quantum-speed-limits|quantum speed limit]] (QSL)** is a lower bound $T \ge T_{\mathrm{QSL}}$. Most open-system
 QSLs take the geometric form
@@ -45,8 +46,9 @@ QSLs take the geometric form
 $$T \ge \frac{D(\rho_0, \rho_f)}{\overline{v}[\rho]}, \qquad
 \overline{v}[\rho] = \frac{1}{T}\int_0^T v\big(\rho(t), \mathcal{L}_{u(t)}(\rho(t))\big)\, dt,$$
 
-where $D$ is a contractive distance (such as the Bures angle, relative purity, or trace distance) and $v$ is an
-instantaneous speed norm [@deffner2013nonmarkovian; @pires2016generalized; @deffner2017review]. Because $\overline{v}$
+where $D$ is a contractive distance (such as the Bures angle, Wigner–Yanase angle, or trace distance — or a related
+distinguishability measure such as relative purity) and $v$ is an instantaneous speed norm
+[@deffner2013nonmarkovian; @pires2016generalized; @deffner2017review]. Because $\overline{v}$
 integrates along the actual trajectory $\rho(t)$, evaluating $T_{\mathrm{QSL}}$ requires already knowing the control
 protocol and solving the dynamics — and even then, the bound can fall far below $T^*(\rho_0 \to \rho_f)$ when the
 available controls cannot follow a geodesic of $D$.

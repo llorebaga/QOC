@@ -26,9 +26,10 @@ $\mathcal{N}_j \subset \{1, \dots, N\}$ is a subset of subsystems on which dissi
 terms may act non-trivially.
 
 In [[reservoir-engineering|reservoir engineering]], a pure state $|\psi\rangle \in \mathcal{H}$ is **dissipatively
-quasi-locally stabilizable (DQLS)** with respect to $\mathcal{N}$ if there exists a time-independent Markovian
-[[open-system-control|Lindblad generator]] $\mathcal{L} = \sum_j \mathcal{L}_j$, with each $\mathcal{L}_j$ acting only
-on $\mathcal{N}_j$, such that $\rho_\infty = |\psi\rangle\langle\psi|$ is the unique globally attractive steady state:
+quasi-locally stabilizable (DQLS)** with respect to $\mathcal{N}$ if there exists a time-independent, purely
+dissipative (zero standard-form Hamiltonian, $\bar{H} \equiv 0$) Markovian [[open-system-control|Lindblad generator]]
+$\mathcal{L} = \sum_j \mathcal{L}_j$, with each $\mathcal{L}_j$ acting only on $\mathcal{N}_j$, such that
+$\rho_\infty = |\psi\rangle\langle\psi|$ is the unique globally attractive steady state:
 $\lim_{t\to\infty} e^{t\mathcal{L}}(\rho) = |\psi\rangle\langle\psi|$ for all initial density matrices $\rho$
 [@ticozzi2008markovian; @ticozzi2012stabilizing].
 
@@ -40,15 +41,17 @@ $$\bigcap_{j=1}^{M} \overline{\Sigma}_{\mathcal{N}_j}(|\psi\rangle) = \mathrm{sp
 \overline{\Sigma}_{\mathcal{N}_j}(|\psi\rangle) := \mathrm{supp}\!\big(\mathrm{Tr}_{\overline{\mathcal{N}}_j}|\psi\rangle\langle\psi|\big) \otimes \mathcal{H}_{\overline{\mathcal{N}}_j}.$$
 
 For the fundamental **tripartite linear chain** $\mathcal{H}_a \otimes \mathcal{H}_b \otimes \mathcal{H}_c$
-($d_a \le d_c$) with two overlapping two-body neighborhoods $\mathcal{N}_{\mathrm{tri}} = \{\{a,b\}, \{b,c\}\}$,
+($2 \le d_a \le d_c$) with two overlapping two-body neighborhoods $\mathcal{N}_{\mathrm{tri}} = \{\{a,b\}, \{b,c\}\}$,
 Karuvade et al. posed the following sharp threshold problem [@karuvade2018generic]:
 
 **Question (Karuvade–Johnson–Ticozzi–Viola Conjecture 3.11 & extensions).**
 
-1. For a tripartite system $d_a \times d_b \times d_c$ ($d_c \ge d_a$) with $d_b > 2$, is a Haar-random (generic) pure
-   state DQLS with respect to $\mathcal{N}_{\mathrm{tri}}$ if and only if $d_c < d_a d_b$ when $d_a \le d_b$, and
-   generically DQLS whenever $d_c < d_a d_b - \lfloor d_a / d_b \rfloor$ (with the sharp boundary determined) when
-   $d_a > d_b$ [@karuvade2018generic]?
+1. For a tripartite system $d_a \times d_b \times d_c$ ($2 \le d_a \le d_c$) with $d_b > 2$, is a Haar-random
+   (generic) pure state DQLS with respect to $\mathcal{N}_{\mathrm{tri}}$ if and only if
+   $d_a^2 + d_c^2 - d_a d_b d_c \le 1$ — equivalently,
+   $d_c \le \tfrac{1}{2}\big(d_a d_b + \sqrt{d_a^2(d_b^2 - 4) + 4}\big)$ (which implies $d_c < d_a d_b$) — and, when
+   $d_a^2 + d_c^2 - d_a d_b d_c > 1$, does that parameter-counting excess govern the generic dimension of the DQLS
+   subspace [@karuvade2018generic]?
 2. For general $N > 3$ multipartite graphs $\mathcal{N}$, what are the exact neighborhood-size and local-dimension
    thresholds governing the zero–one law for generic pure-state — and generic mixed-state — quasi-local dissipative
    stabilizability [@karuvade2018generic]?
@@ -75,11 +78,13 @@ Viola further showed when quasi-local dissipative quantum circuits achieve exact
 condition is algebraic, generic pure states obey a zero–one law: for fixed $(d_1, \dots, d_N)$ and $\mathcal{N}$,
 either almost every pure state is DQLS or almost none is [@karuvade2018generic]. Karuvade, Johnson, Ticozzi, and
 Viola completely resolved the tripartite chain $\mathcal{N}_{\mathrm{tri}}$ whenever the middle subsystem is a qubit
-($d_b = 2$), proving that generic pure states are DQLS if and only if $d_c < 2 d_a$ (for $d_a \le 2$) or
-$d_c \le 2 d_a - \lfloor d_a / 2 \rfloor - 1$ in the relevant regimes, and proved a sweeping **$N$-partite fixed-range
-no-go theorem** (Theorem 4.1): for $N$-body systems with fixed-size neighborhoods, almost no pure state is DQLS once
-$N$ exceeds an explicit bound [@karuvade2018generic]. For $d_b > 2$ on the tripartite chain, numerical and algebraic
-evidence motivated Conjecture 3.11, but a proof remained out of reach [@karuvade2018generic].
+($d_b = 2$), proving (for nontrivial subsystems $2 \le d_a \le d_c$) that generic pure states are DQLS if and only if
+$d_c = d_a + 1$ — i.e., exclusively for dimensions $d \times 2 \times (d + 1)$ (Theorem 3.7; when $d_c = d_a = d$ the
+generic DQLS subspace has dimension $d > 1$, and when $d_c \ge d_a + 2$ it has dimension $(d_c - d_a)^2 \ge 4$) — and
+proved a sweeping **$N$-partite fixed-range no-go theorem** (Theorem 4.1): for $N$-body systems with fixed-size
+neighborhoods, almost no pure state is DQLS once $N$ exceeds an explicit bound [@karuvade2018generic]. For $d_b > 2$
+on the tripartite chain, numerical and algebraic evidence motivated Conjecture 3.11, but a proof remained out of reach
+[@karuvade2018generic].
 
 **Separation between unique determination (UDA) and quasi-local stabilization (DQLS / UGS).** A closely related
 question asked whether every pure state uniquely determined among all states by its reduced density matrices on

@@ -54,6 +54,7 @@ def yearly_stats(papers: list[dict], first_year: int | None = None, today: dt.da
         "growth_since_first": (complete[-1]["count"] / complete[0]["count"] - 1) if len(complete) > 1 and complete[0]["count"] else None,
         "ytd_change": (current["ytd"] / prev["ytd"] - 1) if current and prev and prev["ytd"] else None,
         "today": today.isoformat(),
+        "today_short": f"{today.strftime('%b')} {today.day}",
         "share_range": (min(r["share"] for r in rows if r["share"] is not None),
                         max(r["share"] for r in rows if r["share"] is not None))
                        if any(r["share"] is not None for r in rows) else None,
@@ -81,9 +82,9 @@ def column_chart(rows: list[dict], width: int = 640, height: int = 280) -> dict:
     """Geometry for the papers-per-year column chart (rendered as SVG at build time).
 
     Marks follow the QOC chart spec: columns <= 24px, 4px rounded data-end and a square
-    base, hairline gridlines at clean ticks, values labelled selectively.
+    base, hairline gridlines at clean ticks, values labeled selectively.
     """
-    left, right, top, bottom = 52, 12, 30, 48
+    left, right, top, bottom = 62, 28, 30, 48
     pw, ph = width - left - right, height - top - bottom
     vmax = max((r["count"] for r in rows), default=0)
     step = nice_step(vmax)
@@ -94,6 +95,13 @@ def column_chart(rows: list[dict], width: int = 640, height: int = 280) -> dict:
     bar_w = min(24.0, slot * 0.5)
     y = lambda v: top + ph * (1 - v / ymax)
     peak = max(rows, key=lambda r: (r["count"] if not r["partial"] else -1)) if rows else None
+    peak_idx = rows.index(peak) if peak is not None else -1
+    partial_idx = next((i for i, r in enumerate(rows) if r["partial"]), -1)
+    # Suppress peak cap if immediately adjacent to a taller partial bar (avoids mobile overlap)
+    peak_crowded = (
+        peak is not None and partial_idx >= 0 and abs(peak_idx - partial_idx) == 1
+        and rows[partial_idx]["count"] >= peak["count"]
+    )
     # axis labels: every year for short ranges, every other year for medium ones, round years (2000, 2005, …)
     # for long ones — always including the latest year
     def show_year(i: int) -> bool:
@@ -112,7 +120,7 @@ def column_chart(rows: list[dict], width: int = 640, height: int = 280) -> dict:
         rad = min(4.0, max(0.0, yb - yt))
         path = (f"M{x0:.1f} {yb:.1f}V{yt + rad:.1f}Q{x0:.1f} {yt:.1f} {x0 + rad:.1f} {yt:.1f}"
                 f"H{x1 - rad:.1f}Q{x1:.1f} {yt:.1f} {x1:.1f} {yt + rad:.1f}V{yb:.1f}Z") if r["count"] else ""
-        label = i == 0 or r["partial"] or r is peak
+        label = i == 0 or r["partial"] or (r is peak and not peak_crowded)
         bars.append({**r, "cx": round(cx, 1), "path": path, "label_y": round(yt - 8, 1), "show_label": label,
                      "show_year": show_year(i),
                      "hit_x": round(left + slot * i, 1), "hit_w": round(slot, 1)})

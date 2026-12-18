@@ -76,7 +76,7 @@ Both methods use the same two ingredients — forward-propagated states and back
 
 A commonly reported pattern is that sequential, Krotov-type updates make rapid progress in early iterations, while
 concurrent updates with a quasi-Newton method converge faster close to the optimum. The trade-offs, which depend on
-the problem, have been analysed within one common framework [@machnes2011dynamo]. The two ideas can also be combined — for example by adding quasi-Newton updates to Krotov's
+the problem, have been analyzed within one common framework [@machnes2011dynamo]. The two ideas can also be combined — for example by adding quasi-Newton updates to Krotov's
 method [@eitan2011krotovbfgs].
 
 ## Variants and extensions

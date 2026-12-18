@@ -43,7 +43,7 @@ current pulse-design practice [@krantz2019guide; @kjaergaard2020superconducting]
 ## Entangling gates
 
 - **Microwave-only gates.** The cross-resonance gate drives one fixed-frequency qubit at the frequency of its
-  neighbour [@rigetti2010crossresonance]. Calibrating its full Hamiltonian and cancelling the unwanted terms raised
+  neighbor [@rigetti2010crossresonance]. Calibrating its full Hamiltonian and canceling the unwanted terms raised
   its fidelity above 99% [@sheldon2016crossresonance].
 - **Flux-pulsed gates.** Tuning frequencies with flux brings $|11\rangle$ close to $|02\rangle$ and accumulates a
   conditional phase. Shaping the flux pulse with optimal window functions makes the interaction adiabatic and fast

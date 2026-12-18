@@ -9,7 +9,7 @@ topics: [control-landscapes, controllability]
 posed_by:
   - key: pechen2011traps
     where: The title question. The Letter shows that the dynamical landscape can contain special critical points with
-      trapping behaviour, contrary to earlier claims that it is always trap-free.
+      trapping behavior, contrary to earlier claims that it is always trap-free.
   - key: pechen2012landauzener
     where: Abstract and introduction. Deciding, for a given system, whether traps exist or not is called the central
       open problem of the analysis of traps.

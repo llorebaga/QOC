@@ -73,8 +73,8 @@ deviations around a nominal operating point, but rely on perturbative or geometr
 than global adiabatic/inertial following over broad continuous intervals $\Sigma$.
 
 **The phase-locking obstruction for adiabatic operators.** In an adiabatic evolution $U_\sigma(T) \approx
-\sum_k e^{i(\gamma_k(\sigma) + \phi_k(\sigma))} |\phi_k(\sigma, T)\rangle\langle\phi_k(\sigma, 0)|$, even if every
-eigenstate $|\phi_k(\sigma, t)\rangle$ is transported identically for all $\sigma \in \Sigma$, the dynamical phases
+\sum_k e^{i(\gamma_k(\sigma) + \phi_k(\sigma))} |\psi_k(\sigma, T)\rangle\langle\psi_k(\sigma, 0)|$, even if every
+eigenstate $|\psi_k(\sigma, t)\rangle$ is transported identically for all $\sigma \in \Sigma$, the dynamical phases
 $\phi_k(\sigma) = -\int_0^T E_k(\sigma, u(t))\,dt$ scale with $T$ and vary with $\sigma$, generically dephasing
 superpositions across the ensemble. Canceling dynamical-phase dispersion simultaneously with eigenstate transport —
 without destroying the adiabatic condition or restricting to special degenerate (holonomic) subspaces — remains open

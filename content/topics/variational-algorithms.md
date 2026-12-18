@@ -49,7 +49,7 @@ segments, whose durations $\gamma_k, \beta_k$ are the parameters. In other words
   adiabatic quantum computation [@albash2018aqc], which QAOA can approximate at large depth. Optimized QAOA can also
   learn *non-adiabatic* mechanisms that get around the small spectral gaps where annealing fails [@zhou2020qaoa].
 - **Universality.** Whether alternating two fixed Hamiltonians generates every unitary is a
-  [[controllability]] question. For one-dimensional cost Hamiltonians with nearest-neighbour $ZZ$ terms, the precise
+  [[controllability]] question. For one-dimensional cost Hamiltonians with nearest-neighbor $ZZ$ terms, the precise
   conditions for universality have been proven [@morales2020universality].
 
 ## Landscapes and trainability
@@ -58,7 +58,7 @@ segments, whose durations $\gamma_k, \beta_k$ are the parameters. In other words
   number of qubits [@mcclean2018barren]. The dynamical Lie algebra of the circuit's generators, the same object that
   decides controllability, controls the variance of the cost [@larocca2022barren]. A general Lie-algebraic theory
   gives this variance exactly for deep circuits and unifies the known sources of barren plateaus: expressiveness,
-  entangled inputs, local observables and noise [@ragone2024lie]. Full controllability and trainability therefore
+  entangled inputs, global observables (observable locality) and noise [@ragone2024lie]. Full controllability and trainability therefore
   pull in opposite directions.
 - **Overparametrization.** Above a critical number of parameters, bounded by the dimension of that Lie algebra,
   spurious local minima start to disappear and training becomes much easier [@larocca2023overparametrization].

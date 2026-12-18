@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import html
 import json
 import re
@@ -33,19 +34,91 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from qocsite.authors import PARTICLES, fold as _authors_fold  # noqa: E402
+
 GROUPS = ROOT / "data" / "groups.yaml"
 UA = "QOC-groups/1.0 (https://github.com/llorebaga/QOC; research-group directory)"
 WD_API = "https://www.wikidata.org/w/api.php"
 GENERATED = ["city", "country", "lat", "lon"]
+
+COUNTRY_NAMES = {
+    "People's Republic of China": "China",
+    "Republic of Ireland": "Ireland",
+}
+
+# Wikidata P31 ("instance of") QIDs representing genuine cities / towns / settlements (verified via wbgetentities)
+SETTLEMENT_P31 = {
+    "Q515",       # city
+    "Q1549591",   # big city
+    "Q3957",      # town
+    "Q5119",      # capital city
+    "Q200250",    # metropolis
+    "Q1637706",   # million city
+    "Q174844",    # megacity
+    "Q7930989",   # city or town
+    "Q532",       # village
+    "Q1093829",   # city in the United States
+    "Q110071194", # city of Illinois
+    "Q13218391",  # charter city of California
+    "Q2974552",   # city in New Jersey
+    "Q2911266",   # borough of New Jersey
+    "Q498162",    # census-designated place in the United States
+    "Q494721",    # city of Japan
+    "Q484170",    # commune of France
+    "Q262166",    # municipality in Germany
+    "Q42744322",  # urban municipality in Germany
+    "Q22865",     # independent city of Germany
+    "Q747074",    # comune of Italy
+    "Q2074737",   # municipality of Spain
+    "Q667509",    # municipality of Austria
+    "Q262882",    # statutory city of Austria
+    "Q70208",     # municipality of Switzerland
+    "Q2039348",   # municipality of the Netherlands
+    "Q3184121",   # municipality of Brazil
+    "Q127448",    # municipality of Sweden
+    "Q12813115",  # urban area in Sweden
+    "Q856076",    # municipality of Finland
+    "Q13217644",  # municipality of Portugal
+    "Q482821",    # metropolitan city of South Korea
+    "Q7574799",   # Special City of Korea
+    "Q748149",    # prefecture-level city of China
+    "Q1208802",   # direct-administered municipality (China)
+    "Q2225003",   # special municipality (Taiwan)
+    "Q83020",     # provincial city (Taiwan)
+    "Q5153359",   # municipality of the Czech Republic
+    "Q15978299",  # municipality with town privileges in the Czech Republic
+}
+
+NON_CITY_P31 = {
+    "Q4286337",   # city district
+    "Q211690",    # London borough
+    "Q137773",    # ward of Japan
+    "Q5327704",   # special ward of Japan
+    "Q123705",    # neighborhood
+    "Q28575",     # county
+    "Q47168",     # county of the United States
+    "Q11812346",  # county of Illinois
+    "Q1985797",   # municipal unit of Greece
+    "Q3024240",   # historical country
+    "Q35657",     # U.S. state
+}
+
+NON_CITY_DESC_RE = re.compile(
+    r"^(?:[\w\s-]{0,30}\b)?(district|borough|ward|county|municipal unit|subdivision|neighborhood|neighbourhood|quarter|arrondissement|canton|prefecture|province|state|region|suburb)\b"
+)
 
 HEADER = """\
 # Research groups on the QOC world map.
 #
 # Hand-written: id, name, pis, institution, wikidata (the institution's Wikidata id), website, arxiv_names (optional: other spellings
 #   of a PI's name on arXiv, to link the right author page), note (optional), manual_check (optional: true when the
-#   website blocks automated requests or needs JavaScript; it was then checked by hand in a browser on `checked`).
-# Generated — do not edit by hand: city, country, lat, lon (python tools/groups.py coords) and checked
-#   (python tools/groups.py check --write: the website loaded and named every PI on that date).
+#   website blocks automated requests or needs JavaScript; it was then checked by hand in a browser on `checked`),
+#   pin_location (optional: true when campus coordinates/city differ from the university HQ on Wikidata or Wikidata lacks P625).
+# Generated — do not edit by hand (unless pin_location: true): city, country, lat, lon (python tools/groups.py coords)
+#   and checked (python tools/groups.py check --write: the website loaded and named every PI on that date).
 # Topics are not stored here: the site derives them from the PIs' papers in the tracker.
 """
 
@@ -68,7 +141,7 @@ def get(url: str, params: dict | None = None, accept: str = "application/json") 
         except urllib.error.URLError as exc:
             if isinstance(exc.reason, ssl.SSLCertVerificationError) and "local issuer" in str(exc.reason):
                 # some servers send an incomplete certificate chain; curl (system store) completes it — still verified
-                return subprocess.run(["curl", "-sSL", "--max-time", "45", "-A", UA, url],
+                return subprocess.run(["curl", "-sSL", "--max-time", "45", "-A", UA, "--", url],
                                       check=True, capture_output=True).stdout
             if attempt == 3:
                 raise
@@ -81,8 +154,7 @@ def get(url: str, params: dict | None = None, accept: str = "application/json") 
 
 
 def fold(s: str) -> str:
-    s = s.translate(str.maketrans({"ø": "o", "ł": "l", "ß": "ss"}))
-    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).lower()
+    return _authors_fold(s).lower()
 
 
 def load() -> list[dict]:
@@ -90,7 +162,10 @@ def load() -> list[dict]:
 
 
 def save(groups: list[dict]) -> None:
-    order = ["id", "name", "pis", "arxiv_names", "institution", "wikidata", "website", "note"] + GENERATED + ["checked"]
+    order = [
+        "id", "name", "pis", "arxiv_names", "institution", "wikidata", "website", "note",
+        "manual_check", "pin_location",
+    ] + GENERATED + ["checked"]
     chunks = []
     for g in sorted(groups, key=lambda g: g["id"]):
         d = {k: g[k] for k in order if g.get(k) not in (None, "")}
@@ -100,14 +175,68 @@ def save(groups: list[dict]) -> None:
 
 
 # ------------------------------------------------------------------ Wikidata
+_ENTITY_CACHE: dict[str, dict] = {}
+
+
 def entities(ids: list[str]) -> dict:
-    out = {}
-    for i in range(0, len(ids), 40):
-        d = json.loads(get(WD_API, {"action": "wbgetentities", "ids": "|".join(ids[i:i + 40]), "format": "json",
+    missing = list(dict.fromkeys(i for i in ids if i and i not in _ENTITY_CACHE))
+    for i in range(0, len(missing), 40):
+        d = json.loads(get(WD_API, {"action": "wbgetentities", "ids": "|".join(missing[i:i + 40]), "format": "json",
                                     "props": "labels|descriptions|claims", "languages": "en"}))
-        out.update(d.get("entities", {}))
-        time.sleep(0.5)
-    return out
+        _ENTITY_CACHE.update(d.get("entities", {}))
+        time.sleep(0.25)
+    return {i: _ENTITY_CACHE[i] for i in ids if i in _ENTITY_CACHE}
+
+
+def _is_settlement(pe: dict) -> bool:
+    """Return True if Wikidata entity `pe` is a city/town/settlement (not a district, ward, borough, or county)."""
+    p31 = {v["id"] for v in claim_values(pe, "P31") if isinstance(v, dict) and "id" in v}
+    desc = pe.get("descriptions", {}).get("en", {}).get("value", "").lower()
+    lbl = label(pe)
+    # Explicitly reject sub-city districts/boroughs/counties/wards (even if also tagged Q515 like City of Westminster)
+    if p31 & NON_CITY_P31:
+        return False
+    if lbl.startswith("City of ") and "london borough" in desc:
+        return False
+    if pe.get("id") == "Q23306":  # Greater London
+        return True
+    if p31 & SETTLEMENT_P31:
+        return True
+    head = desc.split(" in ", 1)[0]
+    if re.search(r"\b(city|town|municipality|commune|capital|village)\b", head) and not NON_CITY_DESC_RE.search(head):
+        return True
+    return False
+
+
+def _clean_city(name: str) -> str:
+    """Normalize verbose Wikidata administrative suffixes on city labels."""
+    s = name.strip()
+    if s == "Greater London":
+        return "London"
+    if s.endswith(" Municipality"):
+        s = s[: -len(" Municipality")]
+    if s.endswith("-shi"):
+        s = s[: -len("-shi")]
+    return s
+
+
+def prefetch_locations(qids: list[str]) -> None:
+    """Batch-fetch institutions, countries, and up to 4 levels of P159/P276/P131 settlement chains."""
+    frontier = list(dict.fromkeys(qids))
+    ents = entities(frontier)
+    extra: list[str] = []
+    for e in ents.values():
+        for prop in ("P17", "P159", "P276", "P131"):
+            extra.extend(v["id"] for v in claim_values(e, prop) if isinstance(v, dict) and "id" in v)
+    for _ in range(4):
+        if not extra:
+            break
+        fetched = entities(extra)
+        nxt: list[str] = []
+        for pe in fetched.values():
+            if not _is_settlement(pe):
+                nxt.extend(v["id"] for v in claim_values(pe, "P131") if isinstance(v, dict) and "id" in v)
+        extra = [i for i in dict.fromkeys(nxt) if i not in _ENTITY_CACHE]
 
 
 def label(e: dict) -> str:
@@ -115,37 +244,81 @@ def label(e: dict) -> str:
 
 
 def claim_values(e: dict, prop: str) -> list:
+    claims = [c for c in e.get("claims", {}).get(prop, []) if c.get("rank") != "deprecated"]
+    preferred = [c for c in claims if c.get("rank") == "preferred"]
+    chosen = preferred or claims
     vals = []
-    for c in e.get("claims", {}).get(prop, []):
+    for c in chosen:
         dv = c.get("mainsnak", {}).get("datavalue")
         if dv:
             vals.append(dv["value"])
     return vals
 
 
+def qualifier_values(e: dict, prop: str, qual: str) -> list:
+    vals = []
+    for c in e.get("claims", {}).get(prop, []):
+        if c.get("rank") == "deprecated":
+            continue
+        for q in (c.get("qualifiers") or {}).get(qual, []):
+            dv = q.get("datavalue")
+            if dv:
+                vals.append(dv["value"])
+    return vals
+
+
+def _valid_qid(v) -> bool:
+    return isinstance(v, str) and bool(re.fullmatch(r"Q\d+", v))
+
+
+@functools.lru_cache(maxsize=None)
 def location(qid: str) -> dict:
-    """Coordinates, city and country of an institution, from Wikidata."""
-    e = entities([qid])[qid]
-    coords = claim_values(e, "P625")
+    """Coordinates, city and country of an institution, from Wikidata (true BFS over P159/P276/P131)."""
+    e = entities([qid]).get(qid)
+    if not e:
+        raise SystemExit(f"{qid}: entity not found on Wikidata")
+    coords = claim_values(e, "P625") or qualifier_values(e, "P159", "P625")
     if not coords:
         raise SystemExit(f"{qid} ({label(e)}): no coordinates (P625) on Wikidata")
     c = coords[0]
     out = {"lat": round(c["latitude"], 4), "lon": round(c["longitude"], 4), "_label": label(e)}
     country = claim_values(e, "P17")
     if country:
-        out["country"] = label(entities([country[0]["id"]])[country[0]["id"]])
-    # city: start from "headquarters location" (P159) or "located in" (P131) and climb the P131 chain until the
-    # place is described as a settlement (a building or district is not a city)
-    queue = [v["id"] for v in claim_values(e, "P159") + claim_values(e, "P131")]
-    for _ in range(4):
-        if not queue:
-            break
-        pe = entities([queue[0]])[queue[0]]
-        desc = pe.get("descriptions", {}).get("en", {}).get("value", "").lower()
-        if re.search(r"\b(city|town|commune|capital|municipality|village|borough)\b", desc):
-            out["city"] = label(pe)
-            break
-        queue = [v["id"] for v in claim_values(pe, "P131")] or queue[1:]
+        raw_country = label(entities([country[0]["id"]])[country[0]["id"]])
+        out["country"] = COUNTRY_NAMES.get(raw_country, raw_country)
+    # True BFS starting from P159 (headquarters location), P276 (location), and P131 (located in)
+    queue = [
+        v["id"]
+        for prop in ("P159", "P276", "P131")
+        for v in claim_values(e, prop)
+        if isinstance(v, dict) and "id" in v
+    ]
+    seen: set[str] = set()
+    suburb_city: str | None = None
+    steps = 0
+    while queue and steps < 24:
+        cur = queue.pop(0)
+        if cur in seen:
+            continue
+        seen.add(cur)
+        steps += 1
+        pe = entities([cur]).get(cur)
+        if not pe:
+            continue
+        if _is_settlement(pe):
+            city = _clean_city(label(pe))
+            if city:
+                out["city"] = city
+                break
+        if suburb_city is None:
+            desc_raw = pe.get("descriptions", {}).get("en", {}).get("value", "")
+            m = re.match(r"(?i)^(?:suburb|neighborhood|neighbourhood|district)\s+of\s+([A-Z][^,;(]+)", desc_raw)
+            if m:
+                suburb_city = m.group(1).strip()
+        parents = [v["id"] for v in claim_values(pe, "P131") if isinstance(v, dict) and "id" in v and v["id"] not in seen]
+        queue.extend(parents)
+    if "city" not in out and suburb_city:
+        out["city"] = _clean_city(suburb_city)
     return out
 
 
@@ -163,12 +336,20 @@ def cmd_find(name: str) -> None:
 
 def cmd_coords() -> None:
     groups = load()
+    prefetch_locations([g["wikidata"] for g in groups if _valid_qid(g.get("wikidata")) and not g.get("pin_location")])
     for g in groups:
+        if g.get("pin_location"):
+            print(f"{g['id']}: pinned -> {g.get('city')}, {g.get('country')} ({g.get('lat')}, {g.get('lon')})")
+            continue
+        if not _valid_qid(g.get("wikidata")):
+            raise SystemExit(f"{g.get('id')}: invalid wikidata QID '{g.get('wikidata')}'")
         loc = location(g["wikidata"])
         print(f"{g['id']}: {loc['_label']} -> {loc.get('city')}, {loc.get('country')} ({loc['lat']}, {loc['lon']})")
         for k in GENERATED:
             if k in loc:
                 g[k] = loc[k]
+            else:
+                g.pop(k, None)
     save(groups)
 
 
@@ -180,53 +361,95 @@ def page_text(url: str) -> str:
 
 
 def surname(pi: str) -> str:
-    parts = pi.replace(".", " ").split()
-    particles = {"van", "von", "de", "der", "del", "di", "da", "du", "le", "la"}
+    parts = pi.strip().split()
     i = len(parts) - 1
-    while i > 0 and parts[i - 1].lower() in particles:
-        i -= 1
+    while i > 1:
+        prev = parts[i - 1]
+        if "." in prev or (len(prev) == 1 and prev.isupper()):
+            break
+        if prev.lower() in PARTICLES:
+            i -= 1
+        else:
+            break
     return " ".join(parts[i:])
 
 
 def cmd_check(write: bool) -> int:
+    import concurrent.futures
+
     groups = load()
+    prefetch_locations([g["wikidata"] for g in groups if _valid_qid(g.get("wikidata")) and not g.get("pin_location")])
     problems = 0
     ids = set()
     today = dt.date.today().isoformat()
-    for g in groups:
+
+    def _fetch(g: dict) -> tuple[str | None, str | None]:
+        url = g.get("website") if isinstance(g.get("website"), str) else ""
+        if g.get("manual_check") or not url.startswith("https://"):
+            return None, None
+        try:
+            return page_text(url), None
+        except Exception as exc:
+            return None, str(exc)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        fetched = list(pool.map(_fetch, groups))
+
+    for g, (text, err) in zip(groups, fetched):
         msgs = []
         for k in ("id", "name", "pis", "institution", "wikidata", "website"):
             if not g.get(k):
                 msgs.append(f"missing {k}")
+        if g.get("website") and not (isinstance(g["website"], str) and g["website"].startswith("https://")):
+            msgs.append("website must use https://")
         if g.get("id") in ids:
             msgs.append("duplicate id")
         ids.add(g.get("id"))
+        coords_ok = False
         if any(g.get(k) is None for k in ("lat", "lon")):
             msgs.append("no coordinates (run: tools/groups.py coords)")
+        else:
+            lat_raw, lon_raw = g["lat"], g["lon"]
+            if isinstance(lat_raw, bool) or isinstance(lon_raw, bool) or not isinstance(lat_raw, (int, float)) or not isinstance(lon_raw, (int, float)):
+                msgs.append("non-numeric coordinates")
+            else:
+                lat_v, lon_v = float(lat_raw), float(lon_raw)
+                if not (-90.0 <= lat_v <= 90.0 and -180.0 <= lon_v <= 180.0):
+                    msgs.append(f"coordinates out of range ({lat_v}, {lon_v})")
+                else:
+                    coords_ok = True
+        if g.get("wikidata") and not _valid_qid(g["wikidata"]):
+            msgs.append(f"invalid wikidata QID '{g['wikidata']}'")
         manual = bool(g.get("manual_check"))
         if manual:
-            # The site blocks automated requests or renders its content with JavaScript: it was checked by hand in a
-            # browser on the recorded date, and is not fetched here.
             print(f"  (note: {g.get('id')}: website checked by hand on {g.get('checked', '?')})")
-        try:
-            if manual:
-                raise StopIteration
-            text = page_text(g["website"])
-            missing = [p for p in g["pis"] if fold(surname(p)) not in text]
-            if missing:
-                msgs.append(f"website does not mention {missing}")
-            if fold(g["name"]) not in text and not g["name"].endswith(" group"):
+        elif err:
+            msgs.append(f"website failed: {err}")
+        elif text is not None:
+            if isinstance(g.get("pis"), list):
+                missing = [p for p in g["pis"] if isinstance(p, str) and not re.search(rf"\b{re.escape(fold(surname(p)))}\b", text)]
+                if missing:
+                    msgs.append(f"website does not mention {missing}")
+            if isinstance(g.get("name"), str) and fold(g["name"]) not in text and not g["name"].endswith(" group"):
                 print(f"  (note: {g.get('id')}: the name '{g['name']}' is not on the website)")
-        except StopIteration:
-            pass
-        except Exception as exc:
-            msgs.append(f"website failed: {exc}")
-        try:
-            loc = location(g["wikidata"])
-            if g.get("lat") is not None and (abs(loc["lat"] - g["lat"]) > 1e-3 or abs(loc["lon"] - g["lon"]) > 1e-3):
-                msgs.append("coordinates differ from Wikidata (run coords)")
-        except SystemExit as exc:
-            msgs.append(str(exc))
+        if g.get("pin_location"):
+            if not g.get("country"):
+                msgs.append("missing country")
+            elif g["country"] in COUNTRY_NAMES:
+                msgs.append(f"country '{g['country']}' should be '{COUNTRY_NAMES[g['country']]}'")
+            if not g.get("city"):
+                msgs.append("missing city")
+        elif _valid_qid(g.get("wikidata")):
+            try:
+                loc = location(g["wikidata"])
+                if coords_ok and (abs(loc["lat"] - float(g["lat"])) > 1e-3 or abs(loc["lon"] - float(g["lon"])) > 1e-3):
+                    msgs.append("coordinates differ from Wikidata (run coords)")
+                if loc.get("country") and g.get("country") != loc["country"]:
+                    msgs.append(f"country '{g.get('country')}' differs from Wikidata '{loc['country']}' (run coords)")
+                if loc.get("city") and g.get("city") != loc["city"]:
+                    msgs.append(f"city '{g.get('city')}' differs from Wikidata '{loc['city']}' (run coords)")
+            except SystemExit as exc:
+                msgs.append(str(exc))
         if msgs:
             problems += 1
             print(f"✗ {g.get('id')}: " + "; ".join(msgs))
@@ -234,7 +457,6 @@ def cmd_check(write: bool) -> int:
             print(f"✓ {g['id']}")
             if write and not g.get("manual_check"):
                 g["checked"] = today
-        time.sleep(1)
     if write:
         save(groups)
     print(f"{len(groups)} groups, {problems} with problems")

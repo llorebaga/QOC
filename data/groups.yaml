@@ -2,9 +2,10 @@
 #
 # Hand-written: id, name, pis, institution, wikidata (the institution's Wikidata id), website, arxiv_names (optional: other spellings
 #   of a PI's name on arXiv, to link the right author page), note (optional), manual_check (optional: true when the
-#   website blocks automated requests or needs JavaScript; it was then checked by hand in a browser on `checked`).
-# Generated — do not edit by hand: city, country, lat, lon (python tools/groups.py coords) and checked
-#   (python tools/groups.py check --write: the website loaded and named every PI on that date).
+#   website blocks automated requests or needs JavaScript; it was then checked by hand in a browser on `checked`),
+#   pin_location (optional: true when campus coordinates/city differ from the university HQ on Wikidata or Wikidata lacks P625).
+# Generated — do not edit by hand (unless pin_location: true): city, country, lat, lon (python tools/groups.py coords)
+#   and checked (python tools/groups.py check --write: the website loaded and named every PI on that date).
 # Topics are not stored here: the site derives them from the PIs' papers in the tracker.
 
 - id: abah-newcastle
@@ -18,7 +19,64 @@
   country: United Kingdom
   lat: 54.978
   lon: -1.615
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: aguiar-porto
+  name: Aguiar group
+  pis:
+  - António Pedro Aguiar
+  arxiv_names:
+    António Pedro Aguiar:
+    - A. Pedro Aguiar
+  institution: University of Porto
+  wikidata: Q1422903
+  website: https://sigarra.up.pt/feup/en/func_geral.formview?p_codigo=519521
+  manual_check: true
+  city: Porto
+  country: Portugal
+  lat: 41.1467
+  lon: -8.6156
+  checked: '2026-12-18'
+
+- id: ahllaamara-um5
+  name: Ahl Laamara group
+  pis:
+  - Rachid Ahl Laamara
+  institution: Mohammed V University in Rabat
+  wikidata: Q1360237
+  website: https://ahllaamara.github.io/
+  city: Rabat
+  country: Morocco
+  lat: 33.9983
+  lon: -6.8438
+  checked: '2026-12-18'
+
+- id: ahn-kaist
+  name: Ahn group
+  pis:
+  - Jaewook Ahn
+  institution: KAIST
+  wikidata: Q39949
+  website: https://pure.kaist.ac.kr/en/persons/jaewook-ahn/
+  manual_check: true
+  city: Daejeon
+  country: South Korea
+  lat: 36.372
+  lon: 127.363
+  checked: '2026-12-18'
+
+- id: albarran-arriagada-usach
+  name: Albarrán-Arriagada group
+  pis:
+  - Francisco Albarrán-Arriagada
+  institution: University of Santiago, Chile
+  wikidata: Q1259453
+  website: https://fisica.usach.cl/es/academicos/francisco-albarran-arriagada
+  city: Santiago
+  country: Chile
+  lat: -33.4489
+  lon: -70.6828
+  checked: '2026-12-18'
 
 - id: arenz-asu
   name: Arenz group
@@ -29,9 +87,35 @@
   website: https://faculty.engineering.asu.edu/christianarenz/
   city: Tempe
   country: United States
-  lat: 33.4169
-  lon: -111.9361
-  checked: '2026-10-15'
+  lat: 33.4236
+  lon: -111.9356
+  checked: '2026-12-18'
+
+- id: awschalom-uchicago
+  name: Awschalom group
+  pis:
+  - David D. Awschalom
+  institution: University of Chicago
+  wikidata: Q131252
+  website: https://pme.uchicago.edu/faculty-research/lab-groups/awschalom-group
+  city: Chicago
+  country: United States
+  lat: 41.7897
+  lon: -87.5997
+  checked: '2026-12-18'
+
+- id: baker-utexas
+  name: Baker group
+  pis:
+  - Jonathan M. Baker
+  institution: University of Texas at Austin
+  wikidata: Q49213
+  website: https://ece.utexas.edu/people/faculty/jonathan-baker
+  city: Austin
+  country: United States
+  lat: 30.2861
+  lon: -97.7394
+  checked: '2026-12-18'
 
 - id: barnes-vt
   name: Barnes group
@@ -44,20 +128,48 @@
   country: United States
   lat: 37.225
   lon: -80.425
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: biercuk-sydney
   name: Quantum Control Laboratory
   pis:
   - Michael J. Biercuk
+  - Ting Rei Tan
   institution: University of Sydney
   wikidata: Q487556
-  website: https://sydney.edu.au/science/about/our-people/academic-staff/michael-biercuk.html
+  website: https://quantum.sydney.edu.au/research/quantum-control-laboratory/
+  note: Founded by Michael J. Biercuk (now CEO of Q-CTRL); active lab co-led by Ting Rei Tan.
   city: Sydney
   country: Australia
   lat: -33.8875
   lon: 151.19
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: blais-sherbrooke
+  name: Theory of Superconducting Quantum Devices (TheSQuaD)
+  pis:
+  - Alexandre Blais
+  institution: Université de Sherbrooke
+  wikidata: Q2579532
+  website: https://circuitqedsherbrooke.ca/en/
+  city: Sherbrooke
+  country: Canada
+  lat: 45.3805
+  lon: -71.9248
+  checked: '2026-12-18'
+
+- id: bluhm-rwth
+  name: Quantum Technology Group
+  pis:
+  - Hendrik Bluhm
+  institution: RWTH Aachen University
+  wikidata: Q273263
+  website: https://www.quantuminfo.physik.rwth-aachen.de/cms/quantuminfo/forschung/~xwpl/quantum-technology-group/?lidx=1
+  city: Aachen
+  country: Germany
+  lat: 50.7778
+  lon: 6.0781
+  checked: '2026-12-18'
 
 - id: bondar-tulane
   name: Bondar group
@@ -65,12 +177,41 @@
   - Denys I. Bondar
   institution: Tulane University
   wikidata: Q1193547
-  website: https://sse.tulane.edu/pep/faculty/bondar
+  website: https://sse.tulane.edu/denys-bondar-phd
   city: New Orleans
   country: United States
   lat: 29.9408
   lon: -90.1206
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: brown-duke
+  name: Brown Quantum Information Lab
+  pis:
+  - Kenneth R. Brown
+  institution: Duke University
+  wikidata: Q168751
+  website: https://brownlab.pratt.duke.edu/people/kenneth-brown
+  city: Durham
+  country: United States
+  lat: 36.0011
+  lon: -78.9389
+  checked: '2026-12-18'
+
+- id: brumer-toronto
+  name: Brumer group
+  pis:
+  - Paul Brumer
+  arxiv_names:
+    Paul Brumer:
+    - Brumer Paul
+  institution: University of Toronto
+  wikidata: Q180865
+  website: https://brumer.chem.utoronto.ca/group_members
+  city: Toronto
+  country: Canada
+  lat: 43.6629
+  lon: -79.3957
+  checked: '2026-12-18'
 
 - id: bukov-mpipks
   name: Bukov group
@@ -83,7 +224,7 @@
   country: Germany
   lat: 51.0267
   lon: 13.7169
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: burgarth-fau
   name: Burgarth group
@@ -91,26 +232,30 @@
   - Daniel Burgarth
   institution: University of Erlangen–Nuremberg
   wikidata: Q40025
-  website: https://www.quantumtheory.nat.fau.eu/person/daniel-burgarth/
+  website: https://www.conquerlangen.de/
   city: Erlangen
   country: Germany
   lat: 49.6007
   lon: 11.0047
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: busch-oist
   name: Quantum Systems Unit
   pis:
   - Thomas Busch
+  arxiv_names:
+    Thomas Busch:
+    - Th. Busch
   institution: Okinawa Institute of Science and Technology
   wikidata: Q7082022
   website: https://www.oist.jp/research/research-units/qsu
-  city: Okinawa
+  manual_check: true
+  pin_location: true
+  city: Onna
   country: Japan
   lat: 26.4619
   lon: 127.8311
   checked: '2026-10-14'
-  manual_check: true
 
 - id: cage-inria
   name: CAGE team
@@ -119,13 +264,12 @@
   - Mario Sigalotti
   institution: Inria Paris and Sorbonne Université (Laboratoire Jacques-Louis Lions)
   wikidata: Q41497113
-  website: https://www.ljll.fr/boscain/
+  website: https://quantip.org/en/equipes/control-and-geometry-cage/
   city: Paris
   country: France
   lat: 48.8506
   lon: 2.3403
-  checked: '2026-10-14'
-  manual_check: true
+  checked: '2026-12-18'
 
 - id: campbell-ucd
   name: Campbell group
@@ -138,8 +282,7 @@
   country: Ireland
   lat: 53.3076
   lon: -6.2198
-  checked: '2026-10-14'
-  manual_check: true
+  checked: '2026-12-18'
 
 - id: cappellaro-mit
   name: Quantum Engineering Group
@@ -147,12 +290,40 @@
   - Paola Cappellaro
   institution: Massachusetts Institute of Technology
   wikidata: Q49108
-  website: http://qeg.mit.edu/
+  website: https://qeg.mit.edu/
   city: Cambridge
   country: United States
   lat: 42.3597
   lon: -71.0919
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: casanova-ehu
+  name: Quantum Design group
+  pis:
+  - Jorge Casanova
+  institution: University of the Basque Country
+  wikidata: Q1232428
+  website: https://www.ehu.eus/en/web/quinst/people/-/asset_publisher/Jxs3/content/jorge-casanova
+  city: Leioa
+  country: Spain
+  lat: 43.3314
+  lon: -2.9706
+  checked: '2026-12-18'
+
+- id: catania-quantum
+  name: Quantum Catania (QuCaT)
+  pis:
+  - Giuseppe Falci
+  - Elisabetta Paladino
+  - Luigi Giannelli
+  institution: University of Catania
+  wikidata: Q1248821
+  website: https://www.qucat.it/persone/
+  city: Catania
+  country: Italy
+  lat: 37.5036
+  lon: 15.0867
+  checked: '2026-12-18'
 
 - id: chen-icmm
   name: Xi Chen group
@@ -165,7 +336,50 @@
   country: Spain
   lat: 40.5435
   lon: -3.6894
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: chong-uchicago
+  name: Chong group
+  pis:
+  - Frederic T. Chong
+  arxiv_names:
+    Frederic T. Chong:
+    - Fred Chong
+    - Fredric T. Chong
+  institution: University of Chicago
+  wikidata: Q131252
+  website: https://computerscience.uchicago.edu/people/frederic-chong/
+  city: Chicago
+  country: United States
+  lat: 41.7897
+  lon: -87.5997
+  checked: '2026-12-18'
+
+- id: clerk-uchicago
+  name: Clerk group
+  pis:
+  - Aashish A. Clerk
+  institution: University of Chicago
+  wikidata: Q131252
+  website: https://pme.uchicago.edu/directory/aashish-clerk
+  city: Chicago
+  country: United States
+  lat: 41.7897
+  lon: -87.5997
+  checked: '2026-12-18'
+
+- id: cory-waterloo
+  name: Cory group
+  pis:
+  - David G. Cory
+  institution: Institute for Quantum Computing, University of Waterloo
+  wikidata: Q1049470
+  website: https://uwaterloo.ca/institute-for-quantum-computing/profiles/david-cory
+  city: Waterloo
+  country: Canada
+  lat: 43.4689
+  lon: -80.54
+  checked: '2026-12-18'
 
 - id: dalessandro-iowa-state
   name: D'Alessandro group
@@ -178,7 +392,7 @@
   country: United States
   lat: 42.0262
   lon: -93.6484
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: deffner-umbc
   name: Quantum Thermodynamics group
@@ -187,15 +401,19 @@
   institution: University of Maryland, Baltimore County
   wikidata: Q735049
   website: https://quthermo.umbc.edu/
+  city: Catonsville
   country: United States
   lat: 39.2556
   lon: -76.7114
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: del-campo-luxembourg
   name: del Campo group
   pis:
   - Adolfo del Campo
+  arxiv_names:
+    Adolfo del Campo:
+    - A. del Campo
   institution: University of Luxembourg
   wikidata: Q59668
   website: https://sites.google.com/site/adolfodelcampo/
@@ -203,7 +421,22 @@
   country: Luxembourg
   lat: 49.5042
   lon: 5.9484
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: deng-siqa
+  name: Deng group
+  pis:
+  - Xiu-Hao Deng
+  institution: Shenzhen International Quantum Academy (SIQA)
+  wikidata: Q123421791
+  website: https://qudynamics.notion.site/Xiu-Hao-Deng-CV-1fba9fd8c43a80ae8878eb08714d3821
+  manual_check: true
+  pin_location: true
+  city: Shenzhen
+  country: China
+  lat: 22.517
+  lon: 114.045
+  checked: '2026-12-18'
 
 - id: deutsch-unm
   name: Deutsch group
@@ -214,9 +447,9 @@
   website: https://cquic.unm.edu/people/staff.html
   city: Albuquerque
   country: United States
-  lat: 35.0839
-  lon: -106.6186
-  checked: '2026-10-15'
+  lat: 35.0844
+  lon: -106.6208
+  checked: '2026-12-18'
 
 - id: dong-uts
   name: Dong group
@@ -229,7 +462,20 @@
   country: Australia
   lat: -33.8833
   lon: 151.2004
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: dzurak-unsw
+  name: Dzurak group
+  pis:
+  - Andrew S. Dzurak
+  institution: University of New South Wales
+  wikidata: Q734764
+  website: https://www.unsw.edu.au/staff/andrew-dzurak
+  city: Sydney
+  country: Australia
+  lat: -33.9169
+  lon: 151.2325
+  checked: '2026-12-18'
 
 - id: economou-vt
   name: Economou group
@@ -242,7 +488,7 @@
   country: United States
   lat: 37.225
   lon: -80.425
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: fabbri-florence
   name: Fabbri group
@@ -255,7 +501,50 @@
   country: Italy
   lat: 43.7778
   lon: 11.2595
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: fanchini-unesp
+  name: Fanchini group
+  pis:
+  - Felipe F. Fanchini
+  institution: São Paulo State University (UNESP), Bauru
+  wikidata: Q1817137
+  website: https://unesp.br/portaldocentes/docentes/183143/repositorio
+  pin_location: true
+  city: Bauru
+  country: Brazil
+  lat: -22.3484
+  lon: -49.0315
+  checked: '2026-12-18'
+
+- id: filipp-wmi
+  name: Filipp group
+  pis:
+  - Stefan Filipp
+  institution: Walther-Meißner-Institut and Technical University of Munich
+  wikidata: Q1492273
+  website: https://www.wmi.badw.de/the-institute/team/stefan-filipp
+  city: Garching bei München
+  country: Germany
+  lat: 48.2643
+  lon: 11.6757
+  checked: '2026-12-18'
+
+- id: garcia-ripoll-csic
+  name: QUINFOG — García-Ripoll group
+  pis:
+  - Juan José García-Ripoll
+  arxiv_names:
+    Juan José García-Ripoll:
+    - J. J. Garcia-Ripoll
+  institution: Instituto de Física Fundamental (IFF-CSIC)
+  wikidata: Q1024362
+  website: https://quinfog.hbar.es/
+  city: Madrid
+  country: Spain
+  lat: 40.441
+  lon: -3.6864
+  checked: '2026-12-18'
 
 - id: gefen-weizmann
   name: Gefen group
@@ -264,16 +553,49 @@
   institution: Weizmann Institute of Science
   wikidata: Q4182
   website: https://www.weizmann.ac.il/condmat/people
+  note: Professor Emeritus.
   city: Rehovot
   country: Israel
   lat: 31.9075
   lon: 34.8092
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: giovannetti-sns
+  name: Giovannetti group
+  pis:
+  - Vittorio Giovannetti
+  institution: Scuola Normale Superiore
+  wikidata: Q672416
+  website: https://www.sns.it/it/persona/vittorio-giovannetti
+  city: Pisa
+  country: Italy
+  lat: 43.7196
+  lon: 10.4002
+  checked: '2026-12-18'
+
+- id: girvin-yale
+  name: Girvin group
+  pis:
+  - Steven M. Girvin
+  arxiv_names:
+    Steven M. Girvin:
+    - S. M. Girvin
+  institution: Yale University
+  wikidata: Q49112
+  website: https://girvin.sites.yale.edu/
+  city: New Haven
+  country: United States
+  lat: 41.3111
+  lon: -72.9267
+  checked: '2026-12-18'
 
 - id: glaser-tum
   name: Glaser group
   pis:
   - Steffen J. Glaser
+  arxiv_names:
+    Steffen J. Glaser:
+    - Stefffen J. Glaser
   institution: Technical University of Munich
   wikidata: Q157808
   website: https://www.ch.nat.tum.de/en/ch/ueber-uns/people/profs/steffen-glaser
@@ -281,33 +603,138 @@
   country: Germany
   lat: 48.1481
   lon: 11.5681
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: goan-ntu
+  name: Goan group
+  pis:
+  - Hsi-Sheng Goan
+  institution: National Taiwan University
+  wikidata: Q32746
+  website: https://www.phys.ntu.edu.tw/enphysics/goan.html
+  city: Taipei
+  country: Taiwan
+  lat: 25.0168
+  lon: 121.5385
+  checked: '2026-12-18'
+
+- id: gorshkov-jqi
+  name: Gorshkov group
+  pis:
+  - Alexey V. Gorshkov
+  institution: Joint Quantum Institute, University of Maryland
+  wikidata: Q503415
+  website: https://jqi.umd.edu/people/alexey-gorshkov
+  city: College Park
+  country: United States
+  lat: 38.9881
+  lon: -76.9425
+  checked: '2026-12-18'
+
+- id: gough-aber
+  name: Quantum Structures, Information and Control
+  pis:
+  - John E. Gough
+  arxiv_names:
+    John E. Gough:
+    - J. E. Gough
+    - J. Gough
+  institution: Aberystwyth University
+  wikidata: Q319761
+  website: https://www.aber.ac.uk/en/maths/research/quantumstructures/
+  city: Aberystwyth
+  country: United Kingdom
+  lat: 52.4181
+  lon: -4.0658
+  checked: '2026-12-18'
 
 - id: guerin-dijon
   name: Guérin group
   pis:
   - Stéphane Guérin
+  arxiv_names:
+    Stéphane Guérin:
+    - S. Guérin
   institution: Université Bourgogne Europe (ICB)
   wikidata: Q287072
-  website: https://icb.cnrs.fr/?p=54944
+  website: https://icb.cnrs.fr/equipe/stephane-guerin/
+  manual_check: true
   city: Dijon
   country: France
   lat: 47.3125
   lon: 5.0708
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: guery-odelin-toulouse
   name: Guéry-Odelin group
   pis:
   - David Guéry-Odelin
-  institution: Université Toulouse III – Paul Sabatier
-  wikidata: Q1273188
-  website: https://www.lcar.ups-tlse.fr/spip.php?rubrique27
+  arxiv_names:
+    David Guéry-Odelin:
+    - David Guéry Odelin
+    - D. Guéry-Odelin
+  institution: Université de Toulouse
+  wikidata: Q135218300
+  website: https://www.quantumengineering-tlse.org/
   city: Toulouse
   country: France
   lat: 43.5619
-  lon: 1.47
-  checked: '2026-10-15'
+  lon: 1.4683
+  checked: '2026-12-18'
+
+- id: guo-ustc
+  name: Guo-Ping Guo group
+  pis:
+  - Guo-Ping Guo
+  institution: University of Science and Technology of China
+  wikidata: Q1074103
+  website: https://faculty.ustc.edu.cn/guoguoping
+  manual_check: true
+  city: Hefei
+  country: China
+  lat: 31.8417
+  lon: 117.2589
+  checked: '2026-12-18'
+
+- id: hasegawa-utokyo
+  name: Hasegawa Lab
+  pis:
+  - Yoshihiko Hasegawa
+  institution: University of Tokyo
+  wikidata: Q7842
+  website: https://sites.google.com/view/hasegawalab/
+  city: Tokyo
+  country: Japan
+  lat: 35.7134
+  lon: 139.7623
+  checked: '2026-12-18'
+
+- id: hatomura-ntt
+  name: Hatomura group
+  pis:
+  - Takuya Hatomura
+  institution: NTT Basic Research Laboratories
+  wikidata: Q11236166
+  website: https://www.rd.ntt/e/brl/group_introduction/group_013.html
+  pin_location: true
+  city: Atsugi
+  country: Japan
+  lat: 35.4316
+  lon: 139.3206
+  checked: '2026-12-18'
+
+- id: home-eth
+  name: Trapped Ion Quantum Information Group
+  pis:
+  - Jonathan P. Home
+  institution: ETH Zurich
+  wikidata: Q11942
+  website: https://tiqi.ethz.ch/people/person-detail.jhome.html
+  city: Zurich
+  country: Switzerland
+  lat: 47.3764
+  lon: 8.5479
+  checked: '2026-12-18'
 
 - id: jarzynski-umd
   name: Jarzynski group
@@ -320,7 +747,7 @@
   country: United States
   lat: 38.9881
   lon: -76.9425
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: jelezko-ulm
   name: Institute for Quantum Optics
@@ -333,33 +760,79 @@
   country: Germany
   lat: 48.4221
   lon: 9.9538
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
-- id: jessen-arizona
-  name: Jessen group
+- id: jiang-uchicago
+  name: Jiang group
   pis:
-  - Poul S. Jessen
-  institution: University of Arizona
-  wikidata: Q503419
-  website: https://optics.arizona.edu/person/poul-jessen
-  city: Tucson
+  - Liang Jiang
+  institution: University of Chicago
+  wikidata: Q131252
+  website: https://pme.uchicago.edu/faculty-research/lab-groups/jiang-group
+  city: Chicago
   country: United States
-  lat: 32.2319
-  lon: -110.9525
-  checked: '2026-10-15'
+  lat: 41.7897
+  lon: -87.5997
+  checked: '2026-12-18'
 
-- id: kappen-radboud
-  name: Kappen group
+- id: jing-zju
+  name: Jing group
   pis:
-  - Hilbert J. Kappen
-  institution: Radboud University
-  wikidata: Q632004
-  website: https://www.ru.nl/en/people/kappen-h
-  city: Nijmegen
-  country: Netherlands
-  lat: 51.8194
-  lon: 5.8653
-  checked: '2026-10-15'
+  - Jun Jing
+  institution: Zhejiang University
+  wikidata: Q197543
+  website: https://person.zju.edu.cn/en/junjing
+  manual_check: true
+  city: Hangzhou
+  country: China
+  lat: 30.2636
+  lon: 120.1208
+  checked: '2026-12-18'
+
+- id: jones-oxford
+  name: Oxford NMR Quantum Computing
+  pis:
+  - Jonathan A. Jones
+  arxiv_names:
+    Jonathan A. Jones:
+    - J. A. Jones
+  institution: University of Oxford
+  wikidata: Q34433
+  website: https://nmr.physics.ox.ac.uk/
+  city: Oxford
+  country: United Kingdom
+  lat: 51.755
+  lon: -1.255
+  checked: '2026-12-18'
+
+- id: jordan-chapman
+  name: Jordan group
+  pis:
+  - Andrew N. Jordan
+  institution: Chapman University
+  wikidata: Q1805085
+  website: https://www.chapman.edu/our-faculty/andrew-jordan.aspx
+  city: Orange
+  country: United States
+  lat: 33.7928
+  lon: -117.8514
+  checked: '2026-12-18'
+
+- id: kestner-umbc
+  name: Kestner group
+  pis:
+  - Jason P. Kestner
+  arxiv_names:
+    Jason P. Kestner:
+    - J. P. Kestner
+  institution: University of Maryland, Baltimore County
+  wikidata: Q735049
+  website: https://physics.umbc.edu/faculty/kestner/
+  city: Catonsville
+  country: United States
+  lat: 39.2556
+  lon: -76.7114
+  checked: '2026-12-18'
 
 - id: koch-fu-berlin
   name: Quantum Dynamics and Control
@@ -372,7 +845,49 @@
   country: Germany
   lat: 52.4543
   lon: 13.2935
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: koch-northwestern
+  name: Jens Koch group
+  pis:
+  - Jens Koch
+  institution: Northwestern University
+  wikidata: Q309350
+  website: https://physics.northwestern.edu/people/faculty/core-faculty/jens-koch.html
+  city: Evanston
+  country: United States
+  lat: 42.0565
+  lon: -87.6753
+  checked: '2026-12-18'
+
+- id: kockum-chalmers
+  name: Frisk Kockum group
+  pis:
+  - Anton Frisk Kockum
+  institution: Chalmers University of Technology
+  wikidata: Q836805
+  website: https://www.chalmers.se/en/persons/friska/
+  city: Gothenburg
+  country: Sweden
+  lat: 57.6883
+  lon: 11.9767
+  checked: '2026-12-18'
+
+- id: kokkelmans-tue
+  name: Kokkelmans group
+  pis:
+  - Servaas Kokkelmans
+  arxiv_names:
+    Servaas Kokkelmans:
+    - S. J. J. M. F. Kokkelmans
+  institution: Eindhoven University of Technology
+  wikidata: Q280824
+  website: https://research.tue.nl/p/en/persons/servaas-jjmf-kokkelmans
+  city: Eindhoven
+  country: Netherlands
+  lat: 51.4481
+  lon: 5.4897
+  checked: '2026-12-18'
 
 - id: kosloff-huji
   name: Kosloff group
@@ -380,12 +895,13 @@
   - Ronnie Kosloff
   institution: Hebrew University of Jerusalem
   wikidata: Q174158
-  website: https://scholars.huji.ac.il/ronniekosloff
+  website: https://ronniekosloff.huji.ac.il/
+  note: Professor Emeritus.
   city: Jerusalem
   country: Israel
   lat: 31.7942
   lon: 35.2428
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: kuprov-weizmann
   name: Kuprov Lab
@@ -398,7 +914,7 @@
   country: Israel
   lat: 31.9075
   lon: 34.8092
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: kurizki-weizmann
   name: Kurizki group
@@ -406,12 +922,26 @@
   - Gershon Kurizki
   institution: Weizmann Institute of Science
   wikidata: Q4182
-  website: https://www.weizmann.ac.il/chemphys/gershon/group-members
+  website: https://www.weizmann.ac.il/chembiophys/gershon/group-members
+  note: Professor Emeritus.
   city: Rehovot
   country: Israel
   lat: 31.9075
   lon: 34.8092
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: langbein-cardiff
+  name: Langbein group
+  pis:
+  - Frank C. Langbein
+  institution: Cardiff University
+  wikidata: Q1035745
+  website: https://langbein.org/
+  city: Cardiff
+  country: United Kingdom
+  lat: 51.4874
+  lon: -3.1782
+  checked: '2026-12-18'
 
 - id: levy-biu
   name: Levy group
@@ -419,12 +949,13 @@
   - Amikam Levy
   institution: Bar-Ilan University
   wikidata: Q1124657
-  website: https://ch.biu.ac.il/node/2157
+  website: https://sites.biu.ac.il/en/levy-research-group
+  manual_check: true
   city: Ramat Gan
   country: Israel
   lat: 32.0678
   lon: 34.8425
-  checked: '2026-10-15'
+  checked: '2026-12-17'
 
 - id: li-wustl
   name: Li group
@@ -432,17 +963,20 @@
   - Jr-Shin Li
   institution: Washington University in St. Louis
   wikidata: Q777403
-  website: https://research.engineering.wustl.edu/~jsli/AMLab/Home.html
-  city: St. Louis County
+  website: https://sites.wustl.edu/jsli/
+  city: St. Louis
   country: United States
   lat: 38.648
   lon: -90.305
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: lidar-usc
   name: Quantum Computation and Open Quantum Systems
   pis:
   - Daniel A. Lidar
+  arxiv_names:
+    Daniel A. Lidar:
+    - D. A. Lidar
   institution: University of Southern California
   wikidata: Q4614
   website: https://qserver.usc.edu/
@@ -450,7 +984,23 @@
   country: United States
   lat: 34.0217
   lon: -118.2853
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: lombardo-uba
+  name: Lombardo group
+  pis:
+  - Fernando C. Lombardo
+  arxiv_names:
+    Fernando C. Lombardo:
+    - F. C. Lombardo
+  institution: University of Buenos Aires
+  wikidata: Q194223
+  website: https://users.df.uba.ar/lombardo/
+  city: Buenos Aires
+  country: Argentina
+  lat: -34.5997
+  lon: -58.3731
+  checked: '2026-12-18'
 
 - id: lu-sustech
   name: Lu group
@@ -458,12 +1008,12 @@
   - Dawei Lu
   institution: Southern University of Science and Technology
   wikidata: Q7568723
-  website: https://phy.sustech.edu.cn/faculty/detail/id/1258.html?lang=en-us
+  website: https://spinq.com.cn/
   city: Shenzhen
-  country: People's Republic of China
+  country: China
   lat: 22.6006
   lon: 113.9947
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: lukin-harvard
   name: Lukin group
@@ -472,17 +1022,20 @@
   institution: Harvard University
   wikidata: Q13371
   website: https://lukin.physics.harvard.edu/
+  manual_check: true
   city: Cambridge
   country: United States
   lat: 42.3744
   lon: -71.1169
   checked: '2026-10-14'
-  manual_check: true
 
 - id: luy-kit
   name: Luy group
   pis:
   - Burkhard Luy
+  arxiv_names:
+    Burkhard Luy:
+    - Burkard Luy
   institution: Karlsruhe Institute of Technology
   wikidata: Q309988
   website: https://www.ioc.kit.edu/luy/82.php
@@ -490,19 +1043,33 @@
   country: Germany
   lat: 49.0996
   lon: 8.4319
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
-- id: mabuchi-stanford
-  name: Mabuchi group
+- id: mahesh-iiserpune
+  name: NMR Quantum Information Lab
   pis:
-  - Hideo Mabuchi
-  institution: Stanford University
-  wikidata: Q41506
-  website: https://appliedphysics.stanford.edu/profile/48
+  - T. S. Mahesh
+  institution: IISER Pune
+  wikidata: Q12443996
+  website: https://www.iiserpune.ac.in/research/department/physics/people/faculty/regular-faculty/t-s-mahesh/292
+  city: Pune
+  country: India
+  lat: 18.5477
+  lon: 73.8079
+  checked: '2026-12-18'
+
+- id: malinovskaya-stevens
+  name: Malinovskaya group
+  pis:
+  - Svetlana A. Malinovskaya
+  institution: Stevens Institute of Technology
+  wikidata: Q657222
+  website: https://www.stevens.edu/profile/smalinov
+  city: Hoboken
   country: United States
-  lat: 37.4275
-  lon: -122.1703
-  checked: '2026-10-15'
+  lat: 40.7449
+  lon: -74.0239
+  checked: '2026-12-18'
 
 - id: marecek-ctu
   name: Mareček group
@@ -515,7 +1082,34 @@
   country: Czech Republic
   lat: 50.1022
   lon: 14.3885
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: marquardt-mpl
+  name: Marquardt Division
+  pis:
+  - Florian Marquardt
+  institution: Max Planck Institute for the Science of Light
+  wikidata: Q1912109
+  website: https://mpl.mpg.de/divisions/marquardt-division
+  city: Erlangen
+  country: Germany
+  lat: 49.5825
+  lon: 11.0273
+  checked: '2026-12-18'
+
+- id: matsuzaki-chuo
+  name: Matsuzaki group
+  pis:
+  - Yuichiro Matsuzaki
+  institution: Chuo University
+  wikidata: Q1091287
+  website: https://c-research.chuo-u.ac.jp/html/100004540_en.html
+  pin_location: true
+  city: Tokyo
+  country: Japan
+  lat: 35.7081
+  lon: 139.749
+  checked: '2026-12-18'
 
 - id: miller-manchester
   name: Miller group
@@ -523,12 +1117,53 @@
   - Harry J. D. Miller
   institution: University of Manchester
   wikidata: Q230899
-  website: https://theory.physics.manchester.ac.uk/groups/index.php/home/groups/manqs/
+  website: https://www.harryjdmiller.com/
+  manual_check: true
   city: Manchester
   country: United Kingdom
   lat: 53.4661
   lon: -2.2319
-  checked: '2026-10-15'
+  checked: '2026-12-17'
+
+- id: mintert-imperial
+  name: Mintert group
+  pis:
+  - Florian Mintert
+  institution: Imperial College London
+  wikidata: Q189022
+  website: https://profiles.imperial.ac.uk/f.mintert
+  city: London
+  country: United Kingdom
+  lat: 51.4983
+  lon: -0.1769
+  checked: '2026-12-18'
+
+- id: modi-sutd
+  name: Kavan Modi group
+  pis:
+  - Kavan Modi
+  institution: Singapore University of Technology and Design and CQT
+  wikidata: Q11081251
+  website: https://www.sutd.edu.sg/profile/kavan-kishore-modi/
+  note: Also Principal Investigator at the Centre for Quantum Technologies (CQT), Singapore.
+  city: Singapore
+  country: Singapore
+  lat: 1.3401
+  lon: 103.963
+  checked: '2026-12-18'
+
+- id: molmer-nbi
+  name: Mølmer group
+  pis:
+  - Klaus Mølmer
+  institution: Niels Bohr Institute, University of Copenhagen
+  wikidata: Q186285
+  website: https://nbi.ku.dk/english/research/quantum-optics-and-photonics/
+  city: Copenhagen
+  country: Denmark
+  lat: 55.6797
+  lon: 12.5725
+  checked: '2026-12-18'
 
 - id: montangero-padova
   name: Montangero group
@@ -541,7 +1176,7 @@
   country: Italy
   lat: 45.42
   lon: 11.87
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: morigi-saarland
   name: Morigi group
@@ -554,20 +1189,120 @@
   country: Germany
   lat: 49.2556
   lon: 7.0417
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: mottonen-aalto
+  name: Quantum Computing and Devices (QCD)
+  pis:
+  - Mikko Möttönen
+  institution: Aalto University
+  wikidata: Q300980
+  website: https://www.aalto.fi/en/department-of-applied-physics/quantum-computing-and-devices-qcd
+  city: Espoo
+  country: Finland
+  lat: 60.1861
+  lon: 24.8286
+  checked: '2026-12-18'
 
 - id: muga-ehu
   name: Muga group
   pis:
   - Juan Gonzalo Muga
+  arxiv_names:
+    Juan Gonzalo Muga:
+    - J. G. Muga
   institution: University of the Basque Country
   wikidata: Q1232428
-  website: https://research.science.eus/investigadores/255467/detalle?lang=en
+  website: https://www.ehu.eus/en/web/quinst/people/-/asset_publisher/Jxs3/content/gonzalo-muga
+  note: Professor Emeritus / retired from UPV/EHU.
   city: Leioa
   country: Spain
   lat: 43.3314
   lon: -2.9706
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: muller-pgi-8-juelich
+  name: Solid State Quantum Optics (PGI-8)
+  pis:
+  - Matthias M. Müller
+  institution: Forschungszentrum Jülich
+  wikidata: Q697111
+  website: https://www.fz-juelich.de/en/pgi/pgi-8/research-groups/solid-state-quantum-optics
+  note: Part of the Institute for Quantum Control ([PGI-8](groups/pgi-8-juelich/)), Forschungszentrum Jülich.
+  city: Jülich
+  country: Germany
+  lat: 50.905
+  lon: 6.4119
+  checked: '2026-12-18'
+
+- id: murch-berkeley
+  name: Murch group
+  pis:
+  - Kater W. Murch
+  arxiv_names:
+    Kater W. Murch:
+    - K. W. Murch
+  institution: University of California, Berkeley
+  wikidata: Q168756
+  website: https://physics.berkeley.edu/people/kater-murch
+  city: Berkeley
+  country: United States
+  lat: 37.8719
+  lon: -122.2583
+  checked: '2026-12-18'
+
+- id: mustecaplioglu-koc
+  name: QUEST — Müstecaplıoğlu group
+  pis:
+  - Özgür E. Müstecaplıoğlu
+  institution: Koç University
+  wikidata: Q1193155
+  website: https://quest.ku.edu.tr/
+  manual_check: true
+  city: Istanbul
+  country: Turkey
+  lat: 41.1978
+  lon: 29.065
+  checked: '2026-12-18'
+
+- id: nori-riken
+  name: Quantum Information Physics Theory Research Team
+  pis:
+  - Franco Nori
+  institution: RIKEN Center for Quantum Computing
+  wikidata: Q1153275
+  website: https://www.riken.jp/en/research/labs/rqc/qtm_inf_phys_theor_res/
+  city: Wakō
+  country: Japan
+  lat: 35.7803
+  lon: 139.6125
+  checked: '2026-12-18'
+
+- id: nurdin-unsw
+  name: Nurdin group
+  pis:
+  - Hendra I. Nurdin
+  institution: University of New South Wales
+  wikidata: Q734764
+  website: https://www.unsw.edu.au/staff/hendra-nurdin
+  city: Sydney
+  country: Australia
+  lat: -33.9169
+  lon: 151.2325
+  checked: '2026-12-18'
+
+- id: oliver-mit
+  name: Engineering Quantum Systems (EQuS)
+  pis:
+  - William D. Oliver
+  institution: Massachusetts Institute of Technology
+  wikidata: Q49108
+  website: https://equs.mit.edu/william-d-oliver/
+  city: Cambridge
+  country: United States
+  lat: 42.3597
+  lon: -71.0919
+  checked: '2026-12-18'
 
 - id: palma-palermo
   name: Palma group
@@ -575,12 +1310,28 @@
   - G. Massimo Palma
   institution: University of Palermo
   wikidata: Q1641504
-  website: https://quantum.unipa.it/
+  website: https://quantum.unipa.it/people/g-massimo-palma/
   city: Palermo
   country: Italy
   lat: 38.1177
   lon: 13.3701
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: paraoanu-aalto
+  name: Kvantti group
+  pis:
+  - Gheorghe Sorin Paraoanu
+  arxiv_names:
+    Gheorghe Sorin Paraoanu:
+    - G. S. Paraoanu
+  institution: Aalto University
+  wikidata: Q300980
+  website: https://www.aalto.fi/en/people/gheorghe-sorin-paraoanu
+  city: Espoo
+  country: Finland
+  lat: 60.1861
+  lon: 24.8286
+  checked: '2026-12-18'
 
 - id: paspalakis-patras
   name: Paspalakis & Stefanatos group
@@ -590,25 +1341,42 @@
   institution: University of Patras
   wikidata: Q1462246
   website: https://matersci.upatras.gr/quantum-group/people.html
-  city: Rio Municipal Unit
+  city: Patras
   country: Greece
   lat: 38.2867
   lon: 21.7864
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: paternostro-palermo
   name: Paternostro group
   pis:
   - Mauro Paternostro
+  arxiv_names:
+    Mauro Paternostro:
+    - M. Paternostro
   institution: University of Palermo
   wikidata: Q1641504
-  website: https://quantum.unipa.it/author/mauro-paternostro/
+  website: https://quantum.unipa.it/people/mauro-paternostro/
   note: Also professor at Queen's University Belfast.
   city: Palermo
   country: Italy
   lat: 38.1177
   lon: 13.3701
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: pati-tcgcrest
+  name: CQuERE — Pati group
+  pis:
+  - Arun Kumar Pati
+  institution: TCG CREST
+  wikidata: Q103821485
+  website: https://www.tcgcrest.org/cquere-publications/
+  pin_location: true
+  city: Kolkata
+  country: India
+  lat: 22.5726
+  lon: 88.4339
+  checked: '2026-12-18'
 
 - id: pechen-steklov
   name: Department of Mathematical Methods for Quantum Technologies
@@ -621,7 +1389,7 @@
   country: Russia
   lat: 55.6947
   lon: 37.5644
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: peng-ustc
   name: Peng group
@@ -631,10 +1399,10 @@
   wikidata: Q1074103
   website: https://faculty.ustc.edu.cn/pengxinhua/en/index/1035015/list/index.htm
   city: Hefei
-  country: People's Republic of China
+  country: China
   lat: 31.8417
   lon: 117.2589
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: petersen-anu
   name: Petersen group
@@ -647,7 +1415,7 @@
   country: Australia
   lat: -35.2778
   lon: 149.1205
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: pgi-12-juelich
   name: Quantum Computing Analytics (PGI-12)
@@ -663,21 +1431,38 @@
   country: Germany
   lat: 50.905
   lon: 6.4119
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: pgi-8-juelich
   name: Quantum Control (PGI-8)
   pis:
   - Tommaso Calarco
   - Felix Motzoi
+  arxiv_names:
+    Tommaso Calarco:
+    - T. Calarco
   institution: Forschungszentrum Jülich
   wikidata: Q697111
   website: https://www.fz-juelich.de/en/pgi/pgi-8
+  note: See also [Matthias M. Müller group](groups/muller-pgi-8-juelich/) at PGI-8, Forschungszentrum Jülich.
   city: Jülich
   country: Germany
   lat: 50.905
   lon: 6.4119
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: pichler-innsbruck
+  name: Pichler group
+  pis:
+  - Hannes Pichler
+  institution: University of Innsbruck and IQOQI
+  wikidata: Q875788
+  website: https://iqoqi.at/en/research/groups/752-pichler-group-quantum-science-theory
+  city: Innsbruck
+  country: Austria
+  lat: 47.2631
+  lon: 11.3839
+  checked: '2026-12-18'
 
 - id: pick-huji
   name: Pick group
@@ -690,20 +1475,23 @@
   country: Israel
   lat: 31.7942
   lon: 35.2428
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: plenio-ulm
   name: Controlled Quantum Dynamics
   pis:
   - Martin B. Plenio
+  arxiv_names:
+    Martin B. Plenio:
+    - M. B. Plenio
   institution: Ulm University
   wikidata: Q835662
-  website: https://uni-ulm.de/nawi/institut-fuer-theoretische-physik-start-page/controlled-quantum-dynamics
+  website: https://www.uni-ulm.de/nawi/institut-fuer-theoretische-physik-start-page/controlled-quantum-dynamics
   city: Ulm
   country: Germany
   lat: 48.4221
   lon: 9.9538
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: poggi-strathclyde
   name: Poggi group
@@ -716,7 +1504,33 @@
   country: United Kingdom
   lat: 55.8617
   lon: -4.2416
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: polkovnikov-bu
+  name: Polkovnikov group
+  pis:
+  - Anatoli Polkovnikov
+  institution: Boston University
+  wikidata: Q49110
+  website: https://www.bu.edu/physics/profile/anatoli-polkovnikov/
+  city: Boston
+  country: United States
+  lat: 42.3489
+  lon: -71.1003
+  checked: '2026-12-18'
+
+- id: pozzoli-rennes
+  name: Pozzoli group
+  pis:
+  - Eugenio Pozzoli
+  institution: University of Rennes (IRMAR)
+  wikidata: Q1987282
+  website: https://sites.google.com/view/eugeniopozzoli/home
+  city: Rennes
+  country: France
+  lat: 48.1179
+  lon: -1.6379
+  checked: '2026-12-18'
 
 - id: pupillo-strasbourg
   name: Pupillo group
@@ -724,12 +1538,12 @@
   - Guido Pupillo
   institution: University of Strasbourg (ISIS)
   wikidata: Q33121387
-  website: https://isis.unistra.fr/cesq/pupillo-physique-quantique/
+  website: https://isis.unistra.fr/en/cesq/pupillo-quantum-physics/
   city: Strasbourg
   country: France
   lat: 48.5736
   lon: 7.7587
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: quantic-inria
   name: QUANTIC
@@ -744,26 +1558,68 @@
   - Antoine Tilloy
   institution: Inria Paris, ENS – PSL and Mines Paris – PSL
   wikidata: Q83259
-  website: https://quantic.phys.ens.fr/people.html
-  note: Pierre Rouchon, also a QUANTIC PI, has his own entry (rouchon-mines).
+  website: https://quantic-paris.fr/people.html
+  note: Pierre Rouchon, also a QUANTIC PI, has his own entry ([Pierre Rouchon group](groups/rouchon-mines/)).
   city: Paris
   country: France
   lat: 48.8419
   lon: 2.3447
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: quiroz-jhu
+  name: Quiroz group
+  pis:
+  - Gregory Quiroz
+  institution: Johns Hopkins University Applied Physics Laboratory
+  wikidata: Q249373
+  website: https://www.jhuapl.edu/about/people/gregory-quiroz
+  city: Laurel
+  country: United States
+  lat: 39.1653
+  lon: -76.8972
+  checked: '2026-12-18'
 
 - id: rabitz-princeton
   name: Rabitz group
   pis:
   - Herschel Rabitz
+  arxiv_names:
+    Herschel Rabitz:
+    - Rabitz Herschel
   institution: Princeton University
   wikidata: Q21578
-  website: https://rabitz.princeton.edu/
+  website: https://chemistry.princeton.edu/faculty-research/faculty/herschel-rabitz/
   city: Princeton
   country: United States
   lat: 40.3453
   lon: -74.6561
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: rabl-wmi
+  name: Rabl group
+  pis:
+  - Peter Rabl
+  institution: Walther-Meißner-Institut and Technical University of Munich
+  wikidata: Q1492273
+  website: https://www.wmi.badw.de/the-institute/team/peter-rabl
+  city: Garching bei München
+  country: Germany
+  lat: 48.2643
+  lon: 11.6757
+  checked: '2026-12-18'
+
+- id: retzker-huji
+  name: Retzker group
+  pis:
+  - Alex Retzker
+  institution: Hebrew University of Jerusalem
+  wikidata: Q174158
+  website: https://nano.huji.ac.il/people/alex-retzker
+  city: Jerusalem
+  country: Israel
+  lat: 31.7942
+  lon: 35.2428
+  checked: '2026-12-18'
 
 - id: richter-regensburg
   name: Richter group
@@ -771,12 +1627,28 @@
   - Klaus Richter
   institution: University of Regensburg
   wikidata: Q574571
-  website: https://www.uni-regensburg.de/en/physics/research/wg/richter-group
+  website: https://www.uni-regensburg.de/en/physics/research/wg/richter-group/home
   city: Regensburg
   country: Germany
   lat: 48.9992
   lon: 12.0932
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: rimbach-russ-qutech
+  name: Rimbach-Russ group
+  pis:
+  - Maximilian Rimbach-Russ
+  arxiv_names:
+    Maximilian Rimbach-Russ:
+    - Maximilian Russ
+  institution: QuTech, Delft University of Technology
+  wikidata: Q752663
+  website: https://qutech.nl/lab/rimbach-russ-group/
+  city: Delft
+  country: Netherlands
+  lat: 52.0017
+  lon: 4.3725
+  checked: '2026-12-18'
 
 - id: rouchon-mines
   name: Rouchon group
@@ -789,7 +1661,7 @@
   country: France
   lat: 48.845
   lon: 2.339
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: ruschhaupt-ucc
   name: Ruschhaupt group
@@ -797,17 +1669,20 @@
   - Andreas Ruschhaupt
   institution: University College Cork
   wikidata: Q1574185
-  website: https://research.ucc.ie/en/persons/andreas-ruschhaupt
+  website: https://www.ucc.ie/en/quantumcontrol/
   city: Cork
   country: Ireland
   lat: 51.8929
   lon: -8.4929
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: saffman-wisconsin
   name: Saffman group
   pis:
   - Mark Saffman
+  arxiv_names:
+    Mark Saffman:
+    - M. Saffman
   institution: University of Wisconsin–Madison
   wikidata: Q838330
   website: https://www.physics.wisc.edu/directory/saffman-mark/
@@ -815,7 +1690,20 @@
   country: United States
   lat: 43.0753
   lon: -89.4042
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: sanders-calgary
+  name: Sanders group
+  pis:
+  - Barry C. Sanders
+  institution: University of Calgary
+  wikidata: Q1067471
+  website: https://profiles.ucalgary.ca/barry-cyril-sanders
+  city: Calgary
+  country: Canada
+  lat: 51.0775
+  lon: -114.1331
+  checked: '2026-12-18'
 
 - id: schmiedmayer-tuwien
   name: Schmiedmayer group
@@ -823,12 +1711,25 @@
   - Jörg Schmiedmayer
   institution: Atominstitut, TU Wien
   wikidata: Q757615
-  website: http://atomchip.org/
+  website: https://www.tuwien.at/phy/ati/atomphysik-und-quantenoptik/mitarbeiter-innen
   city: Vienna
   country: Austria
   lat: 48.1967
   lon: 16.4128
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: schoelkopf-yale
+  name: Schoelkopf Lab
+  pis:
+  - Robert J. Schoelkopf
+  institution: Yale University
+  wikidata: Q49112
+  website: https://rsl.yale.edu/
+  city: New Haven
+  country: United States
+  lat: 41.3111
+  lon: -72.9267
+  checked: '2026-12-18'
 
 - id: schulte-herbrueggen-tum
   name: Schulte-Herbrüggen group
@@ -841,20 +1742,144 @@
   country: Germany
   lat: 48.1481
   lon: 11.5681
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: schuster-stanford
+  name: Schuster Lab
+  pis:
+  - David I. Schuster
+  arxiv_names:
+    David I. Schuster:
+    - D. I. Schuster
+  institution: Stanford University
+  wikidata: Q41506
+  website: https://schusterlab.stanford.edu/
+  city: Stanford
+  country: United States
+  lat: 37.4275
+  lon: -122.1703
+  checked: '2026-12-18'
+
+- id: sels-bu
+  name: Sels group
+  pis:
+  - Dries Sels
+  institution: Boston University
+  wikidata: Q49110
+  website: https://www.bu.edu/physics/profile/dries-sels/
+  city: Boston
+  country: United States
+  lat: 42.3489
+  lon: -71.1003
+  checked: '2026-12-18'
+
+- id: shermer-swansea
+  name: Shermer group
+  pis:
+  - Sophie Shermer
+  arxiv_names:
+    Sophie Shermer:
+    - S. G. Schirmer
+    - Sophie Schirmer
+    - Sonia Schirmer
+    - Sophie G. Shermer
+  institution: Swansea University
+  wikidata: Q1420500
+  website: https://www.swansea.ac.uk/staff/s.schirmer/
+  city: Swansea
+  country: United Kingdom
+  lat: 51.6097
+  lon: -3.9806
+  checked: '2026-12-18'
+
+- id: siddiqi-berkeley
+  name: Quantum Nanoelectronics Laboratory
+  pis:
+  - Irfan Siddiqi
+  institution: University of California, Berkeley
+  wikidata: Q168756
+  website: https://physics.berkeley.edu/research-faculty/quantum-nanoelectronics-laboratory
+  city: Berkeley
+  country: United States
+  lat: 37.8719
+  lon: -122.2583
+  checked: '2026-12-18'
+
+- id: sola-ucm
+  name: Solá group
+  pis:
+  - Ignacio R. Solá
+  institution: Complutense University of Madrid
+  wikidata: Q219694
+  website: https://www.ucm.es/chemical-sciences/quantum-control
+  city: Madrid
+  country: Spain
+  lat: 40.449
+  lon: -3.727
+  checked: '2026-12-18'
+
+- id: sonnerborn-kau
+  name: Sönnerborn group
+  pis:
+  - Ole Sönnerborn
+  institution: Karlstad University
+  wikidata: Q1858061
+  website: https://www.kau.se/en/researchers/ole-sonnerborn
+  city: Karlstad
+  country: Sweden
+  lat: 59.4058
+  lon: 13.5817
+  checked: '2026-12-18'
 
 - id: sugny-dijon
   name: Sugny group
   pis:
   - Dominique Sugny
+  arxiv_names:
+    Dominique Sugny:
+    - Sugny Dominique
+    - D. Sugny
   institution: Université Bourgogne Europe (ICB)
   wikidata: Q287072
-  website: https://icb.u-bourgogne.fr/personnel/dominique-sugny/
+  website: https://icb.cnrs.fr/equipe/dominique-sugny/
+  manual_check: true
   city: Dijon
   country: France
   lat: 47.3125
   lon: 5.0708
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: sun-tsinghua
+  name: Luyan Sun group
+  pis:
+  - Luyan Sun
+  arxiv_names:
+    Luyan Sun:
+    - Luayn Sun
+  institution: Tsinghua University
+  wikidata: Q16955
+  website: https://cqi.tsinghua.edu.cn/en/People/Faculty/SunLuyan.htm
+  city: Beijing
+  country: China
+  lat: 40
+  lon: 116.3267
+  checked: '2026-12-18'
+
+- id: taminiau-qutech
+  name: Taminiau Lab
+  pis:
+  - Tim H. Taminiau
+  arxiv_names:
+    Tim H. Taminiau:
+    - T. H. Taminiau
+  institution: QuTech, Delft University of Technology
+  wikidata: Q752663
+  website: https://qutech.nl/lab/taminiau-lab/
+  city: Delft
+  country: Netherlands
+  lat: 52.0017
+  lon: 4.3725
+  checked: '2026-12-18'
 
 - id: tannor-weizmann
   name: Tannor group
@@ -862,12 +1887,12 @@
   - David J. Tannor
   institution: Weizmann Institute of Science
   wikidata: Q4182
-  website: https://www.weizmann.ac.il/chemphys/tannor/
+  website: https://www.weizmann.ac.il/chembiophys/tannor/
   city: Rehovot
   country: Israel
   lat: 31.9075
   lon: 34.8092
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: ticozzi-padova
   name: Ticozzi group
@@ -880,7 +1905,7 @@
   country: Italy
   lat: 45.42
   lon: 11.87
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: tomsovic-wsu
   name: Tomsovic group
@@ -893,7 +1918,36 @@
   country: United States
   lat: 46.7252
   lon: -117.1596
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: torrontegui-uc3m
+  name: Torrontegui group
+  pis:
+  - Erik Torrontegui
+  arxiv_names:
+    Erik Torrontegui:
+    - E. Torrontegui
+  institution: Universidad Carlos III de Madrid
+  wikidata: Q1247135
+  website: https://researchportal.uc3m.es/display/inv46597
+  city: Madrid
+  country: Spain
+  lat: 40.3
+  lon: -3.7167
+  checked: '2026-12-18'
+
+- id: ueda-utokyo
+  name: Ueda group
+  pis:
+  - Masahito Ueda
+  institution: University of Tokyo
+  wikidata: Q7842
+  website: https://cat.phys.s.u-tokyo.ac.jp/
+  city: Tokyo
+  country: Japan
+  lat: 35.7134
+  lon: 139.7623
+  checked: '2026-12-18'
 
 - id: viola-dartmouth
   name: Viola group
@@ -906,12 +1960,15 @@
   country: United States
   lat: 43.7033
   lon: -72.2883
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: vitanov-sofia
   name: Vitanov group
   pis:
   - Nikolay V. Vitanov
+  arxiv_names:
+    Nikolay V. Vitanov:
+    - N. V. Vitanov
   institution: Sofia University
   wikidata: Q841581
   website: https://www.phys.uni-sofia.bg/?page_id=47
@@ -919,12 +1976,67 @@
   country: Bulgaria
   lat: 42.6936
   lon: 23.335
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: wallraff-eth
+  name: Quantum Device Lab
+  pis:
+  - Andreas Wallraff
+  institution: ETH Zurich
+  wikidata: Q11942
+  website: https://qudev.phys.ethz.ch/
+  city: Zurich
+  country: Switzerland
+  lat: 47.3764
+  lon: 8.5479
+  checked: '2026-12-18'
+
+- id: walsworth-umd
+  name: Walsworth group
+  pis:
+  - Ronald L. Walsworth
+  institution: University of Maryland, College Park
+  wikidata: Q503415
+  website: https://walsworth.umd.edu/
+  city: College Park
+  country: United States
+  lat: 38.9881
+  lon: -76.9425
+  checked: '2026-12-18'
+
+- id: wang-cityu
+  name: Xin Wang group
+  pis:
+  - Xin Wang
+  institution: City University of Hong Kong
+  wikidata: Q787360
+  website: https://xwangcityu.wixsite.com/quantumtheorygroup
+  city: Hong Kong
+  country: China
+  lat: 22.3364
+  lon: 114.173
+  checked: '2026-12-18'
+
+- id: weidner-bristol
+  name: Weidner group
+  pis:
+  - Carrie A. Weidner
+  institution: University of Bristol
+  wikidata: Q459506
+  website: https://www.bristol.ac.uk/qet-labs/research/weidner/
+  city: Bristol
+  country: United Kingdom
+  lat: 51.4564
+  lon: -2.6044
+  checked: '2026-12-18'
 
 - id: whaley-berkeley
   name: Whaley group
   pis:
   - K. Birgitta Whaley
+  arxiv_names:
+    K. Birgitta Whaley:
+    - Birgitta Whaley
   institution: University of California, Berkeley
   wikidata: Q168756
   website: https://chemistry.berkeley.edu/people/k-birgitta-whaley
@@ -932,45 +2044,117 @@
   country: United States
   lat: 37.8719
   lon: -122.2583
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: wimberger-parma
+  name: Wimberger group
+  pis:
+  - Sandro Wimberger
+  institution: University of Parma
+  wikidata: Q1758474
+  website: https://personale.unipr.it/en/ugovdocenti/person/145186
+  city: Parma
+  country: Italy
+  lat: 44.801
+  lon: 10.3251
+  checked: '2026-12-18'
 
 - id: wiseman-griffith
   name: Wiseman group
   pis:
   - Howard M. Wiseman
+  arxiv_names:
+    Howard M. Wiseman:
+    - H. W. Wiseman
+    - H. M. Wiseman
   institution: Griffith University
   wikidata: Q1202292
   website: https://howardwiseman.me
+  city: Brisbane
   country: Australia
   lat: -27.5526
   lon: 153.0539
-  checked: '2026-10-15'
+  checked: '2026-12-18'
 
 - id: wisniewski-aau
-  name: Wisniewski group
+  name: Wiśniewski group
   pis:
-  - Rafal Wisniewski
+  - Rafał Wiśniewski
   institution: Aalborg University
   wikidata: Q601956
-  website: https://vbn.aau.dk/en/persons/rafal-wisniewski
+  website: https://vbn.aau.dk/en/persons/raf/
+  manual_check: true
   city: Aalborg
   country: Denmark
   lat: 57.015
   lon: 9.985
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: wrachtrup-stuttgart
+  name: 3rd Institute of Physics
+  pis:
+  - Jörg Wrachtrup
+  institution: University of Stuttgart
+  wikidata: Q122453
+  website: https://www.pi3.uni-stuttgart.de/team/Wrachtrup-00001/
+  city: Stuttgart
+  country: Germany
+  lat: 48.7817
+  lon: 9.1752
+  checked: '2026-12-18'
+
+- id: wu-ehu
+  name: Lian-Ao Wu group
+  pis:
+  - Lian-Ao Wu
+  institution: University of the Basque Country
+  wikidata: Q1232428
+  website: https://www.ikerbasque.net/en/lianao-wu
+  city: Leioa
+  country: Spain
+  lat: 43.3314
+  lon: -2.9706
+  checked: '2026-12-18'
 
 - id: wu-tsinghua
-  name: Wu group
+  name: Re-Bing Wu group
   pis:
   - Re-Bing Wu
   institution: Tsinghua University
   wikidata: Q16955
   website: https://www.au.tsinghua.edu.cn/info/1076/3251.htm
   city: Beijing
-  country: People's Republic of China
+  country: China
   lat: 40
   lon: 116.3267
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: xia-fzu
+  name: Xia group
+  pis:
+  - Yan Xia
+  institution: Fuzhou University
+  wikidata: Q470963
+  website: https://jwch.fzu.edu.cn/jwcgk/cld/xy_fcz.htm
+  manual_check: true
+  city: Fuzhou
+  country: China
+  lat: 26.0597
+  lon: 119.1937
+  checked: '2026-12-18'
+
+- id: xue-scnu
+  name: Xue group
+  pis:
+  - Zheng-Yuan Xue
+  institution: South China Normal University
+  wikidata: Q3551815
+  website: https://staff.scnu.edu.cn/zyxue
+  city: Guangzhou
+  country: China
+  lat: 23.1365
+  lon: 113.35
+  checked: '2026-12-18'
 
 - id: yamamoto-keio
   name: Yamamoto group
@@ -979,25 +2163,58 @@
   institution: Keio University
   wikidata: Q815432
   website: https://www.keio.ac.jp/en/faculty/k_100011469/
-  city: Mita
+  pin_location: true
+  city: Yokohama
   country: Japan
-  lat: 35.6492
-  lon: 139.7428
-  checked: '2026-10-15'
+  lat: 35.5546
+  lon: 139.6546
+  checked: '2026-12-18'
 
 - id: yelin-harvard
   name: Yelin group
   pis:
   - Susanne F. Yelin
+  arxiv_names:
+    Susanne F. Yelin:
+    - S. F. Yelin
   institution: Harvard University
   wikidata: Q13371
   website: https://www.physics.harvard.edu/people/facpages/yelin
+  manual_check: true
   city: Cambridge
   country: United States
   lat: 42.3744
   lon: -71.1169
   checked: '2026-10-14'
-  manual_check: true
+
+- id: yi-nenu
+  name: Yi group
+  pis:
+  - X. X. Yi
+  arxiv_names:
+    X. X. Yi:
+    - Xuexi Yi
+  institution: Northeast Normal University
+  wikidata: Q4393424
+  website: https://cqs.nenu.edu.cn/info/1060/1145.htm
+  city: Changchun
+  country: China
+  lat: 43.862
+  lon: 125.3269
+  checked: '2026-12-18'
+
+- id: yu-stevens
+  name: Ting Yu group
+  pis:
+  - Ting Yu
+  institution: Stevens Institute of Technology
+  wikidata: Q657222
+  website: https://www.stevens.edu/profile/tyu1
+  city: Hoboken
+  country: United States
+  lat: 40.7449
+  lon: -74.0239
+  checked: '2026-12-18'
 
 - id: yuan-cuhk
   name: Yuan group
@@ -1007,7 +2224,20 @@
   wikidata: Q15570
   website: https://www4.mae.cuhk.edu.hk/peoples/yuan-haidong/
   city: Hong Kong
-  country: People's Republic of China
+  country: China
   lat: 22.4197
   lon: 114.2068
-  checked: '2026-10-15'
+  checked: '2026-12-18'
+
+- id: zhang-polyu
+  name: Guofeng Zhang group
+  pis:
+  - Guofeng Zhang
+  institution: The Hong Kong Polytechnic University
+  wikidata: Q1187271
+  website: https://www.polyu.edu.hk/ama/people/academic-staff/prof-zhang-guofeng/
+  city: Hong Kong
+  country: China
+  lat: 22.305
+  lon: 114.18
+  checked: '2026-12-18'

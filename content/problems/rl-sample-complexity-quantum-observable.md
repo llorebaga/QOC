@@ -59,11 +59,12 @@ multi-qubit and multi-mode control tasks are practically solvable in situ [@siva
 model-free quantum control and analyzed bosonic state preparation in a circuit-QED cavity–transmon architecture using a
 single-bit Wigner-parity reward [@sivak2022modelfree]. Even for *verifying* (rather than learning) a target bosonic
 state of fidelity $\mathcal{F}$ via direct Wigner sampling, they proved that the number of shots $M$ needed to resolve
-the fidelity to precision $1 - \mathcal{F}$ satisfies the lower bound
+the fidelity to one-standard-deviation precision $1 - \mathcal{F}$ satisfies the lower bound
 
 $$M > \frac{4(1 + \delta_{\mathrm{target}})^2 - \mathcal{F}^2}{(1 - \mathcal{F})^2},$$
 
-where $\delta_{\mathrm{target}}$ is the Wigner negativity volume of the target state [@sivak2022modelfree]. Thus, more
+where $\delta_{\mathrm{target}} = \int |W_{\mathrm{target}}(\alpha)|\,d^2\alpha - 1$ is the Wigner negativity volume
+of the target state [@sivak2022modelfree]. Thus, more
 non-classical target states (larger $\delta_{\mathrm{target}}$) inherently amplify reward-estimation variance. In
 simulations with proximal policy optimization (PPO), learning high-fidelity Fock, cat, and GKP state-preparation
 circuits required $10^6$–$10^8$ measurement shots — feasible at $\sim 100\text{ kHz}$ superconducting repetition rates

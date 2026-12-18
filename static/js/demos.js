@@ -13,12 +13,21 @@
   const pathFrom = (pts) => pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
   const fmtExp = (x) => (x < 1e-6 ? "< 10⁻⁶" : x < 1e-2 ? x.toExponential(2) : x.toFixed(4));
   const fmtPct = (x) => (x * 100).toFixed(2) + "%";
+  const fmtTick = (v) => (Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : v.toFixed(1));
+
+  function niceSymBound(raw) {
+    if (raw <= 0) return 1;
+    const exp = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / exp;
+    const step = f <= 1 ? 1 : f <= 1.5 ? 1.5 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 3 ? 3 : f <= 4 ? 4 : f <= 5 ? 5 : f <= 6 ? 6 : f <= 8 ? 8 : 10;
+    return step * exp;
+  }
 
   function clearSvg(svg) {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
   }
 
-  function drawFrame(svg, { x0 = 42, x1 = 366, y0 = 14, y1 = 158, xTicks = [], yTicks = [], xLabel = "", yLabel = "" }) {
+  function drawFrame(svg, { x0 = 44, x1 = 364, y0 = 14, y1 = 158, xTicks = [], yTicks = [], xLabel = "", yLabel = "" }) {
     for (const t of yTicks) {
       svg.appendChild(el("line", { class: "d-grid", x1: x0, x2: x1, y1: t.y, y2: t.y }));
       svg.appendChild(el("text", { class: "d-tick", x: x0 - 6, y: t.y + 3.5, "text-anchor": "end" }, t.label));
@@ -34,35 +43,83 @@
     return { x0, x1, y0, y1 };
   }
 
-  function drawLegend(svg, items, x = 50, y = 20) {
-    let cx = x;
-    for (const it of items) {
-      svg.appendChild(el("line", { class: it.cls, x1: cx, x2: cx + 14, y1: y - 3, y2: y - 3 }));
-      svg.appendChild(el("text", { class: "d-legend", x: cx + 18, y: y }, it.label));
-      cx += 24 + it.label.length * 6.2;
-    }
-  }
+  function bindControls(card, updateFn) {
+    const presets = [...card.querySelectorAll("[data-preset]")];
+    let rafId = 0;
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => { rafId = 0; updateFn(); });
+    };
+    const clearActivePreset = () => presets.forEach((b) => b.setAttribute("aria-pressed", "false"));
 
-  function bindPresets(card, update) {
-    card.querySelectorAll("[data-preset]").forEach((btn) => {
+    card.querySelectorAll('input[type="range"]').forEach((inp) => {
+      inp.addEventListener("input", () => { clearActivePreset(); schedule(); });
+    });
+    card.querySelectorAll("select").forEach((sel) => {
+      sel.addEventListener("change", () => { clearActivePreset(); schedule(); });
+    });
+    presets.forEach((btn) => {
       btn.addEventListener("click", () => {
         const vals = JSON.parse(btn.dataset.preset);
         for (const [k, v] of Object.entries(vals)) {
           const inp = card.querySelector(`[name="${k}"]`);
           if (inp) inp.value = String(v);
         }
-        update();
+        presets.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        updateFn();
       });
     });
+  }
+
+  function clientToFrac(svg, clientX, x0, x1) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return 0;
+    const vx = ((clientX - rect.left) / rect.width) * 380;
+    return Math.max(0, Math.min(1, (vx - x0) / (x1 - x0)));
   }
 
   /* ================================================================ 1. DRAG */
   function initDrag(card) {
     const svgWave = card.querySelector('[data-svg="wave"]');
     const svgPop = card.querySelector('[data-svg="pop"]');
+    const readout = card.querySelector("[data-demo-readout]");
+    const defaultHint = readout ? readout.textContent : "";
     const get = (n) => Number(card.querySelector(`[name="${n}"]`).value);
     const out = (n, v) => { const o = card.querySelector(`[data-out="${n}"]`); if (o) o.textContent = v; };
     const stat = (n, v) => { const s = card.querySelector(`[data-stat="${n}"]`); if (s) s.textContent = v; };
+
+    let state = null;
+    let ovWave = null, ovPop = null;
+
+    function showCrosshair(u) {
+      if (!state || !ovWave || !ovPop) return;
+      const idx = Math.round(u * state.steps);
+      const t = state.ts[idx];
+      const x = state.sx(t);
+      clearSvg(ovWave);
+      clearSvg(ovPop);
+      ovWave.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 14, y2: 158 }));
+      ovWave.appendChild(el("circle", { class: "d-probe d-probe-c1", cx: x, cy: state.syW(state.oxs[idx]), r: 3.4 }));
+      ovWave.appendChild(el("circle", { class: "d-probe d-probe-c2", cx: x, cy: state.syW(state.oys[idx]), r: 3.4 }));
+      ovPop.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 14, y2: 158 }));
+      ovPop.appendChild(el("circle", { class: "d-probe d-probe-c3", cx: x, cy: state.syP(state.p0s[idx]), r: 3.2 }));
+      ovPop.appendChild(el("circle", { class: "d-probe d-probe-c1", cx: x, cy: state.syP(state.p1s[idx]), r: 3.4 }));
+      ovPop.appendChild(el("circle", { class: "d-probe d-probe-c2", cx: x, cy: state.syP(Math.min(1, 10 * state.p2s[idx])), r: 3.2 }));
+      if (readout) {
+        readout.textContent = `t = ${t.toFixed(2)} ns · Ωx/2π = ${state.oxs[idx].toFixed(1)} MHz · Ωy/2π = ${state.oys[idx].toFixed(1)} MHz · P1 = ${fmtPct(state.p1s[idx])} · P2 = ${fmtExp(state.p2s[idx])}`;
+      }
+    }
+
+    function hideCrosshair() {
+      if (ovWave) clearSvg(ovWave);
+      if (ovPop) clearSvg(ovPop);
+      if (readout) readout.textContent = defaultHint;
+    }
+
+    for (const svg of [svgWave, svgPop]) {
+      svg.addEventListener("pointermove", (e) => showCrosshair(clientToFrac(svg, e.clientX, 44, 364)));
+      svg.addEventListener("pointerleave", hideCrosshair);
+    }
 
     function update() {
       const beta = get("beta");
@@ -95,18 +152,15 @@
       }
 
       const s2 = Math.SQRT2;
-      // state psi = [r0,i0, r1,i1, r2,i2]
       function deriv(t, y) {
         const [ox, oy] = fields(t);
-        const cr = 0.5 * ox, ci = -0.5 * oy; // c = 0.5*(ox - i*oy)
-        // H*psi
+        const cr = 0.5 * ox, ci = -0.5 * oy;
         const h0r = cr * y[2] - ci * y[3];
         const h0i = cr * y[3] + ci * y[2];
         const h1r = (cr * y[0] + ci * y[1]) + s2 * (cr * y[4] - ci * y[5]);
         const h1i = (cr * y[1] - ci * y[0]) + s2 * (cr * y[5] + ci * y[4]);
         const h2r = s2 * (cr * y[2] + ci * y[3]) + Delta * y[4];
         const h2i = s2 * (cr * y[3] - ci * y[2]) + Delta * y[5];
-        // -i * H*psi => (h_i, -h_r)
         return [h0i, -h0r, h1i, -h1r, h2i, -h2r];
       }
 
@@ -136,50 +190,47 @@
         }
       }
 
-      const finalP1 = p1s[steps];
-      const finalP2 = p2s[steps];
-      stat("p1", fmtPct(finalP1));
-      stat("p2", fmtExp(finalP2));
+      stat("p1", fmtPct(p1s[steps]));
+      stat("p2", fmtExp(p2s[steps]));
       stat("p2max", fmtExp(p2max));
-      stat("err", fmtExp(Math.max(0, 1 - finalP1)));
+      stat("err", fmtExp(Math.max(0, 1 - p1s[steps])));
 
       // Plot 1: waveforms
       clearSvg(svgWave);
-      const maxAmp = Math.max(10, ...oxs.map(Math.abs), ...oys.map(Math.abs)) * 1.12;
+      const peakAmp = Math.max(10, ...oxs.map(Math.abs), ...oys.map(Math.abs));
+      const yBound = niceSymBound(peakAmp * 1.08);
       const sx = (t) => 44 + (t / tg) * 320;
-      const syW = (v) => 86 - (v / maxAmp) * 66;
+      const syW = (v) => 86 - (v / yBound) * 68;
       drawFrame(svgWave, {
         x0: 44, x1: 364, y0: 14, y1: 158,
-        xTicks: [0, 0.5, 1].map((u) => ({ x: sx(u * tg), label: (u * tg).toFixed(0) })),
-        yTicks: [-1, 0, 1].map((u) => ({ y: syW(u * maxAmp * 0.8), label: `${Math.round(u * maxAmp * 0.8)}` })),
+        xTicks: [0, 0.5, 1].map((u) => ({ x: sx(u * tg), label: fmtTick(u * tg) })),
+        yTicks: [-1, 0, 1].map((u) => ({ y: syW(u * yBound), label: fmtTick(u * yBound) })),
         xLabel: "time t (ns)", yLabel: "MHz",
       });
       svgWave.appendChild(el("path", { class: "d-line d-c1", d: pathFrom(ts.map((t, i) => [sx(t), syW(oxs[i])])) }));
       svgWave.appendChild(el("path", { class: "d-line d-c2", d: pathFrom(ts.map((t, i) => [sx(t), syW(oys[i])])) }));
-      drawLegend(svgWave, [{ cls: "d-line d-c1", label: "Ωx (I)" }, { cls: "d-line d-c2", label: "Ωy (Q)" }], 54, 24);
+      ovWave = el("g", {});
+      svgWave.appendChild(ovWave);
 
       // Plot 2: populations
       clearSvg(svgPop);
       const syP = (v) => 158 - Math.min(1.04, Math.max(0, v)) * 140;
       drawFrame(svgPop, {
         x0: 44, x1: 364, y0: 14, y1: 158,
-        xTicks: [0, 0.5, 1].map((u) => ({ x: sx(u * tg), label: (u * tg).toFixed(0) })),
+        xTicks: [0, 0.5, 1].map((u) => ({ x: sx(u * tg), label: fmtTick(u * tg) })),
         yTicks: [0, 0.5, 1].map((v) => ({ y: syP(v), label: v.toFixed(1) })),
         xLabel: "time t (ns)", yLabel: "pop.",
       });
       svgPop.appendChild(el("path", { class: "d-line d-c3", d: pathFrom(ts.map((t, i) => [sx(t), syP(p0s[i])])) }));
       svgPop.appendChild(el("path", { class: "d-line d-c1", d: pathFrom(ts.map((t, i) => [sx(t), syP(p1s[i])])) }));
       svgPop.appendChild(el("path", { class: "d-line d-c2 d-dash", d: pathFrom(ts.map((t, i) => [sx(t), syP(Math.min(1, 10 * p2s[i]))])) }));
-      drawLegend(svgPop, [
-        { cls: "d-line d-c3", label: "P0" },
-        { cls: "d-line d-c1", label: "P1" },
-        { cls: "d-line d-c2 d-dash", label: "10×P2" },
-      ], 54, 24);
+      ovPop = el("g", {});
+      svgPop.appendChild(ovPop);
+
+      state = { steps, ts, oxs, oys, p0s, p1s, p2s, sx, syW, syP };
     }
 
-    card.addEventListener("input", update);
-    card.addEventListener("change", update);
-    bindPresets(card, update);
+    bindControls(card, update);
     update();
   }
 
@@ -191,8 +242,14 @@
     const nInp = card.querySelector('[name="n"]');
     const wcInp = card.querySelector('[name="wc"]');
     const noiseSel = card.querySelector('[name="noise"]');
+    const legSeq = card.querySelector("[data-leg-seq]");
+    const readout = card.querySelector("[data-demo-readout]");
+    const defaultHint = readout ? readout.textContent : "";
     const out = (n, v) => { const o = card.querySelector(`[data-out="${n}"]`); if (o) o.textContent = v; };
     const stat = (n, v) => { const s = card.querySelector(`[data-stat="${n}"]`); if (s) s.textContent = v; };
+
+    let specState = null, cohState = null;
+    let ovSpec = null, ovCoh = null;
 
     function pulseTimes(seq, n) {
       if (seq === "fid" || n <= 0) return [];
@@ -204,15 +261,15 @@
       return deltas;
     }
 
-    // Exact filter function F(z) where z = omega * T
+    // Exact filter function F(z) where z = omega * T (with exact small-z limit)
     function filterVal(z, deltas) {
       const n = deltas.length;
-      if (z < 1e-6) return 0;
+      if (z < 1e-5) return n === 0 ? z * z : 0;
       const sgnEnd = n % 2 === 0 ? -1 : 1; // (-1)^(n+1)
       let re = 1 + sgnEnd * Math.cos(z);
       let im = sgnEnd * Math.sin(z);
       for (let k = 0; k < n; k++) {
-        const s = k % 2 === 0 ? -2 : 2; // 2*(-1)^(k+1)
+        const s = k % 2 === 0 ? -2 : 2;
         const ang = z * deltas[k];
         re += s * Math.cos(ang);
         im += s * Math.sin(ang);
@@ -220,17 +277,42 @@
       return re * re + im * im;
     }
 
-    // Normalized noise PSD S(w) with dimensionless frequency w = omega * T0 (T0 = 1)
     function psd(w, wc, kind) {
       if (kind === "lorentz") return (2 * wc) / (w * w + wc * wc);
-      // 1/f with IR floor and sharp UV cutoff at wc (highlights UDD advantage!)
       if (w > wc) return 0;
       return 1.2 / (w + 0.15 * wc);
     }
 
     function chiAt(tau, deltas, wc, noiseKind) {
-      // integrate over log-spaced grid from wMin to wMax
-      const wMin = 0.02, wMax = 80, M = 320;
+      if (tau <= 0) return 0;
+      if (noiseKind === "lorentz") {
+        // Exact analytical Ornstein–Uhlenbeck integral:
+        // chi(tau) = \int_0^tau \int_0^tau y(t1) y(t2) exp(-wc |t1 - t2|) dt1 dt2
+        const pts = [0, ...deltas.map((d) => d * tau), tau];
+        const nSeg = pts.length - 1;
+        let total = 0;
+        for (let i = 0; i < nSeg; i++) {
+          const Li = pts[i + 1] - pts[i];
+          const xi = wc * Li;
+          total += xi < 1e-4
+            ? Li * Li * (1 - xi / 3 + (xi * xi) / 12 - (xi * xi * xi) / 60)
+            : (2 / (wc * wc)) * (xi + Math.expm1(-xi));
+          const si = i % 2 === 0 ? 1 : -1;
+          const fi = xi < 1e-4 ? Li * (1 - xi / 2 + (xi * xi) / 6) : -Math.expm1(-xi) / wc;
+          for (let j = i + 1; j < nSeg; j++) {
+            const Lj = pts[j + 1] - pts[j];
+            const xj = wc * Lj;
+            const sj = j % 2 === 0 ? 1 : -1;
+            const fj = xj < 1e-4 ? Lj * (1 - xj / 2 + (xj * xj) / 6) : -Math.expm1(-xj) / wc;
+            total += 2 * si * sj * Math.exp(-wc * (pts[j] - pts[i + 1])) * fi * fj;
+          }
+        }
+        return Math.max(0, total);
+      }
+      // Sharp-cutoff 1/f noise: clamp upper integration bound to wc
+      const wMin = 1e-4;
+      const wMax = Math.max(wMin * 2, wc);
+      const M = 600;
       const lr0 = Math.log(wMin), lr1 = Math.log(wMax), dl = (lr1 - lr0) / M;
       let sum = 0;
       for (let i = 0; i < M; i++) {
@@ -242,6 +324,42 @@
       return sum / Math.PI;
     }
 
+    svgSpec.addEventListener("pointermove", (e) => {
+      if (!specState || !ovSpec) return;
+      const u = clientToFrac(svgSpec, e.clientX, 44, 364);
+      const idx = Math.round(u * specState.M);
+      const x = specState.sx(specState.ws[idx]);
+      clearSvg(ovSpec);
+      ovSpec.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 14, y2: 158 }));
+      ovSpec.appendChild(el("circle", { class: "d-probe d-probe-c1", cx: x, cy: specState.sy(specState.fs[idx] / specState.fMax), r: 3.4 }));
+      ovSpec.appendChild(el("circle", { class: "d-probe d-probe-c2", cx: x, cy: specState.sy(specState.ss[idx] / specState.sMax), r: 3.2 }));
+      if (readout) {
+        readout.textContent = `ωT = ${specState.ws[idx].toFixed(2)} · norm. filter = ${(specState.fs[idx] / specState.fMax).toFixed(3)} · norm. S(ω) = ${(specState.ss[idx] / specState.sMax).toFixed(3)}`;
+      }
+    });
+    svgSpec.addEventListener("pointerleave", () => {
+      if (ovSpec) clearSvg(ovSpec);
+      if (readout) readout.textContent = defaultHint;
+    });
+
+    svgCoh.addEventListener("pointermove", (e) => {
+      if (!cohState || !ovCoh) return;
+      const u = clientToFrac(svgCoh, e.clientX, 44, 364);
+      const idx = Math.round(u * cohState.K);
+      const x = cohState.sxT(idx / cohState.K);
+      clearSvg(ovCoh);
+      ovCoh.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 48, y2: 158 }));
+      ovCoh.appendChild(el("circle", { class: "d-probe d-probe-c1", cx: x, cy: cohState.syC(cohState.wSeqs[idx]), r: 3.4 }));
+      ovCoh.appendChild(el("circle", { class: "d-probe d-probe-c3", cx: x, cy: cohState.syC(cohState.wFids[idx]), r: 3.2 }));
+      if (readout) {
+        readout.textContent = `t/T = ${(idx / cohState.K).toFixed(2)} · W(${cohState.label}) = ${fmtPct(cohState.wSeqs[idx])} · W(FID) = ${fmtPct(cohState.wFids[idx])}`;
+      }
+    });
+    svgCoh.addEventListener("pointerleave", () => {
+      if (ovCoh) clearSvg(ovCoh);
+      if (readout) readout.textContent = defaultHint;
+    });
+
     function update() {
       const seq = seqSel.value;
       const n = seq === "fid" ? 0 : Number(nInp.value);
@@ -250,9 +368,10 @@
       nInp.disabled = seq === "fid";
       out("n", String(n));
       out("wc", wc.toFixed(1));
+      const seqLabel = seq === "fid" ? "FID" : `${seq.toUpperCase()}-${n}`;
+      if (legSeq) legSeq.textContent = seqLabel;
 
       const deltas = pulseTimes(seq, n);
-      // Calibrate noise scale so FID at T=1 has W_FID(1) ~ 0.12 (clear visual contrast)
       const rawFid = chiAt(1.0, [], wc, noiseKind);
       const scale = rawFid > 0 ? 2.1 / rawFid : 1;
 
@@ -267,7 +386,7 @@
       const gain = chi > 1e-9 ? chiFid / chi : Infinity;
       stat("gain", gain > 1e4 ? "> 10⁴×" : `${gain.toFixed(1)}×`);
 
-      // Plot 1: Spectrum & filter F(w)/(w^2) vs log10(w) in [0.1, 60]
+      // Plot 1: Spectrum & filter
       clearSvg(svgSpec);
       const l0 = Math.log10(0.1), l1 = Math.log10(60);
       const sx = (w) => 44 + ((Math.log10(w) - l0) / (l1 - l0)) * 320;
@@ -296,20 +415,20 @@
         sPts.push([sx(ws[i]), sy(ss[i] / sMax)]);
         fPts.push([sx(ws[i]), sy(fs[i] / fMax)]);
       }
-      // Shaded noise PSD
       const areaD = `M44 158 ` + sPts.map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ") + ` L364 158 Z`;
       svgSpec.appendChild(el("path", { class: "d-fill-noise", d: areaD }));
       svgSpec.appendChild(el("path", { class: "d-line d-c2", d: pathFrom(sPts) }));
       svgSpec.appendChild(el("path", { class: "d-line d-c1", d: pathFrom(fPts) }));
-      drawLegend(svgSpec, [{ cls: "d-line d-c1", label: "Filter F/(ωT)²" }, { cls: "d-line d-c2", label: "Noise S(ω)" }], 54, 24);
+      ovSpec = el("g", {});
+      svgSpec.appendChild(ovSpec);
+      specState = { M, ws, ss, fs, sMax, fMax, sx, sy };
 
-      // Plot 2: Pulse timing strip (top) + Coherence decay W(t) vs FID (bottom)
+      // Plot 2: Fractional pulse timing strip + final coherence vs sequence duration t
       clearSvg(svgCoh);
       const sxT = (u) => 44 + u * 320;
       const syC = (v) => 158 - v * 108;
-      // Pulse timing strip y in [16, 36]
       svgCoh.appendChild(el("line", { class: "d-axis", x1: 44, x2: 364, y1: 30, y2: 30 }));
-      svgCoh.appendChild(el("text", { class: "d-tick", x: 38, y: 33, "text-anchor": "end" }, "π"));
+      svgCoh.appendChild(el("text", { class: "d-tick", x: 38, y: 33, "text-anchor": "end" }, "δk"));
       for (const d of deltas) {
         const px = sxT(d);
         svgCoh.appendChild(el("line", { class: "d-pulse", x1: px, x2: px, y1: 16, y2: 34 }));
@@ -319,28 +438,26 @@
         x0: 44, x1: 364, y0: 48, y1: 158,
         xTicks: [0, 0.5, 1].map((u) => ({ x: sxT(u), label: u === 0 ? "0" : u === 1 ? "T" : "T/2" })),
         yTicks: [0, 0.5, 1].map((v) => ({ y: syC(v), label: v.toFixed(1) })),
-        xLabel: "total time t", yLabel: "W(t)",
+        xLabel: "total sequence duration t", yLabel: "W(t)",
       });
       const K = 28;
-      const cPts = [], fCPts = [];
+      const cPts = [], fCPts = [], wSeqs = [], wFids = [];
       for (let i = 0; i <= K; i++) {
         const u = i / K;
         const wSeq = u === 0 ? 1 : Math.exp(-scale * chiAt(u, deltas, wc, noiseKind));
         const wF = u === 0 ? 1 : Math.exp(-scale * chiAt(u, [], wc, noiseKind));
+        wSeqs.push(wSeq); wFids.push(wF);
         cPts.push([sxT(u), syC(wSeq)]);
         fCPts.push([sxT(u), syC(wF)]);
       }
       svgCoh.appendChild(el("path", { class: "d-line d-c3 d-dash", d: pathFrom(fCPts) }));
       svgCoh.appendChild(el("path", { class: "d-line d-c1", d: pathFrom(cPts) }));
-      drawLegend(svgCoh, [
-        { cls: "d-line d-c1", label: seq === "fid" ? "FID" : `${seq.toUpperCase()}-${n}` },
-        { cls: "d-line d-c3 d-dash", label: "FID" },
-      ], 210, 60);
+      ovCoh = el("g", {});
+      svgCoh.appendChild(ovCoh);
+      cohState = { K, wSeqs, wFids, sxT, syC, label: seqLabel };
     }
 
-    card.addEventListener("input", update);
-    card.addEventListener("change", update);
-    bindPresets(card, update);
+    bindControls(card, update);
     update();
   }
 
@@ -348,13 +465,47 @@
   function initSta(card) {
     const svgFields = card.querySelector('[data-svg="fields"]');
     const svgFid = card.querySelector('[data-svg="fid"]');
+    const legCd = card.querySelector("[data-leg-cd]");
+    const readout = card.querySelector("[data-demo-readout]");
+    const defaultHint = readout ? readout.textContent : "";
     const get = (n) => Number(card.querySelector(`[name="${n}"]`).value);
     const out = (n, v) => { const o = card.querySelector(`[data-out="${n}"]`); if (o) o.textContent = v; };
     const stat = (n, v) => { const s = card.querySelector(`[data-stat="${n}"]`); if (s) s.textContent = v; };
 
+    let state = null;
+    let ovF = null, ovFid = null;
+
+    function showCrosshair(u) {
+      if (!state || !ovF || !ovFid) return;
+      const idx = Math.round(u * state.steps);
+      const x = state.sx(state.cd.ts[idx]);
+      clearSvg(ovF);
+      clearSvg(ovFid);
+      ovF.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 14, y2: 158 }));
+      ovF.appendChild(el("circle", { class: "d-probe d-probe-c3", cx: x, cy: state.syF(state.cd.Ds[idx]), r: 3.2 }));
+      ovF.appendChild(el("circle", { class: "d-probe d-probe-c2", cx: x, cy: state.syF(state.cd.Oys[idx]), r: 3.4 }));
+      ovFid.appendChild(el("line", { class: "d-crosshair", x1: x, x2: x, y1: 14, y2: 158 }));
+      ovFid.appendChild(el("circle", { class: "d-probe d-probe-c1", cx: x, cy: state.syP(state.cd.F[idx]), r: 3.4 }));
+      ovFid.appendChild(el("circle", { class: "d-probe d-probe-c3", cx: x, cy: state.syP(state.bare.F[idx]), r: 3.2 }));
+      if (readout) {
+        readout.textContent = `t/T = ${state.cd.ts[idx].toFixed(2)} · Δ = ${state.cd.Ds[idx].toFixed(2)} Ω₀ · λ·ΩCD = ${state.cd.Oys[idx].toFixed(2)} Ω₀ · F(CD) = ${fmtPct(state.cd.F[idx])} · F(bare) = ${fmtPct(state.bare.F[idx])}`;
+      }
+    }
+
+    function hideCrosshair() {
+      if (ovF) clearSvg(ovF);
+      if (ovFid) clearSvg(ovFid);
+      if (readout) readout.textContent = defaultHint;
+    }
+
+    for (const svg of [svgFields, svgFid]) {
+      svg.addEventListener("pointermove", (e) => showCrosshair(clientToFrac(svg, e.clientX, 44, 364)));
+      svg.addEventListener("pointerleave", hideCrosshair);
+    }
+
     function evolve(T, lam, D0) {
       const O0 = 1.0;
-      const steps = 200;
+      const steps = Math.max(240, Math.ceil(T * Math.hypot(D0, O0) * 10));
       const dt = T / steps;
       function fields(t) {
         const u = t / T;
@@ -371,7 +522,6 @@
       }
       function deriv(t, y) {
         const [D, Oy] = fields(t);
-        // H = 0.5 * [[D, O0 - i*Oy], [O0 + i*Oy, -D]]; dpsi/dt = -i H psi
         const h0r = 0.5 * (D * y[0] + O0 * y[2] + Oy * y[3]);
         const h0i = 0.5 * (D * y[1] + O0 * y[3] - Oy * y[2]);
         const h1r = 0.5 * (O0 * y[0] - Oy * y[1] - D * y[2]);
@@ -405,7 +555,7 @@
           psi = psi.map((v, i) => v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
         }
       }
-      return { ts, Ds, Oys, F, peak, cost };
+      return { steps, ts, Ds, Oys, F, peak, cost };
     }
 
     function update() {
@@ -415,6 +565,7 @@
       out("T", T.toFixed(1));
       out("lam", lam.toFixed(2));
       out("D0", D0.toFixed(1));
+      if (legCd) legCd.textContent = `With CD (λ=${lam.toFixed(2)})`;
 
       const cd = evolve(T, lam, D0);
       const bare = evolve(T, 0, D0);
@@ -426,18 +577,19 @@
 
       // Plot 1: fields
       clearSvg(svgFields);
-      const maxF = Math.max(D0, cd.peak, 2) * 1.12;
+      const yBound = niceSymBound(Math.max(D0, cd.peak, 2) * 1.08);
       const sx = (u) => 44 + u * 320;
-      const syF = (v) => 86 - (v / maxF) * 66;
+      const syF = (v) => 86 - (v / yBound) * 68;
       drawFrame(svgFields, {
         x0: 44, x1: 364, y0: 14, y1: 158,
         xTicks: [0, 0.5, 1].map((u) => ({ x: sx(u), label: u === 0 ? "0" : u === 1 ? "T" : "T/2" })),
-        yTicks: [-1, 0, 1].map((u) => ({ y: syF(u * maxF * 0.8), label: (u * maxF * 0.8).toFixed(0) })),
+        yTicks: [-1, 0, 1].map((u) => ({ y: syF(u * yBound), label: fmtTick(u * yBound) })),
         xLabel: "normalized time t / T", yLabel: "Ω₀",
       });
       svgFields.appendChild(el("path", { class: "d-line d-c3", d: pathFrom(cd.ts.map((u, i) => [sx(u), syF(cd.Ds[i])])) }));
       svgFields.appendChild(el("path", { class: "d-line d-c2", d: pathFrom(cd.ts.map((u, i) => [sx(u), syF(cd.Oys[i])])) }));
-      drawLegend(svgFields, [{ cls: "d-line d-c3", label: "Δ(t)" }, { cls: "d-line d-c2", label: "λ·ΩCD(t)" }], 54, 24);
+      ovF = el("g", {});
+      svgFields.appendChild(ovF);
 
       // Plot 2: fidelity
       clearSvg(svgFid);
@@ -450,15 +602,13 @@
       });
       svgFid.appendChild(el("path", { class: "d-line d-c3 d-dash", d: pathFrom(bare.ts.map((u, i) => [sx(u), syP(bare.F[i])])) }));
       svgFid.appendChild(el("path", { class: "d-line d-c1", d: pathFrom(cd.ts.map((u, i) => [sx(u), syP(cd.F[i])])) }));
-      drawLegend(svgFid, [
-        { cls: "d-line d-c1", label: `With CD (λ=${lam.toFixed(2)})` },
-        { cls: "d-line d-c3 d-dash", label: "Bare sweep" },
-      ], 54, 146);
+      ovFid = el("g", {});
+      svgFid.appendChild(ovFid);
+
+      state = { steps: cd.steps, cd, bare, sx, syF, syP };
     }
 
-    card.addEventListener("input", update);
-    card.addEventListener("change", update);
-    bindPresets(card, update);
+    bindControls(card, update);
     update();
   }
 

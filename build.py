@@ -18,6 +18,7 @@ import functools
 import hashlib
 import html
 import http.server
+import math
 import subprocess
 import sys
 import threading
@@ -32,6 +33,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 from markupsafe import Markup
 
 from qocsite.content import ContentError, format_reference, render_article
+from qocsite import authors as authors_mod
 from qocsite import selection
 from qocsite.papers import load_papers, yearly_stats
 from qocsite import tracker as paper_tracker
@@ -115,7 +117,6 @@ def load_articles(taxonomy: dict, references: dict, url) -> dict:
 
 PROBLEM_STATUS = {"open": "Open", "partial": "Partial progress", "solved": "Solved"}
 PROBLEM_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-NAME_PARTICLES = {"da", "das", "de", "del", "della", "di", "dos", "el", "la", "le", "van", "vom", "von"}
 
 
 def _surname(name: str) -> str:
@@ -123,11 +124,18 @@ def _surname(name: str) -> str:
     parts = name.strip().split()
     if len(parts) <= 1:
         return name.strip()
-    if len(parts) >= 3 and parts[-2].lower() in NAME_PARTICLES:
-        return " ".join(parts[-2:])
     if len(parts) >= 3 and parts[-2] == "Campos" and parts[-1] == "Venuti":
         return "Campos Venuti"
-    return parts[-1]
+    i = len(parts) - 1
+    while i > 1:
+        prev = parts[i - 1]
+        if "." in prev or (len(prev) == 1 and prev.isupper()):
+            break
+        if prev.lower() in authors_mod.PARTICLES:
+            i -= 1
+        else:
+            break
+    return " ".join(parts[i:])
 
 
 def _short_cite(ref: dict) -> str:
@@ -243,18 +251,21 @@ def load_resources(path: Path, taxonomy: dict, references: dict, url) -> dict:
             check(s, f"software '{s['name']}'")
             if not str(s.get("url", "")).startswith("https://"):
                 errors.append(f"software '{s['name']}': url must be https")
-            base_id = "sw-" + re.sub(r"[^a-z0-9]+", "-", s["name"].lower()).strip("-")
+            raw_slug = str(s.get("id") or re.sub(r"[^a-z0-9]+", "-", s["name"].lower()).strip("-"))
+            base_id = "sw-" + raw_slug.removeprefix("sw-")
             sid = base_id
             n = 2
             while sid in seen_sw:
                 sid = f"{base_id}-{n}"
                 n += 1
             seen_sw.add(sid)
+            s["slug"] = raw_slug.removeprefix("sw-")
             s["id"] = sid
             s["what_html"] = inline(s.get("what", ""), "resources")
     for g in res.get("reading", []):
         for r in g["items"]:
             check(r, f"reading '{r.get('key')}'")
+            r["anchor"] = f"rd-{r['key']}"
             r["note_html"] = inline(r.get("note", ""), "resources")
     for e in res.get("glossary", []):
         check(e, f"glossary '{e['term']}'")
@@ -302,20 +313,48 @@ def load_hamiltonians(path: Path, taxonomy: dict, references: dict, url) -> list
                 errors.append(f"{where}: unknown reference key '{k}'")
         if errors:
             continue
+        params = []
+        for p in h.get("params") or []:
+            for field in ("name", "value"):
+                val = str(p.get(field, ""))
+                if "\\" in val or "$" in val:
+                    errors.append(f"{where}: param '{p.get('name', '?')}' {field} contains raw TeX ({val!r}); use plain Unicode outside KaTeX")
+            params.append({
+                **p,
+                "note_html": inline(p.get("note", ""), where),
+            })
         tasks = []
         for tk in h.get("tasks") or []:
             tasks.append({
                 "name": tk["name"],
+                "name_html": inline(tk["name"], where),
                 "target": tk.get("target", ""),
                 "baseline": tk.get("baseline", ""),
                 "target_html": inline(tk.get("target", ""), where),
                 "baseline_html": inline(tk.get("baseline", ""), where),
             })
+        t_labels = [taxonomy["topics"][t]["label"] for t in h["topics"]]
+        search_bits = [
+            _plain(h["title"], 200),
+            _plain(h["summary"], 400),
+            h["architecture_label"],
+            *h["regimes"],
+            *t_labels,
+            *(p["name"] for p in params),
+            *(_plain(tk["name"], 200) for tk in tasks),
+        ]
         out.append({
             **h,
+            "title_plain": _plain(h["title"], 200),
+            "title_html": inline(h["title"], where),
+            "summary_plain": _plain(h["summary"], 300),
+            "summary_html": inline(h["summary"], where),
+            "dim_html": inline(str(h["dim"]), where),
             "dissipation_html": inline(h.get("dissipation", ""), where) if h.get("dissipation") else Markup(""),
             "controls_html": inline(h.get("controls", ""), where) if h.get("controls") else Markup(""),
+            "params": params,
             "tasks": tasks,
+            "search_text": " ".join(search_bits),
         })
     if errors:
         raise BuildError("hamiltonians.yaml:\n  " + "\n  ".join(errors))
@@ -337,7 +376,7 @@ def hamiltonians_export_json(hamiltonians: list[dict], references: dict) -> str:
             "equation_latex": h["equation"],
             "dissipation": h.get("dissipation", ""),
             "controls": h.get("controls", ""),
-            "params": h.get("params", []),
+            "params": [{"name": p["name"], "symbol": p["symbol"], "value": p["value"], "note": p.get("note", "")} for p in h.get("params", [])],
             "tasks": [{"name": tk["name"], "target": tk["target"], "baseline": tk["baseline"]} for tk in h["tasks"]],
             "python_code": h.get("python_code", "").strip(),
             "julia_code": h.get("julia_code", "").strip(),
@@ -354,6 +393,14 @@ def hamiltonians_export_json(hamiltonians: list[dict], references: dict) -> str:
     return json.dumps(rows, ensure_ascii=False, indent=2)
 
 
+def _group_place(g: dict) -> str:
+    """Format 'City, Country' without duplicating city-states like 'Singapore, Singapore'."""
+    city, country = g.get("city"), g["country"]
+    if city and city != country:
+        return f"{city}, {country}"
+    return country
+
+
 def load_groups(path: Path, taxonomy: dict) -> list[dict]:
     """Load and validate data/groups.yaml (maintained with tools/groups.py)."""
     if not path.exists():
@@ -365,6 +412,20 @@ def load_groups(path: Path, taxonomy: dict) -> list[dict]:
         for k in ("id", "name", "pis", "institution", "wikidata", "website", "country", "lat", "lon"):
             if g.get(k) in (None, "", []):
                 errors.append(f"group '{gid}': missing {k}")
+        if g.get("website") and not (isinstance(g["website"], str) and g["website"].startswith("https://")):
+            errors.append(f"group '{gid}': website must use https://")
+        if g.get("wikidata") and not (isinstance(g["wikidata"], str) and re.fullmatch(r"Q\d+", g["wikidata"])):
+            errors.append(f"group '{gid}': invalid wikidata QID '{g['wikidata']}'")
+        if g.get("lat") is not None and g.get("lon") is not None:
+            lat_raw, lon_raw = g["lat"], g["lon"]
+            if isinstance(lat_raw, bool) or isinstance(lon_raw, bool) or not isinstance(lat_raw, (int, float)) or not isinstance(lon_raw, (int, float)):
+                errors.append(f"group '{gid}': non-numeric coordinates")
+            else:
+                lat_v, lon_v = float(lat_raw), float(lon_raw)
+                if not (math.isfinite(lat_v) and math.isfinite(lon_v) and -90.0 <= lat_v <= 90.0 and -180.0 <= lon_v <= 180.0):
+                    errors.append(f"group '{gid}': coordinates out of range ({lat_v}, {lon_v})")
+        if g.get("pin_location") and not g.get("city"):
+            errors.append(f"group '{gid}': pin_location requires city")
         if gid in seen:
             errors.append(f"duplicate group id '{gid}'")
         seen.add(gid)
@@ -373,13 +434,39 @@ def load_groups(path: Path, taxonomy: dict) -> list[dict]:
     return groups
 
 
+def _render_note(text: str, url) -> str:
+    """Escape a short group note and expand safe inline markdown links [label](path) via url()."""
+    parts: list[str] = []
+    pos = 0
+    for m in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", text):
+        parts.append(html.escape(text[pos:m.start()]))
+        label, target = html.escape(m.group(1)), m.group(2).strip()
+        if target.startswith("https://"):
+            parts.append(f'<a href="{html.escape(target, quote=True)}" rel="noopener">{label}</a>')
+        else:
+            href = url(target.lstrip("/"))
+            parts.append(f'<a href="{html.escape(href, quote=True)}">{label}</a>')
+        pos = m.end()
+    parts.append(html.escape(text[pos:]))
+    return "".join(parts)
+
+
 def groups_data(groups: list[dict], taxonomy: dict, url) -> list[dict]:
     """Compact group records for the map script."""
-    return [{"id": g["id"], "name": g["name"], "pis": g["pis"], "institution": g["institution"],
-             "place": ", ".join(x for x in (g.get("city"), g["country"]) if x), "lat": g["lat"], "lon": g["lon"],
-             "topics": g["topics"], "platforms": g["platforms"],
-             "url": url(f"groups/{g['id']}/"),
-             "labels": [taxonomy["topics"][t]["label"] for t in g["topics"][:4]]} for g in groups]
+    out = []
+    for g in groups:
+        aliases = [a for names in (g.get("arxiv_names") or {}).values() for a in names]
+        row = {
+            "id": g["id"], "name": g["name"], "pis": g["pis"], "institution": g["institution"],
+            "place": _group_place(g), "lat": g["lat"], "lon": g["lon"],
+            "topics": g.get("all_topics", g["topics"]), "platforms": g["platforms"],
+            "url": url(f"groups/{g['id']}/"),
+            "labels": [taxonomy["topics"][t]["label"] for t in g["topics"][:4]],
+        }
+        if aliases:
+            row["aliases"] = aliases
+        out.append(row)
+    return out
 
 
 def map_data(taxonomy: dict, articles: dict, url) -> dict:
@@ -394,10 +481,59 @@ def map_data(taxonomy: dict, articles: dict, url) -> dict:
     }
 
 
+_TEX_MAP = [
+    (r"\\dot\\rho", "dρ/dt"), (r"\\dot\s*\{?x\}?", "dx/dt"),
+    (r"\\sum_\{?([^}\s]+)\}?", r"Σ_\1"), (r"\\sum", "Σ"),
+    (r"\\tfrac\{?1\}?\{?2\}?", "½"), (r"\\frac\{([^}]*)\}\{([^}]*)\}", r"\1/\2"),
+    (r"\\binom\{([^}]*)\}\{([^}]*)\}", r"C(\1,\2)"),
+    (r"\\tilde\s*\{?([A-Za-z])\}?", r"\1̃"),
+    (r"\\hat\s*\{?([A-Za-z])\}?", r"\1"),
+    (r"\\bar\s*\{?([A-Za-z])\}?", r"\1̄"),
+    (r"\\dagger", "†"), (r"\\times", "×"), (r"\\approx", "≈"), (r"\\lesssim", "≲"), (r"\\gtrsim", "≳"),
+    (r"\\sim\b", "~"), (r"\\neq\b", "≠"), (r"\\ll\b", "≪"), (r"\\gg\b", "≫"),
+    (r"\\le\b", "≤"), (r"\\ge\b", "≥"), (r"\\pm\b", "±"), (r"\\mp\b", "∓"),
+    (r"\\to\b", "→"), (r"\\leftrightarrow", "↔"), (r"\\infty", "∞"), (r"\\cdot", "·"),
+    (r"\\dots\b|\\ldots\b|\\cdots\b", "…"), (r"\\otimes\b", "⊗"), (r"\\in\b", "∈"),
+    (r"\\varepsilon\b", "ε"), (r"\\epsilon\b", "ε"), (r"\\omega\b", "ω"), (r"\\delta\b", "δ"),
+    (r"\\lambda\b", "λ"), (r"\\eta\b", "η"), (r"\\tau\b", "τ"), (r"\\beta\b", "β"),
+    (r"\\rho\b", "ρ"), (r"\\psi\b", "ψ"), (r"\\gamma\b", "γ"), (r"\\Delta\b", "Δ"), (r"\\Lambda\b", "Λ"),
+    (r"\\Omega\b", "Ω"), (r"\\sigma\b", "σ"), (r"\\alpha\b", "α"), (r"\\theta\b", "θ"), (r"\\phi\b", "φ"),
+    (r"\\Phi\b", "Φ"), (r"\\Psi\b", "Ψ"), (r"\\Gamma\b", "Γ"), (r"\\Sigma\b", "Σ"), (r"\\Theta\b", "Θ"),
+    (r"\\pi\b", "π"), (r"\\mu\b", "μ"), (r"\\kappa\b", "κ"), (r"\\chi\b", "χ"), (r"\\hbar\b", "ħ"),
+    (r"\\max\b", "max"), (r"\\min\b", "min"), (r"\\log\b", "log"), (r"\\exp\b", "exp"),
+    (r"\\sin\b", "sin"), (r"\\cos\b", "cos"), (r"\\mathrm\{Tr\}|\\operatorname\{Tr\}", "Tr"),
+    (r"\\langle", "⟨"), (r"\\rangle", "⟩"),
+    (r"\\(?:text|mathrm|mathbf|mathfrak|mathcal|mathbb|boldsymbol|rm)\{([^}]*)\}", r"\1"),
+    (r"\\(?:big|Big|bigg|Bigg|left|right)\b", ""),
+    (r"\\[,;!]", " "), (r"\\\{", "{"), (r"\\\}", "}"),
+]
+
+_SUP_MAP = str.maketrans("0123456789+-=()nNij", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿᴺⁱʲ")
+_SUB_MAP = str.maketrans("0123456789+-=()", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎")
+
+
 def _plain(text: str, limit: int = 180) -> str:
-    """Strip HTML tags and math delimiters for compact search snippets."""
+    """Strip HTML tags and convert math delimiters/commands into readable plain text for search snippets."""
     s = html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))
-    s = re.sub(r"\\\(|\\\)|\$\$", "", s)
+    s = re.sub(r"\\\(|\\\)|\$\$|\$", "", s)
+    for pat, rep in _TEX_MAP:
+        s = re.sub(pat, rep, s)
+    # Convert braced or simple superscripts (e.g. ^{13}C -> ¹³C, 1/r^6 -> 1/r⁶, 2^N -> 2ᴺ)
+    def _sup(m):
+        val = m.group(1) or m.group(2)
+        if all(ch in "0123456789+-=()nNij" for ch in val):
+            return val.translate(_SUP_MAP)
+        return "^" + val
+    s = re.sub(r"\^\{([^}]+)\}|\^([0-9nN])", _sup, s)
+    # Convert numeric/simple subscripts (e.g. _0 -> ₀, _{12} -> ₁₂) and remove braces
+    def _sub(m):
+        val = m.group(1) or m.group(2)
+        if all(ch in "0123456789+-=()" for ch in val):
+            return val.translate(_SUB_MAP)
+        return " " + val if len(val) > 2 else val
+    s = re.sub(r"_\{([^}]+)\}|_([0-9A-Za-zπ]+)", _sub, s)
+    s = re.sub(r"[{}]", "", s)
+    s = re.sub(r"\\[A-Za-z]+", "", s)
     s = re.sub(r"\s+", " ", s).strip()
     return (s[: limit - 1].rstrip() + "…") if len(s) > limit else s
 
@@ -416,8 +552,9 @@ def related_problems_for(pr: dict, problems: list[dict], limit: int = 6) -> tupl
 
 
 def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
-                      hamiltonians: list[dict], resources: dict, references: dict, url) -> list[dict]:
-    """Compact site-wide search index covering topics, open problems, Hamiltonians, groups and resources."""
+                      hamiltonians: list[dict], resources: dict, references: dict, url,
+                      benchmarks: dict | None = None) -> list[dict]:
+    """Compact site-wide search index covering topics, open problems, benchmark models, groups and resources."""
     items: list[dict] = []
     fam_by_id = {f["id"]: f["title"] for f in taxonomy["families"]}
     tlabel = lambda tid: taxonomy["topics"][tid]["label"]
@@ -442,18 +579,28 @@ def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
     for h in hamiltonians:
         items.append({
             "k": "hamiltonian",
-            "t": h["title"],
-            "s": f"{h['architecture_label']} ({h['dim']}) · {h['summary']}",
+            "t": h["title_plain"],
+            "s": f"{h['architecture_label']} ({_plain(h['dim'], 40)}) · {h['summary_plain']}",
             "m": " ".join([h["architecture_label"], *h["regimes"], *(tlabel(t) for t in h["topics"])]),
             "u": url(f"hamiltonians/{h['id']}/"),
         })
-    for g in sorted(groups, key=lambda x: x["name"].lower()):
-        place = ", ".join(x for x in (g.get("city"), g["country"]) if x)
+    if benchmarks:
+        items.append({
+            "k": "benchmark",
+            "t": "Benchmarks — methods & hardware architectures",
+            "s": f"{len(benchmarks.get('methods') or [])} control methods, {len(benchmarks.get('architectures') or [])} architectures, {len(hamiltonians)} models",
+            "m": "benchmarks ranking methods architectures direct collocation mittelmann " + " ".join(
+                m["name"] for m in (benchmarks.get("methods") or [])),
+            "u": url("benchmarks/"),
+        })
+    for g in sorted(groups, key=lambda x: authors_mod.fold(x["name"]).lower()):
+        place = _group_place(g)
+        aliases = [a for names in (g.get("arxiv_names") or {}).values() for a in names]
         items.append({
             "k": "group",
             "t": g["name"],
             "s": f"{', '.join(g['pis'])} · {g['institution']}, {place}",
-            "m": " ".join(tlabel(t) for t in g["topics"]),
+            "m": " ".join([*(tlabel(t) for t in g.get("all_topics", g["topics"])), *aliases]),
             "u": url(f"groups/{g['id']}/"),
         })
     for e in resources.get("glossary", []):
@@ -481,10 +628,10 @@ def search_index_data(taxonomy: dict, problems: list[dict], groups: list[dict],
             note = _plain(r.get("note_html", ""), 120)
             items.append({
                 "k": "reading",
-                "t": ref.get("title", ""),
+                "t": _plain(ref.get("title", ""), 160),
                 "s": f"{authors} ({year})" + (f" · {note}" if note else ""),
                 "m": " ".join([grp["group"], *ref.get("authors", []), *(tlabel(t) for t in (r.get("topics") or []))]),
-                "u": url("resources/#reading"),
+                "u": url(f"resources/#{r['anchor']}"),
             })
     return items
 
@@ -654,24 +801,131 @@ def build(base: str | None = None, quiet: bool = False) -> None:
         load_rules(rules_file, set(taxonomy["topics"]))          # validates topic ids
     except ValueError as exc:
         raise BuildError(str(exc)) from exc
-    tracked = paper_tracker.prepare(papers, taxonomy, rules_file, ROOT / ".cache" / "topics.json")
-    groups = paper_tracker.prepare_groups(load_groups(ROOT / "data" / "groups.yaml", taxonomy), tracked, taxonomy)
+    raw_groups = load_groups(ROOT / "data" / "groups.yaml", taxonomy)
+    tracked = paper_tracker.prepare(
+        papers, taxonomy, rules_file, ROOT / ".cache" / "topics.json",
+        aliases=paper_tracker.group_aliases(raw_groups),
+    )
+    groups = paper_tracker.prepare_groups(raw_groups, tracked, taxonomy)
+    groups.sort(key=lambda g: authors_mod.fold(g["name"]).lower())
+    for g in groups:
+        if g.get("note"):
+            g["note_html"] = _render_note(g["note"], url)
+        unlinked = [p["name"] for p in g["pi_links"] if not p["slug"]]
+        if unlinked and not quiet:
+            print(f"  warning: group '{g['id']}' has PI(s) with 0 tracked papers: {', '.join(unlinked)}")
     groups_by_topic: dict[str, list[dict]] = {}
     for g in groups:
-        for t in g["topics"]:
+        for t in g.get("all_topics", g["topics"]):
             groups_by_topic.setdefault(t, []).append(g)
     for t, glist in groups_by_topic.items():
-        glist.sort(key=lambda g: (-g["topic_counts"].get(t, 0), g["name"].lower()))
+        glist.sort(key=lambda g: (-g["topic_counts"].get(t, 0), authors_mod.fold(g["name"]).lower()))
     resources = load_resources(ROOT / "data" / "resources.yaml", taxonomy, references, url)
+    software_by_slug = {
+        s["slug"]: s for grp in resources.get("software", []) for s in grp["items"]
+    }
     hamiltonians = load_hamiltonians(ROOT / "data" / "hamiltonians.yaml", taxonomy, references, url)
+    ham_by_id = {h["id"]: h for h in hamiltonians}
+    benchmarks_file = ROOT / "data" / "benchmarks.yaml"
+    benchmarks = load_yaml(benchmarks_file) if benchmarks_file.exists() else {"methods": [], "architectures": [], "suites": []}
+
+    # Validate & enrich benchmarks.yaml
+    arch_specs: dict[str, dict] = {}
+    for a in benchmarks.get("architectures") or []:
+        if a.get("topic") and a["topic"] not in taxonomy["topics"]:
+            raise BuildError(f"benchmarks.yaml: architecture '{a.get('id')}' has unknown topic '{a['topic']}'")
+        arch_specs[a["id"]] = a
+    for m in benchmarks.get("methods") or []:
+        if m.get("topic") and m["topic"] not in taxonomy["topics"]:
+            raise BuildError(f"benchmarks.yaml: method '{m.get('id')}' has unknown topic '{m['topic']}'")
+        # Guard against YAML 1.1 boolean parsing of unquoted Yes/No
+        os_val = m.get("open_systems", "")
+        if isinstance(os_val, bool):
+            m["open_systems"] = "Yes" if os_val else "No"
+        sw_links = []
+        for slug in m.get("software") or []:
+            if slug not in software_by_slug:
+                raise BuildError(f"benchmarks.yaml: method '{m.get('id')}' references unknown software '{slug}'")
+            sw = software_by_slug[slug]
+            sw_links.append({"name": sw["name"], "url": url(f"resources/#{sw['id']}")})
+        m["software_links"] = sw_links
+    valid_statuses = {"ok", "inaccurate", "timeout", "fail", "oom"}
+    valid_metrics = {"runtime_s", "evals", "infidelity"}
+    seen_suites: set[str] = set()
+    for suite in benchmarks.get("suites") or []:
+        sid = suite.get("id", "?")
+        if not sid or sid in seen_suites:
+            raise BuildError(f"benchmarks.yaml: missing or duplicate suite id '{sid}'")
+        seen_suites.add(sid)
+        for req in ("id", "title", "solvers", "instances", "scores"):
+            if not suite.get(req):
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' missing or empty '{req}'")
+        metric = suite.get("metric", "runtime_s")
+        if metric not in valid_metrics:
+            raise BuildError(f"benchmarks.yaml: suite '{sid}' invalid metric '{metric}'")
+        if suite.get("repo_url") and not str(suite["repo_url"]).startswith("https://"):
+            raise BuildError(f"benchmarks.yaml: suite '{sid}' repo_url must use https://")
+        def _is_num(v) -> bool:
+            return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+
+        for pos_k in ("shift", "timeout"):
+            if suite.get(pos_k) is not None and (not _is_num(suite[pos_k]) or float(suite[pos_k]) <= 0):
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' {pos_k} must be finite and > 0")
+        for ge1_k in ("penalty_factor", "fastest_tol"):
+            if suite.get(ge1_k) is not None and (not _is_num(suite[ge1_k]) or float(suite[ge1_k]) < 1):
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' {ge1_k} must be finite and >= 1")
+        if suite.get("target_infidelity") is not None and (not _is_num(suite["target_infidelity"]) or float(suite["target_infidelity"]) < 0):
+            raise BuildError(f"benchmarks.yaml: suite '{sid}' target_infidelity must be finite and >= 0")
+        solver_ids: set[str] = set()
+        for s in suite.get("solvers") or []:
+            sv_id = s.get("id")
+            if not sv_id or sv_id in solver_ids:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' missing or duplicate solver id '{sv_id}'")
+            solver_ids.add(sv_id)
+            if s.get("topic") and s["topic"] not in taxonomy["topics"]:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' solver '{sv_id}' unknown topic '{s['topic']}'")
+            if s.get("package_id") and s["package_id"].removeprefix("sw-") not in software_by_slug:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' solver '{sv_id}' unknown package_id '{s['package_id']}'")
+        inst_ids: set[str] = set()
+        for inst in suite.get("instances") or []:
+            in_id = inst.get("id")
+            if not in_id or in_id in inst_ids:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' missing or duplicate instance id '{in_id}'")
+            inst_ids.add(in_id)
+            if inst.get("hamiltonian") and inst["hamiltonian"] not in ham_by_id:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' instance '{in_id}' unknown hamiltonian '{inst['hamiltonian']}'")
+        for solver_id, by_inst in (suite.get("scores") or {}).items():
+            if solver_id not in solver_ids:
+                raise BuildError(f"benchmarks.yaml: suite '{sid}' scores references unknown solver '{solver_id}'")
+            for inst_id, rec in (by_inst or {}).items():
+                if inst_id not in inst_ids:
+                    raise BuildError(f"benchmarks.yaml: suite '{sid}' scores[{solver_id}] references unknown instance '{inst_id}'")
+                if not isinstance(rec, dict) or rec.get("status") not in valid_statuses:
+                    raise BuildError(f"benchmarks.yaml: suite '{sid}' score ({solver_id}, {inst_id}) missing/invalid status")
+                if rec["status"] == "ok":
+                    val = rec.get("value")
+                    if not _is_num(val) or val < 0:
+                        raise BuildError(f"benchmarks.yaml: suite '{sid}' score ({solver_id}, {inst_id}) ok record requires finite numeric value >= 0")
+                for nk in ("infidelity", "evals"):
+                    if rec.get(nk) is not None and (not _is_num(rec[nk]) or rec[nk] < 0):
+                        raise BuildError(f"benchmarks.yaml: suite '{sid}' score ({solver_id}, {inst_id}) invalid numeric '{nk}'")
+
     hamiltonians_by_topic: dict[str, list[dict]] = {}
-    arch_map: dict[str, dict] = {}
+    arch_counts: dict[str, int] = {}
     for h in hamiltonians:
+        if arch_specs:
+            if h["architecture"] not in arch_specs:
+                raise BuildError(f"hamiltonians.yaml: '{h['id']}' has unknown architecture '{h['architecture']}'")
+            expected_label = arch_specs[h["architecture"]].get("short_label")
+            if expected_label and h["architecture_label"] != expected_label:
+                raise BuildError(f"hamiltonians.yaml: '{h['id']}' architecture_label '{h['architecture_label']}' != '{expected_label}'")
         for t in h["topics"]:
             hamiltonians_by_topic.setdefault(t, []).append(h)
-        entry = arch_map.setdefault(h["architecture"], {"id": h["architecture"], "label": h["architecture_label"], "count": 0})
-        entry["count"] += 1
-    architectures = list(arch_map.values())
+        arch_counts[h["architecture"]] = arch_counts.get(h["architecture"], 0) + 1
+    architectures = [
+        {"id": a["id"], "label": a.get("short_label", a["title"]), "count": arch_counts.get(a["id"], 0)}
+        for a in (benchmarks.get("architectures") or []) if arch_counts.get(a["id"], 0) > 0
+    ]
     quality_file = ROOT / "data" / "quality" / "summary.yaml"
     quality = load_yaml(quality_file) if quality_file.exists() else None
     resource_counts = {
@@ -699,20 +953,28 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     render(env, "pages/about.html", "about/index.html", page_id="about")
     render(env, "pages/404.html", "404.html", page_id="404")
     for section in config["sections"]:
-        template = "pages/section.html" if section["page"] == "placeholder" else f"pages/{section['page']}.html"
+        template = f"pages/{section['page']}.html"
         extra = {"graph_json": Markup(json.dumps(map_data(taxonomy, articles, url), ensure_ascii=False)
                                       .replace("</", "<\\/"))} if section["id"] == "map" else {}
         if section["id"] == "resources":
             extra = {"res": resources}
-        if section["id"] == "hamiltonians":
-            extra = {"architectures": architectures}
+        if section["id"] == "benchmarks":
+            extra = {
+                "architectures": architectures,
+                "benchmarks": benchmarks,
+                "suites_json": Markup(json.dumps(benchmarks.get("suites") or [], ensure_ascii=False).replace("</", "<\\/")),
+            }
         if section["id"] == "groups":
             extra = {"groups": groups,
                      "groups_json": Markup(json.dumps(groups_data(groups, taxonomy, url), ensure_ascii=False)
                                            .replace("</", "<\\/")),
-                     "topic_options": sorted({t for g in groups for t in g["topics"]}),
+                     "topic_options": sorted({t for g in groups for t in g.get("all_topics", g["topics"])}),
                      "platform_options": sorted({t for g in groups for t in g["platforms"]})}
         render(env, template, f"{section['id']}/index.html", page_id=section["id"], section=section, **extra)
+
+    # Keep legacy /hamiltonians/ and split model URLs redirecting cleanly to /benchmarks/#models
+    render(env, "pages/hamiltonians_redirect.html", "hamiltonians/index.html", page_id="404")
+    render(env, "pages/hamiltonians_redirect.html", "hamiltonians/nmr-ensemble-spin-chain/index.html", page_id="404")
 
     # One page per topic (with or without an article yet), with its recent papers and a feed
     for family in taxonomy["families"]:
@@ -735,14 +997,14 @@ def build(base: str | None = None, quiet: bool = False) -> None:
     problem_feed_entries = sorted(problems, key=lambda p: (str(p["updated"]), str(p["added"]), p["id"]), reverse=True)
     render(env, "feeds/problems.xml", "open-problems/feed.xml", entries=problem_feed_entries)
 
-    # Hardware Hamiltonians: one page each + downloadable JSON catalog
+    # Hardware Hamiltonians: one page each (permanent URLs) + machine-readable JSON export
     for h in hamiltonians:
         mine = set(h["topics"])
         related_hams = sorted(
             [o for o in hamiltonians if o["id"] != h["id"]],
-            key=lambda o: (o["architecture"] != h["architecture"], -len(mine & set(o["topics"])), o["title"].lower()),
+            key=lambda o: (o["architecture"] != h["architecture"], -len(mine & set(o["topics"])), o["title_plain"].lower()),
         )[:6]
-        render(env, "pages/hamiltonian.html", f"hamiltonians/{h['id']}/index.html", page_id="hamiltonians",
+        render(env, "pages/hamiltonian.html", f"hamiltonians/{h['id']}/index.html", page_id="benchmarks",
                h=h, related_hams=related_hams)
     write(OUT / "hamiltonians" / "data.json", hamiltonians_export_json(hamiltonians, references).encode("utf-8"))
 
@@ -752,7 +1014,7 @@ def build(base: str | None = None, quiet: bool = False) -> None:
 
     # Site-wide search index (loaded on demand when opening search)
     write(OUT / "search-index.json",
-          json.dumps(search_index_data(taxonomy, problems, groups, hamiltonians, resources, references, url),
+          json.dumps(search_index_data(taxonomy, problems, groups, hamiltonians, resources, references, url, benchmarks),
                      ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
     # Paper tracker: data for the client, author pages, weekly digest, feed

@@ -18,7 +18,7 @@ software:
     url: https://github.com/JuliaQuantumControl/GRAPE.jl
     note: part of the QuantumControl.jl framework in Julia
   - name: Spinach
-    url: https://spindynamics.org
+    url: https://github.com/IlyaKuprov/Spinach
     note: spin-dynamics library (MATLAB) with GRAPE for magnetic resonance
 ---
 
@@ -100,9 +100,9 @@ L-BFGS, which uses the history of gradients to approximate curvature and converg
 - **Initial guesses and local optima.** GRAPE is a local method. For many unconstrained problems the
   [[control-landscapes|control landscape]] has no traps [@rabitz2004landscape], but with constraints (short times,
   few parameters, bounded amplitudes) local optima appear and multiple random restarts are common.
-- **Cost.** Each iteration needs about $2N$ propagator evaluations. For gates, each involves matrix exponentials of
-  dimension $d$ ($\mathcal{O}(d^3)$); for state transfer, only matrix–vector products are needed, which scales to much
-  larger systems.
+- **Cost.** Each iteration needs about $N$ slice-propagator matrix exponentials for unitary gates (reusing $U_j^\dagger$
+  on the backward sweep, each $\mathcal{O}(d^3)$), or about $2N$ matrix–vector action evaluations for state transfer,
+  which scales to much larger systems.
 
 ## Variants and relatives
 

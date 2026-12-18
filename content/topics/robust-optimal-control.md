@@ -49,14 +49,16 @@ control trains on a set of sampled ensemble members and then tests the result on
 rather than averages, and makes trade-offs explicit — for example between worst-case gate fidelity and pulse energy
 under amplitude and bandwidth limits [@kosut2013sequential].
 
-**Sensitivity (order by order).** Expand around the nominal point and cancel the leading derivatives,
+**Sensitivity (order by order).** Expand the target fidelity (or the final state itself) around the nominal point
+$\delta = 0$ and cancel leading error derivatives. For an exact nominal pulse ($F(0) = 1$), $\partial_\delta F(0) = 0$
+automatically; canceling derivatives of the final Bloch state up to order $N$ makes the infidelity vanish as
+$1 - F(\delta) = O(\delta^{2N+2})$,
 
-$$F(\delta) = F(0) + \delta\,\partial_\delta F + \tfrac12 \delta^2\,\partial_\delta^2 F + \dots ,
-\qquad \partial_\delta F = \dots = \partial_\delta^N F = 0 ,$$
+$$F(\delta) = 1 - O(\delta^{2N+2}), \qquad \partial_\delta^k \mathbf{q}(0) = 0 \quad (k = 1, \dots, N),$$
 
 making the pulse robust to $N$th order. For two-level systems, the maximum principle gives exact time- and
-energy-optimal robust pulses order by order. The control landscape of a pulse robust to $N$th order has dimension at
-most $2N$, an estimate of its complexity [@vandamme2017robust]. Expressing the leading error through the *fidelity
+energy-optimal robust pulses order by order, with the $N$th-order state-robustness constraints bounding the relevant
+control dimension by $2N$ [@vandamme2017robust]. Expressing the leading error through the *fidelity
 susceptibility* in superoperator form gives pulses robust to *any* class of systematic errors. This turns out to be
 equivalent to making the sequence of unitaries mimic the first moments of the Haar distribution, i.e. a unitary 1-design
 [@poggi2024universal].

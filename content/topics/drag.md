@@ -64,7 +64,7 @@ solutions, from which one can choose what is practical, and extends to several l
 
 ## Generalizations
 
-The same derivative-based idea suppresses other unwanted, off-resonant transitions: drive crosstalk onto neighbouring
+The same derivative-based idea suppresses other unwanted, off-resonant transitions: drive crosstalk onto neighboring
 qubits, additional ladder transitions, and sidebands of the drive [@motzoi2013frequency]. In frequency-crowded
 multi-qubit (qutrit) systems, analytic few-parameter pulses with DRAG-like and composite features achieve simultaneous
 gates with errors below $10^{-4}$ [@theis2016crowded]. See [[gate-synthesis]].

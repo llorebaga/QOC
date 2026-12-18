@@ -9,8 +9,7 @@
     <div class="hero-copy">
       {{ logo(id='hero', cls='hero-logo is-animated') }}
       <h1 class="hero-title">Quantum optimal control, <span class="accent-word">mapped.</span></h1>
-      <p class="hero-lead">A living guide to the field — its methods, its limits, its people and its open
-        questions — with new arXiv papers tracked every day.</p>
+      <p class="hero-lead">A concise guide to the field — its methods, limits, open questions, and literature.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="{{ url('map/') }}">Explore the field map {{ icon('arrow') }}</a>
         <a class="btn btn-ghost" href="{{ url('open-problems/') }}">Open problems</a>
@@ -18,18 +17,29 @@
     </div>
 
     <div class="hero-stage" data-bloch-stage>
-      <canvas class="bloch-canvas" width="520" height="440" role="img"
-              aria-label="Animated Bloch sphere showing a qubit state steered from the ground state to a target state by a shaped optimal-control pulse"></canvas>
+      <div class="bloch-viewport" id="bloch-viewport" role="tabpanel" aria-labelledby="bloch-tab-0">
+        <canvas class="bloch-canvas" width="520" height="390" role="img"
+                aria-label="Interactive Bloch sphere showing a qubit state steered from the ground state to a target state by a shaped optimal-control pulse; drag to orbit, double-click to reset"></canvas>
+      </div>
       <div class="bloch-readout">
-        <canvas class="pulse-canvas" width="420" height="62" aria-hidden="true"></canvas>
+        <canvas class="pulse-canvas" width="420" height="60" tabindex="0" role="slider"
+                aria-label="Control pulse waveforms; drag horizontally or use Left/Right arrows to scrub time"
+                aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%"></canvas>
         <div class="bloch-bar">
-          <div class="bloch-tabs" role="tablist" aria-label="Control protocol">
-            <button type="button" role="tab" data-proto="0" aria-selected="true">Shaped π</button>
-            <button type="button" role="tab" data-proto="1" aria-selected="false">DRAG π/2</button>
-            <button type="button" role="tab" data-proto="2" aria-selected="false">Composite BB1</button>
+          <div class="bloch-controls">
+            <button type="button" class="bloch-play" data-bloch-play aria-pressed="false" aria-label="Pause trajectory" title="Pause trajectory">
+              <svg class="i-pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.7"/><rect x="7" y="1.5" width="3" height="9" rx="0.7"/></svg>
+              <svg class="i-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" hidden><path d="M3 1.8l7.5 4.2L3 10.2z"/></svg>
+            </button>
+            <div class="bloch-tabs" role="tablist" aria-label="Control protocol">
+              <button type="button" role="tab" id="bloch-tab-0" aria-controls="bloch-viewport" data-proto="0" aria-selected="true" tabindex="0">Shaped π</button>
+              <button type="button" role="tab" id="bloch-tab-1" aria-controls="bloch-viewport" data-proto="1" aria-selected="false" tabindex="-1">DRAG π/2</button>
+              <button type="button" role="tab" id="bloch-tab-2" aria-controls="bloch-viewport" data-proto="2" aria-selected="false" tabindex="-1">Composite BB1</button>
+            </div>
           </div>
-          <span class="bloch-metric" data-bloch-metric>uₓ · uᵧ &nbsp; ℱ 1.000</span>
+          <span class="bloch-metric" data-bloch-metric>|0⟩ → |1⟩ · F 1.000</span>
         </div>
+        <p class="bloch-hint" data-bloch-hint>Drag sphere to orbit · drag waveform to scrub</p>
       </div>
     </div>
   </div>
@@ -38,19 +48,19 @@
     <div class="wrap ledger-grid">
       <a class="ledger-item" href="{{ url('map/') }}">
         <strong>{{ taxonomy.topics|length }}</strong>
-        <span>Topic articles</span>
+        <span>Topics</span>
       </a>
       <a class="ledger-item" href="{{ url('papers/') }}">
         <strong>{{ "{:,}".format(paper_stats.total) }}</strong>
-        <span>Tracked papers</span>
+        <span>Papers</span>
       </a>
       <a class="ledger-item" href="{{ url('open-problems/') }}">
         <strong>{{ problems|length }}</strong>
         <span>Open problems</span>
       </a>
-      <a class="ledger-item" href="{{ url('hamiltonians/') }}">
+      <a class="ledger-item" href="{{ url('benchmarks/#models') }}">
         <strong>{{ hamiltonians|length }}</strong>
-        <span>Hardware models</span>
+        <span>Benchmark models</span>
       </a>
       <a class="ledger-item" href="{{ url('groups/') }}">
         <strong>{{ groups_count }}</strong>

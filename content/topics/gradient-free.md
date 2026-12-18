@@ -31,7 +31,7 @@ parameters, so they are usually combined with a compact pulse description such a
 ## The main families
 
 - **Direct search — Nelder–Mead.** A simplex of $n+1$ points in parameter space is reflected, expanded and
-  contracted towards better values [@nelder1965simplex]. Simple, with few settings, and effective for up to a few tens
+  contracted toward better values [@nelder1965simplex]. Simple, with few settings, and effective for up to a few tens
   of parameters. It is the classic partner of [[crab|CRAB]] [@caneva2011crab].
 - **Evolution strategies — CMA-ES.** Candidates are sampled from a multivariate Gaussian whose mean and covariance
   matrix adapt to the landscape [@hansen2001cmaes]. CMA-ES learns correlations between parameters and copes well with
@@ -51,9 +51,8 @@ parameters, so they are usually combined with a compact pulse description such a
   refining model-based optimal pulses in the laboratory (ad-HOC) [@egger2014adhoc]. See [[closed-loop]].
 - **Black-box simulations** whose gradients are unavailable, for example tensor-network or mean-field dynamics in
   [[many-body-control]].
-- **Global exploration.** Population methods can escape local optima that trap greedy methods. Even human
-  intuition, collected through a citizen-science game, has been used to seed optimizers in such landscapes
-  [@sorensen2016speedlimit].
+- **Global exploration.** Population methods can escape local optima that trap greedy methods, and hybrid
+  human-in-the-loop interfaces have even been tested alongside automated search on live experiments [@heck2018remote].
 
 ## Limitations
 

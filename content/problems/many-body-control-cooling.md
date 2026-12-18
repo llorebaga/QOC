@@ -8,7 +8,7 @@ status: open
 topics: [many-body-control, quantum-speed-limits, quantum-thermodynamics, open-system-control]
 posed_by:
   - key: koch2022roadmap
-    where: Section 2.3 ("Quantum speed limit"). Citing the many-body controllability breakdown of Bukov et al. (2019)
+    where: Section 2.3 ("Quantum speed limit"). Citing the many-body controllability breakdown of Bukov et al. (2018)
       and the thermal-state quantum speed limit of Il'in & Lychkovskiy (2021), the roadmap explicitly poses the
       conjecture that driven-dissipative cooling may be the only generally viable route to controlling many-body
       quantum systems in the thermodynamic limit, and calls for its thermodynamic and mathematical characterization.
@@ -29,9 +29,10 @@ target state $\rho_{\mathrm{targ}}$ (or implementing a target unitary) within a 
 system size grows ($N \to \infty$).
 
 For a single qubit or fixed-size system, standard [[quantum-speed-limits|quantum speed limits]] (Mandelstam–Tamm and
-Margolus–Levitin) relate the minimum time $T_{\mathrm{QSL}}$ to the energy variance $\Delta E$ or mean energy. In an
-extensive many-body system, however, $\Delta E \propto \sqrt{N}$ and $\langle H \rangle \propto N$, causing conventional
-global speed limits to vanish as $N^{-1/2}$ or $N^{-1}$ and become uninformative — even while global overlaps
+Margolus–Levitin) relate the minimum time $T_{\mathrm{QSL}}$ to the energy standard deviation (uncertainty) $\Delta E$
+or mean energy. In an extensive many-body system, however, $\Delta E \propto \sqrt{N}$ and $\langle H \rangle \propto N$,
+causing conventional global speed limits to vanish as $N^{-1/2}$ or $N^{-1}$ and become uninformative — even while global
+overlaps
 $|\langle \psi_0 | \psi(t) \rangle|$ suffer from the Anderson orthogonality catastrophe and vanish exponentially in $N$
 [@bukov2019geometric; @ilin2021thermal].
 
@@ -57,11 +58,12 @@ than purely unitary pulse optimization [@koch2022roadmap].
 
 ## Known results
 
-**Breakdown of unitary many-body controllability and orthogonality bottlenecks.** Bukov, Sels, and Polkovnikov studied
-state preparation in non-integrable spin chains (the mixed-field Ising model) with bounded global controls and observed
-that the accessible manifold of states can undergo sharp controllability transitions, with the minimum time to connect
-distinct phases growing with system size and unitary controllability breaking down in the thermodynamic limit
-[@bukov2019geometric].
+**Breakdown of unitary many-body controllability and orthogonality bottlenecks.** Bukov et al. studied state preparation
+in non-integrable spin chains (the mixed-field Ising model) with bounded global controls and observed a sharp
+controllability and glassy control-phase transition as protocol duration shrinks, with unitary controllability potentially
+lost in the thermodynamic limit [@bukov2018phases]; in companion geometric work, Bukov, Sels, and Polkovnikov further
+analyzed the orthogonality-catastrophe bottleneck and geometric speed limits connecting distinct phases as system size
+grows [@bukov2019geometric].
 
 **Thermal-state quantum speed limits.** Il'in and Lychkovskiy derived a rigorous [[quantum-speed-limits|quantum speed
 limit]] specifically for many-body systems initialized in Gibbs thermal states $\rho_\beta \propto e^{-\beta H_0}$
@@ -69,8 +71,8 @@ subject to a perturbation $V$ [@ilin2021thermal]. Crucially, unlike pure-state b
 system size $N$, their thermal-state bound depends on temperature $\beta^{-1}$ and the norm of the perturbation
 $[H_0, V]$ rather than the extensive total energy variance — remaining finite and non-trivial in the thermodynamic limit
 $N \to \infty$ for local or finitely disturbing perturbations. In a companion study of closed-system driving from
-finite-temperature initial states, they likewise established an adiabatic theorem whose error scaling remains controlled
-in the thermodynamic limit [@ilin2021adiabatic].
+finite-temperature initial states, Il'in, Aristova, and Lychkovskiy likewise established an adiabatic theorem whose error
+scaling remains controlled in the thermodynamic limit [@ilin2021adiabatic].
 
 **The cooling conjecture.** Synthesizing these results, the 2022 European Quantum Optimal Control Roadmap highlighted
 that thermal states appear to be the only closed-system initial states known to preserve non-diverging speed-limit
@@ -87,7 +89,7 @@ requires cooling [@koch2022roadmap].
 ## Status
 
 **Open.** The question was explicitly posed as an open conjecture in the 2022 QOC Strategic Roadmap [@koch2022roadmap],
-motivated by the many-body controllability transition of Bukov et al. [@bukov2019geometric] and the thermal-state bounds
-of Il'in and Lychkovskiy [@ilin2021thermal; @ilin2021adiabatic]. Neither a general no-go theorem proving that coherent
-unitary control fails in the thermodynamic limit nor a comprehensive thermodynamic characterization of cooling-assisted
-many-body controllability has been established.
+motivated by the many-body controllability transition of Bukov et al. [@bukov2018phases; @bukov2019geometric] and the
+thermal-state bounds of Il'in and Lychkovskiy [@ilin2021thermal] (and with Aristova [@ilin2021adiabatic]). Neither a
+general no-go theorem proving that coherent unitary control fails in the thermodynamic limit nor a comprehensive
+thermodynamic characterization of cooling-assisted many-body controllability has been established.

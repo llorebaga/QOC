@@ -28,9 +28,10 @@ review: draft
 ## Statement
 
 Consider a one-dimensional Coulomb crystal of $N$ [[trapped-ions|trapped-ion]] qubits driven by individually addressed,
-modulated bichromatic laser fields (generalizing the Mølmer–Sørensen interaction) with complex envelopes
-$\Omega_j(t)$ on ion $j = 1, \dots, N$ over duration $T$. Within the Lamb–Dicke regime and rotating-wave approximation,
-integrating the spin-dependent force via a second-order Magnus expansion yields the target all-to-all Ising unitary
+modulated bichromatic laser fields (generalizing the Mølmer–Sørensen interaction) with effective spin–motion drive
+envelopes $\Omega_j(t)$ (incorporating the bichromatic modulation and factor of $1/2$) on ion $j = 1, \dots, N$ over
+duration $T$. Within the Lamb–Dicke regime and rotating-wave approximation, integrating the spin-dependent force via a
+second-order Magnus expansion yields the target all-to-all Ising unitary
 $U(T) = \exp\!\big(-i \sum_{j < k} \Theta_{jk}\, \sigma_x^{(j)} \sigma_x^{(k)}\big)$ provided two sets of constraints
 hold simultaneously [@grzesiak2020efficient; @peleg2026lsf]:
 

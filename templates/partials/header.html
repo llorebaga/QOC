@@ -2,7 +2,7 @@
 {% from "partials/icons.html" import icon %}
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="{{ url() }}" aria-label="QOC — home">{{ logo(id='hdr', cls='brand-logo') }}</a>
+    <a class="brand" href="{{ url() }}" aria-label="QOC — home">{{ logo(id='hdr', cls='brand-logo', decorative=true) }}</a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul>
         {% for item in nav %}
@@ -11,10 +11,10 @@
       </ul>
     </nav>
     <div class="header-actions">
-      <button class="search-trigger" type="button" data-search-open aria-label="Search site" title="Search (press / or ⌘K)">
+      <button class="search-trigger" type="button" data-search-open aria-label="Search site" title="Search (/ or Ctrl/⌘K)">
         {{ icon('search') }}<span class="search-trigger-label">Search</span><kbd aria-hidden="true">/</kbd>
       </button>
-      <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
         {{ icon('sun', 'i-sun') }}{{ icon('moon', 'i-moon') }}
       </button>
       <button class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">

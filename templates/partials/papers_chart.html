@@ -7,52 +7,60 @@
 {% set prev = s.rows[-2] if s.rows|length > 1 else none %}
 <section class="wrap field-stats" aria-labelledby="stats-title">
   <div class="section-head">
-    <h2 id="stats-title">{{ s.years_span }} years of quantum control on arXiv</h2>
+    <h2 id="stats-title">Publications since {{ s.first_year }}</h2>
   </div>
 
   <div class="stats-grid">
     <div class="stats-figures">
+      {% if s.growth_since_first is not none and s.growth_since_first > 2 %}
+      <p class="hero-figure">
+        <span class="hero-value">×{{ "{:.0f}".format(1 + s.growth_since_first) }}</span>
+        <span class="hero-label">growth in annual quantum control papers since {{ s.first_year }}</span>
+      </p>
+      {% else %}
       <p class="hero-figure">
         <span class="hero-value">{{ "{:,}".format(s.total) }}</span>
-        <span class="hero-label">quantum control papers on arXiv since {{ s.first_year }}</span>
+        <span class="hero-label">quantum control papers since {{ s.first_year }}</span>
       </p>
+      {% endif %}
       <dl class="stat-tiles">
         {% if last %}
         <div class="stat">
-          <dt>Papers in {{ last.year }}</dt>
-          <dd>{{ "{:,}".format(last.count) }}</dd>
+          <dt>In {{ last.year }}</dt>
+          <dd class="stat-num">{{ "{:,}".format(last.count) }}</dd>
           {% if s.growth_since_first is not none %}
-          {% if s.growth_since_first > 2 %}<p class="stat-delta">▲ ×{{ "{:.0f}".format(1 + s.growth_since_first) }} since {{ s.first_year }}</p>
-          {% else %}<p class="stat-delta">{{ '▲' if s.growth_since_first >= 0 else '▼' }} {{ "{:+.0%}".format(s.growth_since_first) }} vs {{ s.first_year }}</p>{% endif %}
+          <dd class="stat-delta">up from {{ "{:,}".format(complete[0].count) }} in {{ s.first_year }}</dd>
           {% endif %}
         </div>
         {% endif %}
         <div class="stat">
           <dt>{{ cur.year }} so far</dt>
-          <dd>{{ "{:,}".format(cur.count) }}</dd>
+          <dd class="stat-num">{{ "{:,}".format(cur.count) }}</dd>
           {% if s.ytd_change is not none and prev %}
-          <p class="stat-delta">{{ '▲' if s.ytd_change >= 0 else '▼' }} {{ "{:+.0%}".format(s.ytd_change) }} vs same period of {{ prev.year }}</p>
+          <dd class="stat-delta">{{ '▲' if s.ytd_change >= 0 else '▼' }} {{ "{:+.0%}".format(s.ytd_change) }} vs same period of {{ prev.year }}</dd>
           {% endif %}
         </div>
         {% if s.share_latest is not none %}
         <div class="stat stat-wide">
-          <dt>Share of all quant-ph papers{% if last %} ({{ last.year }}){% endif %}</dt>
-          <dd>{{ "{:.1%}".format(s.share_latest) }}</dd>
-          <p class="stat-delta">up from {{ "{:.1%}".format(s.share_first) }} in {{ s.first_year }}; between {{ "{:.1%}".format(s.share_recent[0]) }} and {{ "{:.1%}".format(s.share_recent[1]) }} in each of the last ten years</p>
+          <dt>Share of quant-ph{% if last %} ({{ last.year }}){% endif %}</dt>
+          <dd class="stat-num">{{ "{:.1%}".format(s.share_latest) }}</dd>
+          <dd class="stat-delta">up from {{ "{:.1%}".format(s.share_first) }} in {{ s.first_year }}</dd>
         </div>
         {% endif %}
       </dl>
-      <p class="stats-note">Counted automatically from arXiv every day: preprints in quant-ph (and quantum papers in
-        neighbouring categories) whose title or abstract uses quantum-control vocabulary. Hand-checked samples show the
-        counts are approximate but consistent over time, so the trend is reliable.
-        <a href="{{ url('about/#paper-counting') }}">How papers are counted and checked</a>.</p>
     </div>
 
-    <figure class="card chart-card" data-chart>
-      <figcaption class="chart-title">QOC papers per year <span>by date of first arXiv submission</span></figcaption>
+    <figure class="card chart-card" data-chart data-papers-url="{{ url('papers/') }}">
+      <figcaption class="chart-title">Papers per year</figcaption>
       <div class="chart-wrap">
-        <svg class="year-chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="img"
-             aria-label="Column chart of quantum control papers per year on arXiv from {{ s.first_year }} to {{ cur.year }}; {{ cur.year }} is incomplete. Values are in the data table below.">
+        <svg class="year-chart" viewBox="0 0 {{ c.width }} {{ c.height }}" role="group"
+             aria-label="Column chart of quantum control papers per year from {{ s.first_year }} to {{ cur.year }}; {{ cur.year }} is incomplete. Click any bar to browse that year.">
+          <defs>
+            <pattern id="qoc-partial-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="var(--brand-copper)"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--bg-elev)" stroke-opacity="0.28" stroke-width="1.6"/>
+            </pattern>
+          </defs>
           <g class="chart-grid" aria-hidden="true">
             {% for t in c.ticks %}
             <line x1="{{ c.left }}" x2="{{ c.right }}" y1="{{ t.y }}" y2="{{ t.y }}"{% if t.value == 0 %} class="baseline"{% endif %}/>
@@ -61,10 +69,10 @@
           </g>
           <g class="chart-bars">
             {% for b in c.bars %}
-            <g class="bar{% if b.partial %} is-partial{% endif %}" data-chart-bar tabindex="0"
+            <g class="bar{% if b.partial %} is-partial{% endif %}" data-chart-bar role="button" tabindex="0"
                data-year="{{ b.year }}" data-count="{{ b.count }}" data-partial="{{ 'true' if b.partial else 'false' }}"
                {% if b.partial and prev %}data-prev-ytd="{{ prev.ytd }}" data-prev-year="{{ prev.year }}"{% endif %}
-               aria-label="{{ b.year }}{{ ' to date' if b.partial }}: {{ b.count }} papers">
+               aria-label="{{ b.year }}{{ ' to date' if b.partial }}: {{ b.count }} papers — browse {{ b.year }}">
               <rect class="hit" x="{{ b.hit_x }}" y="{{ c.plot_top }}" width="{{ b.hit_w }}" height="{{ c.baseline - c.plot_top + 30 }}"/>
               {% if b.path %}<path d="{{ b.path }}"/>{% endif %}
               {% if b.show_label %}<text class="cap" x="{{ b.cx }}" y="{{ b.label_y }}" text-anchor="middle">{{ "{:,}".format(b.count) }}</text>{% endif %}
@@ -79,7 +87,7 @@
       <details class="chart-table">
         <summary>Show the numbers</summary>
         <table>
-          <thead><tr><th scope="col">Year</th><th scope="col">Papers</th><th scope="col">1 Jan – {{ s.today[5:] | replace('-', '/') }}</th><th scope="col">Share of quant-ph</th></tr></thead>
+          <thead><tr><th scope="col">Year</th><th scope="col">Papers</th><th scope="col">Jan 1 – {{ s.today_short }}</th><th scope="col">Share of quant-ph</th></tr></thead>
           <tbody>
             {% for r in s.rows %}
             <tr><th scope="row">{{ r.year }}{{ ' (to date)' if r.partial }}</th><td>{{ "{:,}".format(r.count) }}</td><td>{{ "{:,}".format(r.ytd) }}</td><td>{{ "{:.1%}".format(r.share) if r.share is not none else "—" }}</td></tr>

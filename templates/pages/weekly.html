@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/paper_list.html" import paper_item %}
 {% block title %}This week in quantum control — QOC{% endblock %}
-{% block description %}New quantum control papers on arXiv, week by week, grouped by topic.{% endblock %}
+{% block description %}Recent quantum control papers, week by week, grouped by area.{% endblock %}
 {% block head %}<link rel="alternate" type="application/atom+xml" title="QOC — new quantum control papers" href="{{ url('papers/feed.xml') }}">{% endblock %}
 
 {% block main %}
@@ -9,8 +9,7 @@
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url('papers/') }}">Papers</a><span aria-hidden="true">/</span><span>Weekly digest</span></nav>
     <h1>Weekly digest</h1>
-    <p class="lead">New quantum control papers of the last four weeks, by date of first submission. Each paper is listed under its
-      best-matching topic.</p>
+    <p class="lead">Recent papers from the last four weeks, grouped by area.</p>
   </div>
 </section>
 
@@ -21,7 +20,7 @@
 
   {% for w in weeks %}
   <section class="weekly-week" id="{{ w.label }}" aria-labelledby="h-{{ w.label }}">
-    <h2 id="h-{{ w.label }}">{{ w.start.strftime('%d %b') }} – {{ w.end.strftime('%d %b %Y') }}
+    <h2 id="h-{{ w.label }}">{{ w.start.strftime('%b') }} {{ w.start.day }} – {{ w.end.strftime('%b') }} {{ w.end.day }}, {{ w.end.year }}
       <span class="muted">{{ w.papers|length }} paper{{ '' if w.papers|length == 1 else 's' }}{% if w.current %} so far{% endif %}</span></h2>
     {% if not w.papers %}<p class="muted">No papers yet.</p>{% endif %}
     {% for f in taxonomy.families %}
@@ -30,13 +29,13 @@
       {% for p in items %}{% if taxonomy.topics[p.topics[0]].family == f.id %}{% set _ = fam_items.append(p) %}{% endif %}{% endfor %}
       {% if fam_items %}
       <h3 class="weekly-family" style="--fam: var(--fam-{{ f.id }})"><span class="fam-dot"></span>{{ f.title }}</h3>
-      <ol class="paper-list">{% for p in fam_items %}{{ paper_item(p) }}{% endfor %}</ol>
+      <ol class="paper-list">{% for p in fam_items %}{{ paper_item(p, heading='h4') }}{% endfor %}</ol>
       {% endif %}
     {% endfor %}
     {% set other = w.papers | rejectattr('topics') | list %}
     {% if other %}
-    <h3 class="weekly-family">Not classified</h3>
-    <ol class="paper-list">{% for p in other %}{{ paper_item(p) }}{% endfor %}</ol>
+    <h3 class="weekly-family">Other topics</h3>
+    <ol class="paper-list">{% for p in other %}{{ paper_item(p, heading='h4') }}{% endfor %}</ol>
     {% endif %}
   </section>
   {% endfor %}

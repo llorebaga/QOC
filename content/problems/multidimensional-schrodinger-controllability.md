@@ -12,7 +12,7 @@ posed_by:
       stated as an open problem; the authors conjecture that in $d \ge 3$ (or with continuous spectrum) local exact
       controllability with $L^2$-bounded controls fails because the Dirichlet–Laplacian eigenvalues violate the spectral
       gap condition.
-  - key: duca2022nls
+  - key: duca2025nls
     where: Introduction. Notes that while local exact controllability is established in 1D, exact controllability in the
       multidimensional case remains an open problem.
   - key: koch2022roadmap
@@ -88,4 +88,4 @@ established [@beauchard2005local; @beauchard2010local; @nersesyan2010global; @bo
 only global approximate controllability [@nersesyan2010global] and infinite-time exact controllability
 [@nersesyan2012infinite] are known; finite-time exact controllability remains open, and the conjecture of Beauchard
 and Rouchon on its failure for $L^2$-bounded controls in $d \ge 3$ is neither proved nor refuted
-[@beauchard2015encyclopedia; @duca2022nls].
+[@beauchard2015encyclopedia; @duca2025nls].

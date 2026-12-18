@@ -1,16 +1,15 @@
 {% extends "base.html" %}
 {% from "partials/icons.html" import icon %}
 {% block title %}Authors — QOC papers{% endblock %}
-{% block description %}Authors of the quantum control papers tracked by QOC, with all their papers since {{ paper_stats.first_year }}.{% endblock %}
+{% block description %}Authors of quantum control papers since {{ paper_stats.first_year }}.{% endblock %}
 
 {% block main %}
 <section class="page-hero page-hero-compact">
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ url('papers/') }}">Papers</a><span aria-hidden="true">/</span><span>Authors</span></nav>
     <h1 data-author-title>Authors</h1>
-    <p class="lead" data-author-lead>{{ "{:,}".format(tracked.authors|length) }} authors of the
-      {{ "{:,}".format(tracked.papers|length) }} tracked papers. Search for anyone, or open an author to see all their
-      papers, topics and co-authors.</p>
+    <p class="lead" data-author-lead>{{ "{:,}".format(tracked.authors|length) }} authors. Select a name to view papers,
+      topics, and co-authors.</p>
   </div>
 </section>
 
@@ -40,8 +39,7 @@
         <ul class="author-coauthors" data-author-coauthors></ul>
       </aside>
     </div>
-    <p class="muted author-note">Names are grouped automatically: spellings with and without diacritics, middle names
-      or full first names are merged when unambiguous. Different people with the same name cannot be told apart.</p>
+    <p class="muted author-note">Authors sharing the same name may appear together.</p>
   </section>
 
   <section class="author-top" data-author-top>

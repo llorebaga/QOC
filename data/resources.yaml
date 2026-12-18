@@ -7,189 +7,402 @@
 software:
   - group: Optimal-control frameworks
     items:
-      - name: qutip-qoc
+      - id: qutip-qoc
+        name: qutip-qoc
         url: https://github.com/qutip/qutip-qoc
         lang: Python
-        what: GRAPE, CRAB, GOAT and JAX-based optimization of controls, built on QuTiP.
+        license: BSD-3-Clause
+        status: active
+        what: GRAPE, CRAB, GOAT and JAX-based optimization of controls, built on QuTiP 5.
         topics: [grape, crab, goat, autodiff-control]
-      - name: krotov
-        url: https://github.com/qucontrol/krotov
+        refs: [lambert2026qutip5]
+      - id: qutip-qtrl
+        name: qutip-qtrl
+        url: https://github.com/qutip/qutip-qtrl
         lang: Python
-        what: Reference implementation of Krotov's method for closed and open systems, built on QuTiP.
-        topics: [krotov, open-system-control]
-        refs: [goerz2019krotov]
-      - name: QuantumControl.jl
+        license: BSD-3-Clause
+        status: active
+        what: QuTiP 5's core pulse-optimization package implementing GRAPE and CRAB for closed and open quantum systems.
+        topics: [grape, crab, open-system-control]
+        refs: [lambert2026qutip5]
+      - id: quantumcontrol-jl
+        name: QuantumControl.jl
         url: https://github.com/JuliaQuantumControl/QuantumControl.jl
         lang: Julia
+        license: MIT
+        status: active
         what: >-
           Framework for quantum dynamics and control, with GRAPE.jl, Krotov.jl and QuantumPropagators.jl; supports
           semi-automatic differentiation of arbitrary figures of merit.
         topics: [grape, krotov, propagation-methods, autodiff-control]
         refs: [goerz2022semiad]
-      - name: QuOCS
+      - id: quocs
+        name: QuOCS
         url: https://github.com/Quantum-OCS/QuOCS
         lang: Python
-        what: Quantum optimal control suite (dCRAB, GRAPE, automatic differentiation) designed to talk to experiments.
-        topics: [crab, closed-loop, gradient-free]
+        license: Apache-2.0
+        status: active
+        what: Quantum optimal control suite (dCRAB, GRAPE, automatic differentiation) designed to interface with experiments.
+        topics: [crab, grape, closed-loop, gradient-free, autodiff-control]
         refs: [rossignolo2023quocs]
-      - name: C3
-        url: https://github.com/q-optimize/c3
-        lang: Python
-        what: Toolset that combines open-loop optimization, closed-loop calibration and model learning (TensorFlow).
-        topics: [closed-loop, model-learning, goat]
-        refs: [wittler2021c3]
-      - name: qopt
-        url: https://github.com/qutech/qopt
-        lang: Python
-        what: Qubit simulation and optimal control with realistic noise models, oriented towards experiments.
-        topics: [grape, filter-functions, robust-optimal-control]
-        refs: [teske2022qopt]
-      - name: Piccolo.jl
+      - id: piccolo-jl
+        name: Piccolo.jl
         url: https://github.com/harmoniqs/Piccolo.jl
         lang: Julia
-        what: Quantum optimal control by direct collocation, solved with an interior-point method.
-        topics: [second-order-methods]
+        license: MIT
+        status: active
+        what: Quantum optimal control by direct collocation, solved as a sparse nonlinear program with an interior-point solver.
+        topics: [second-order-methods, gate-synthesis, pulse-parametrization]
         refs: [trowbridge2023collocation]
-      - name: Juqbox.jl
+      - id: paraqeet
+        name: ParaQeet
+        url: https://github.com/FZJ-PGI-12/ParaQeet
+        lang: Python
+        license: Apache-2.0
+        status: active
+        what: JAX-based quantum optimal control toolkit with structured parameter management (successor to C3).
+        topics: [autodiff-control, grape, goat, closed-loop]
+      - id: qopt
+        name: qopt
+        url: https://github.com/qutech/qopt
+        lang: Python
+        license: GPL-3.0
+        status: active
+        what: Qubit simulation and optimal control with realistic noise models and filter functions, oriented toward experiments.
+        topics: [grape, filter-functions, robust-optimal-control]
+        refs: [teske2022qopt]
+      - id: quandary
+        name: Quandary
+        url: https://github.com/LLNL/quandary
+        lang: C++
+        license: MIT
+        status: active
+        what: High-performance optimal control of closed and open (Lindblad) quantum systems using discrete adjoints and MPI.
+        topics: [open-system-control, grape, gate-synthesis]
+        refs: [gunther2021quandary]
+      - id: juqbox-jl
+        name: Juqbox.jl
         url: https://github.com/LLNL/Juqbox.jl
         lang: Julia
-        what: Optimal control of closed systems with B-spline envelopes and carrier waves.
-        topics: [pulse-parametrization, gate-synthesis]
+        license: MIT
+        status: maintenance
+        what: Optimal control of closed systems using B-spline envelopes, carrier waves, symplectic shooting, and discrete adjoints.
+        topics: [pulse-parametrization, gate-synthesis, grape]
         refs: [petersson2022bsplines]
-      - name: Quandary
-        url: https://github.com/llnl/quandary
-        lang: C++
-        what: High-performance optimal control of open quantum systems (Lindblad), parallelized with MPI.
-        topics: [open-system-control]
-        refs: [gunther2021quandary]
-      - name: Spinach
-        url: https://spindynamics.org
+      - id: spinach
+        name: Spinach
+        url: https://github.com/IlyaKuprov/Spinach
         lang: MATLAB
-        what: Spin-dynamics simulation for magnetic resonance, with GRAPE optimal control built in.
-        topics: [spins, grape]
+        license: MIT
+        status: active
+        what: Spin-dynamics simulation for magnetic resonance, with GRAPE and Newton–Raphson optimal control built in.
+        topics: [spins, grape, second-order-methods]
         refs: [hogben2011spinach]
-      - name: QControlPolyOpt
+      - id: m-loop
+        name: M-LOOP
+        url: https://github.com/michaelhush/M-LOOP
+        lang: Python
+        license: MIT
+        status: active
+        what: Machine-learning online optimization package (Gaussian processes, neural nets, differential evolution) widely used in closed-loop cold-atom and trapped-ion experiments.
+        topics: [closed-loop, machine-learning-control, gradient-free, cold-atoms]
+      - id: krotov
+        name: krotov
+        url: https://github.com/qucontrol/krotov
+        lang: Python
+        license: BSD-3-Clause
+        status: maintenance
+        what: Reference implementation of Krotov's method for closed and open systems (requires QuTiP 4, <5.0; active development moved to QuantumControl.jl).
+        topics: [krotov, open-system-control]
+        refs: [goerz2019krotov]
+      - id: c3
+        name: C3
+        url: https://github.com/q-optimize/c3
+        lang: Python
+        license: Apache-2.0
+        status: legacy
+        what: Toolset combining open-loop optimization, closed-loop calibration and model learning (TensorFlow; inactive since 2024, succeeded by ParaQeet).
+        topics: [closed-loop, model-learning, goat]
+        refs: [wittler2021c3]
+      - id: qcontrolpolyopt
+        name: QControlPolyOpt
         url: https://github.com/dibondar/QControlPolyOpt
         lang: Julia
-        what: Global optimization of quantum control problems as polynomial optimization (QCPOP).
+        license: unlicensed
+        status: active
+        what: Research notebooks accompanying the QCPOP global polynomial-optimization framework.
         topics: [polynomial-optimization]
         refs: [bondar2025qcpop]
-      - name: ECD_control
+      - id: ecd-control
+        name: ECD_control
         url: https://github.com/alec-eickbusch/ECD_control
         lang: Python
-        what: Optimization of echoed conditional-displacement sequences for an oscillator coupled to a qubit.
+        license: GPL-2.0
+        status: legacy
+        what: Paper code for optimizing echoed conditional-displacement sequences in circuit QED (TensorFlow 2 / QuTiP 4 era).
         topics: [bosonic-control]
         refs: [eickbusch2022ecd]
-      - name: Boulder Opal
+      - id: quantum-optimal-control
+        name: quantum-optimal-control
+        url: https://github.com/SchusterLab/quantum-optimal-control
+        lang: Python
+        license: unlicensed
+        status: legacy
+        what: GPU-accelerated GRAPE with automatic differentiation (TensorFlow paper code; superseded by Piccolo.jl).
+        topics: [autodiff-control, grape]
+        refs: [leung2017gpu]
+      - id: dynamo
+        name: DYNAMO
+        url: https://github.com/shaimach/Dynamo
+        lang: MATLAB
+        license: custom
+        status: legacy
+        what: Classic unified framework for comparing GRAPE, Krotov and second-order hybrids (historical release, last updated 2011).
+        topics: [grape, krotov]
+        refs: [machnes2011dynamo]
+      - id: boulder-opal
+        name: Boulder Opal
         url: https://q-ctrl.com/boulder-opal
         lang: Python
         commercial: true
+        status: active
         what: Commercial software from Q-CTRL for autonomous calibration and control of quantum hardware (cloud service with a Python client).
         topics: [closed-loop, control-hardware]
 
   - group: Simulation and differentiable dynamics
     items:
-      - name: QuTiP
+      - id: qutip
+        name: QuTiP
         url: https://github.com/qutip/qutip
         lang: Python
+        license: BSD-3-Clause
+        status: active
         what: The Quantum Toolbox in Python — closed and open dynamics, the basis of many control packages.
         topics: [propagation-methods, open-system-control]
         refs: [johansson2012qutip, johansson2013qutip, lambert2026qutip5]
-      - name: QuantumToolbox.jl
+      - id: qutip-jax
+        name: qutip-jax
+        url: https://github.com/qutip/qutip-jax
+        lang: Python
+        license: BSD-3-Clause
+        status: active
+        what: JAX data layer and differentiable backend for QuTiP 5 (used by qutip-qoc's JOPT).
+        topics: [autodiff-control, propagation-methods]
+      - id: quantumtoolbox-jl
+        name: QuantumToolbox.jl
         url: https://github.com/qutip/QuantumToolbox.jl
         lang: Julia
-        what: QuTiP-style toolbox for quantum dynamics in Julia.
-        topics: [propagation-methods]
-      - name: dynamiqs
+        license: BSD-3-Clause
+        status: active
+        what: High-performance QuTiP-style toolbox for open quantum dynamics in Julia.
+        topics: [propagation-methods, open-system-control]
+        refs: [mercurio2025quantumtoolbox]
+      - id: quantumoptics-jl
+        name: QuantumOptics.jl
+        url: https://github.com/qojulia/QuantumOptics.jl
+        lang: Julia
+        license: MIT
+        status: active
+        what: Numerical framework for closed and open quantum optics, master equations and stochastic trajectories.
+        topics: [propagation-methods, open-system-control, photonics]
+      - id: dynamiqs
+        name: dynamiqs
         url: https://github.com/dynamiqs/dynamiqs
         lang: Python
+        license: Apache-2.0
+        status: active
         what: GPU-accelerated, differentiable solvers for closed and open systems, built on JAX.
         topics: [autodiff-control, propagation-methods]
-      - name: quantum-optimal-control
-        url: https://github.com/SchusterLab/quantum-optimal-control
+      - id: jaxquantum
+        name: jaxquantum
+        url: https://github.com/EQuS/jaxquantum
         lang: Python
-        what: GRAPE with automatic differentiation on GPUs (TensorFlow); the code of the paper below, not actively maintained.
-        topics: [autodiff-control, grape]
-        refs: [leung2017gpu]
-      - name: DYNAMO
-        url: https://github.com/shaimach/Dynamo
-        lang: MATLAB
-        what: Unified framework for comparing and benchmarking gradient algorithms (GRAPE, Krotov and hybrids); last updated 2011.
-        topics: [grape, krotov]
-        refs: [machnes2011dynamo]
+        license: Apache-2.0
+        status: active
+        what: JAX-based simulator and optimal-control toolkit for superconducting and bosonic quantum circuits.
+        topics: [autodiff-control, superconducting, bosonic-control]
+      - id: scqubits
+        name: scqubits
+        url: https://github.com/scqubits/scqubits
+        lang: Python
+        license: BSD-3-Clause
+        status: active
+        what: Superconducting-circuit Hamiltonian builder and spectrum analyzer (transmon, fluxonium, coupled circuits).
+        topics: [superconducting]
+      - id: itensors-jl
+        name: ITensors.jl
+        url: https://github.com/ITensor/ITensors.jl
+        lang: Julia
+        license: Apache-2.0
+        status: active
+        what: Tensor-network (MPS/MPO) simulation engine used for large-scale many-body optimal control.
+        topics: [many-body-control, propagation-methods]
+      - id: tenpy
+        name: TeNPy
+        url: https://github.com/tenpy/tenpy
+        lang: Python
+        license: Apache-2.0
+        status: active
+        what: Tensor Network Python library (DMRG, TEBD, TDVP) for interacting 1D/2D quantum many-body dynamics.
+        topics: [many-body-control, propagation-methods]
 
   - group: Pulse sequences and noise
     items:
-      - name: Q-CTRL Open Controls
+      - id: qctrl-open-controls
+        name: Q-CTRL Open Controls
         url: https://github.com/qctrl/open-controls
         lang: Python
-        what: Open library of dynamical-decoupling sequences and composite pulses.
-        topics: [dynamical-decoupling, composite-pulses]
-      - name: filter_functions
+        license: Apache-2.0
+        status: active
+        what: Open library of dynamical-decoupling sequences, composite pulses, and DRAG control envelopes.
+        topics: [dynamical-decoupling, composite-pulses, drag]
+      - id: filter-functions
+        name: filter_functions
         url: https://github.com/qutech/filter_functions
         lang: Python
+        license: GPL-3.0
+        status: active
         what: Generalized filter functions and quantum processes of gate sequences under classical noise.
         topics: [filter-functions]
         refs: [hangleiter2021filter]
 
   - group: Platforms and hardware
     items:
-      - name: Pulser
+      - id: pulser
+        name: Pulser
         url: https://github.com/pasqal-io/Pulser
         lang: Python
+        license: Apache-2.0
+        status: active
         what: Pulse-level and analog programming of neutral-atom arrays, with emulation.
         topics: [neutral-atoms, pulse-level-compilation]
         refs: [silverio2022pulser]
-      - name: qutip-qip
+      - id: bloqade
+        name: Bloqade.jl
+        url: https://github.com/QuEraComputing/Bloqade.jl
+        lang: Julia
+        license: Apache-2.0
+        status: active
+        what: Neutral-atom analog quantum computing and Rydberg pulse-emulation SDK (with Python sibling [bloqade-analog](https://github.com/QuEraComputing/bloqade-analog)).
+        topics: [neutral-atoms, many-body-control]
+      - id: qutip-qip
+        name: qutip-qip
         url: https://github.com/qutip/qutip-qip
         lang: Python
+        license: BSD-3-Clause
+        status: active
         what: Compiles circuits to pulses on simulated processors and simulates them with noise.
         topics: [pulse-level-compilation]
         refs: [li2022qutipqip]
-      - name: PennyLane
+      - id: pennylane
+        name: PennyLane
         url: https://github.com/PennyLaneAI/pennylane
         lang: Python
+        license: Apache-2.0
+        status: active
         what: Differentiable quantum programming, including pulse programs with parametrized Hamiltonians.
         topics: [variational-algorithms, autodiff-control]
-      - name: QICK
+      - id: qick
+        name: QICK
         url: https://github.com/openquantumhardware/qick
         lang: Python
+        license: MIT
+        status: active
         what: Firmware and software for RFSoC-based qubit control and readout.
-        topics: [control-hardware]
-      - name: Qibolab
+        topics: [control-hardware, superconducting]
+      - id: quantify
+        name: Quantify
+        url: https://github.com/quantify-os/quantify-scheduler
+        lang: Python
+        license: BSD-3-Clause
+        status: active
+        what: Open-source pulse-level scheduling and hardware control framework for superconducting, spin, and NV-center experiments.
+        topics: [control-hardware, pulse-level-compilation, superconducting]
+      - id: qibolab
+        name: Qibolab
         url: https://github.com/qiboteam/qibolab
         lang: Python
+        license: Apache-2.0
+        status: active
         what: Drivers and pulse execution for several control-electronics platforms.
         topics: [control-hardware]
+      - id: laboneq
+        name: LabOne Q
+        url: https://github.com/zhinst/laboneq
+        lang: Python
+        license: Apache-2.0
+        status: active
+        what: Pulse-level experiment control and scheduling framework for superconducting and spin-qubit hardware.
+        topics: [control-hardware, superconducting]
+      - id: artiq
+        name: ARTIQ
+        url: https://git.m-labs.hk/M-Labs/artiq
+        lang: Python
+        license: LGPL-3.0
+        status: active
+        what: Real-time control system and FPGA gateware widely used in trapped-ion and cold-atom laboratories.
+        topics: [control-hardware, trapped-ions, cold-atoms]
 
   - group: General numerical tools
     items:
-      - name: JAX
+      - id: jax
+        name: JAX
         url: https://github.com/jax-ml/jax
         lang: Python
+        license: Apache-2.0
+        status: active
         what: Automatic differentiation and GPU/TPU compilation; the engine of several packages above.
         topics: [autodiff-control]
-      - name: SciPy optimize
+      - id: diffrax
+        name: Diffrax
+        url: https://github.com/patrick-kidger/diffrax
+        lang: Python
+        license: Apache-2.0
+        status: active
+        what: Differentiable ODE and SDE numerical solvers in JAX, powering differentiable pulse optimizers such as dynamiqs and qutip-qoc.
+        topics: [autodiff-control, propagation-methods]
+      - id: scipy-optimize
+        name: SciPy optimize
         url: https://docs.scipy.org/doc/scipy/reference/optimize.html
         lang: Python
+        license: BSD-3-Clause
+        status: active
         what: L-BFGS-B, trust-region and other optimizers used by many Python control codes.
         topics: [second-order-methods]
-      - name: NLopt
+      - id: nlopt
+        name: NLopt
         url: https://github.com/stevengj/nlopt
-        lang: C
-        what: Library of local and global, gradient-based and derivative-free optimizers.
+        lang: C / Python / Julia
+        license: MIT / LGPL
+        status: active
+        what: Library of local and global, gradient-based and derivative-free optimizers with multi-language bindings.
         topics: [gradient-free]
-      - name: pycma
+      - id: pycma
+        name: pycma
         url: https://github.com/CMA-ES/pycma
         lang: Python
+        license: BSD-3-Clause
+        status: active
         what: Reference implementation of the CMA-ES evolution strategy.
-        topics: [gradient-free]
+        topics: [gradient-free, closed-loop]
         refs: [hansen2001cmaes]
-      - name: TSSOS
+      - id: tssos
+        name: TSSOS
         url: https://github.com/wangjie212/TSSOS
         lang: Julia
+        license: MIT
+        status: active
         what: Sparse moment–SOS hierarchy for global polynomial optimization.
         topics: [polynomial-optimization]
+      - id: homotopycontinuation-jl
+        name: HomotopyContinuation.jl
+        url: https://github.com/JuliaHomotopyContinuation/HomotopyContinuation.jl
+        lang: Julia
+        license: MIT
+        status: active
+        what: Numerical algebraic-geometry solver tracking all critical points of polynomial systems (used in QCPOP).
+        topics: [polynomial-optimization]
+        refs: [breiding2018homotopy]
 
 reading:
   - group: Start here
@@ -227,6 +440,8 @@ reading:
     items:
       - key: koch2016open
         note: Control of open quantum systems — tools, achievements and limitations.
+      - key: reich2012krotov
+        note: Unified derivation of monotonically convergent Krotov methods for linear and nonlinear open-system objectives.
       - key: chakrabarti2007landscapes
         note: Quantum control landscapes — critical points and what they mean for optimization.
       - key: muller2022decade
@@ -239,6 +454,8 @@ reading:
         note: Quantum speed limits, from the uncertainty principle to optimal control.
       - key: lidar2014review
         note: Decoherence-free subspaces, noiseless subsystems and dynamical decoupling.
+      - key: blais2021cqed
+        note: Circuit quantum electrodynamics — Hamiltonians, dispersive readout, gates and bosonic control.
       - key: vandersypen2005nmr
         note: NMR techniques for quantum control and computation — where many control ideas were first tested.
       - key: koch2019rotation
@@ -246,35 +463,41 @@ reading:
       - key: magann2021pulses
         note: Variational quantum algorithms seen as optimal control problems.
       - key: rembold2020nvsensing
-        note: Optimal control for quantum sensing with NV centres.
-  - group: Landmark papers
-    note: A small selection; the timeline below gives more.
+        note: Optimal control for quantum sensing with NV centers.
+  - group: Essential original papers
+    note: Concise reading guide to the foundational derivations; see the timeline below for the broader historical arc.
     items:
       - key: peirce1988optimal
-        note: Optimal control theory formulated for quantum-mechanical systems.
+        note: Read for the first variational Pontryagin / Euler–Lagrange derivation for Schrödinger dynamics.
       - key: judson1992teaching
-        note: Closed-loop learning control — let the experiment optimize the pulse.
+        note: Read for the closed-loop laboratory paradigm bypassing inaccurate molecular Hamiltonians.
       - key: khaneja2001timeoptimal
-        note: Time-optimal control of coupled spins by geometric methods.
+        note: Read for the Cartan decomposition giving exact two-qubit minimum gate times in SU(4).
       - key: khaneja2005grape
-        note: GRAPE, the gradient algorithm used everywhere.
+        note: Read for the forward–backward adjoint trick that underpins modern pulse engineering.
       - key: rabitz2004landscape
-        note: Why optimal control is easy so often — trap-free landscapes.
+        note: Read for the kinematic critical-point argument explaining why unconstrained optimization succeeds so often.
       - key: caneva2009qsl
-        note: Optimal control at the quantum speed limit.
+        note: Read for the numerical link between control convergence thresholds and quantum speed limits.
       - key: doria2011crab
-        note: CRAB — optimal control for many-body dynamics with few parameters.
+        note: Read for how randomized low-dimensional bases extend QOC to tensor-network many-body problems.
 
 glossary:
+  - term: Adjoint (costate)
+    def: >-
+      An auxiliary state or operator propagated backward in time from the terminal objective gradient; contracting it
+      with the forward state yields the exact gradient of the objective with respect to all controls in one pass.
+    topics: [grape, krotov, pmp]
   - term: Average gate fidelity
     def: >-
       The fidelity between an implemented operation and a target gate, averaged uniformly over all pure input states.
-      For a $d$-dimensional system it is an affine function of the entanglement fidelity, which makes it simple to
-      compute (Nielsen's formula).
+      For any trace-preserving (including unitary) operation on a $d$-dimensional system it is an affine function of the
+      entanglement fidelity (Nielsen's formula); with leakage out of the computational subspace, the survival trace
+      enters as well (Pedersen's formula).
     topics: [problem-formulation, gate-synthesis]
   - term: Bilinear control system
     def: >-
-      Dynamics of the form $\dot x = (A + \sum_k u_k(t) B_k)\,x$ — linear in the state and in the controls separately.
+      Dynamics of the form $\dot x = (A + \sum_k u_k(t) B_k)\,x$ — linear in the state and affine in the controls.
       The Schrödinger equation $i\dot\psi = (H_0 + \sum_k u_k(t) H_k)\psi$ is the standard example.
     topics: [controllability]
   - term: Closed-loop (learning) control
@@ -300,7 +523,9 @@ glossary:
   - term: Controllability
     def: >-
       The property that every target (state, or unitary) can be reached with admissible controls. For finite-dimensional
-      closed systems it is decided by the Lie algebra generated by the drift and control Hamiltonians.
+      closed systems with unrestricted amplitudes, it is decided by the dynamical Lie algebra (for example,
+      $\mathfrak{su}(d)$ for operator controllability, or $\mathfrak{su}(d)$ and, for even $d$, $\mathfrak{sp}(d/2)$
+      for pure-state controllability).
     topics: [controllability]
   - term: Counterdiabatic driving
     def: >-
@@ -312,6 +537,12 @@ glossary:
       Chopped RAndom Basis: the control is expanded in a few randomized basis functions, and the coefficients are
       optimized, often without gradients. dCRAB changes the basis during the optimization.
     topics: [crab]
+  - term: Direct collocation
+    def: >-
+      Simultaneous transcription of states and controls at every time node into a large, sparse nonlinear program
+      whose dynamics enter as equality constraints — enabling state-path constraints and free-time optimization with
+      interior-point solvers.
+    topics: [second-order-methods, pulse-parametrization]
   - term: DRAG
     def: >-
       Derivative Removal by Adiabatic Gate: adding a quadrature component proportional to the derivative of the pulse
@@ -319,8 +550,8 @@ glossary:
     topics: [drag]
   - term: Drift Hamiltonian
     def: >-
-      The part of the Hamiltonian that cannot be switched off, $H_0$ in $H(t) = H_0 + \sum_k u_k(t)H_k$. A drift
-      outside the control algebra sets intrinsic time scales and makes minimal times positive.
+      The part of the Hamiltonian that cannot be switched off, $H_0$ in $H(t) = H_0 + \sum_k u_k(t)H_k$. When $H_0$
+      lies outside the control algebra, intrinsic time scales make minimal times positive even for unbounded controls.
     topics: [controllability, quantum-speed-limits]
   - term: Dynamical decoupling
     def: >-
@@ -332,6 +563,11 @@ glossary:
       One control that steers a whole family of systems, which differ in an unknown or inhomogeneous parameter, to their
       targets at the same time — the mathematical basis of robust pulses.
     topics: [robust-optimal-control]
+  - term: Entanglement fidelity
+    def: >-
+      The fidelity between a maximally entangled state acted on by an implemented channel (on one half) and by the
+      target unitary; for unitary evolution $U(T)$ targeting $U_{\mathrm{targ}}$, $F_e = |\mathrm{Tr}(U_{\mathrm{targ}}^\dagger U(T))|^2 / d^2$.
+    topics: [problem-formulation, gate-synthesis]
   - term: Figure of merit
     def: >-
       The quantity an optimal control problem maximizes or minimizes — a fidelity, an expectation value, an error —
@@ -349,14 +585,14 @@ glossary:
     topics: [floquet-engineering]
   - term: GKSL (Lindblad) equation
     def: >-
-      The general form of a Markovian master equation,
-      $\dot\rho = -i[H,\rho] + \sum_k \big(V_k\rho V_k^\dagger - \tfrac12\{V_k^\dagger V_k,\rho\}\big)$, named after
-      Gorini, Kossakowski, Sudarshan and Lindblad.
+      The general form of a time-independent Markovian master equation,
+      $\dot\rho = -i[H,\rho] + \sum_k \gamma_k\big(L_k\rho L_k^\dagger - \tfrac12\{L_k^\dagger L_k,\rho\}\big)$ with
+      non-negative rates $\gamma_k \ge 0$, named after Gorini, Kossakowski, Sudarshan and Lindblad.
     topics: [open-system-control]
   - term: GOAT
     def: >-
-      Gradient Optimization of Analytic conTrols: exact gradients for controls given by analytic functions, obtained
-      by integrating the equations of motion of the propagator's derivatives.
+      Gradient Optimization of Analytic conTrols: exact derivatives for controls given by analytic functions, obtained
+      by integrating the coupled equations of motion of the propagator and its parameter derivatives.
     topics: [goat]
   - term: GRAPE
     def: >-
@@ -365,8 +601,8 @@ glossary:
     topics: [grape]
   - term: Krotov's method
     def: >-
-      An iterative method that updates the whole control sequentially in time and is constructed to improve the
-      figure of merit monotonically at every iteration.
+      An iterative method that updates the whole control sequentially in time and guarantees monotonic improvement of
+      the objective in the continuous-time limit (with a second-order term for non-convex final-time costs).
     topics: [krotov]
   - term: Leakage
     def: >-
@@ -374,8 +610,9 @@ glossary:
     topics: [drag, superconducting]
   - term: Lie algebra rank condition
     def: >-
-      A finite-dimensional closed system is controllable on $SU(N)$ if the Lie algebra generated by $iH_0$ and the
-      $iH_k$ is $\mathfrak{su}(N)$ (or $\mathfrak u(N)$).
+      A finite-dimensional closed system (with unrestricted real control amplitudes) is operator-controllable on $SU(N)$
+      up to global phase if and only if the real Lie algebra generated by $-iH_0$ and the $-iH_k$ is $\mathfrak{su}(N)$
+      (exact controllability on $SU(N)$) or $\mathfrak{u}(N)$ (controllability on $U(N)$).
     topics: [controllability]
   - term: Measurement-based feedback
     def: >-
@@ -390,8 +627,18 @@ glossary:
   - term: Pontryagin's maximum principle
     def: >-
       Necessary conditions for optimality: an optimal control maximizes a pseudo-Hamiltonian built from the state and
-      a costate that evolves backwards in time. It is the basis of time-optimal and geometric control.
+      a costate that evolves backward in time. It is the basis of time-optimal and geometric control.
     topics: [pmp]
+  - term: Pulse distortion (transfer function)
+    def: >-
+      Linear or nonlinear filtering introduced by cables, cryogenic attenuators, mixers and amplifiers between the
+      programmed waveform and the field seen by the qubit; accounted for by optimizing through the hardware impulse response.
+    topics: [pulse-parametrization, control-hardware]
+  - term: QCPOP (Moment–SOS relaxation)
+    def: >-
+      Quantum Control via Polynomial Optimization: approximating the dynamics as polynomials in control parameters and
+      solving globally via Lasserre moment–sum-of-squares semidefinite relaxations or homotopy continuation.
+    topics: [polynomial-optimization]
   - term: Quantum speed limit
     def: >-
       A lower bound on the time needed for a quantum evolution or a control task. In optimal control it is often the
@@ -407,6 +654,11 @@ glossary:
       Designing the coupling of a system to an environment so that dissipation itself drives the system to a desired
       state.
     topics: [reservoir-engineering]
+  - term: Rotating frame
+    def: >-
+      A time-dependent unitary picture moving at the qubit or drive frequency so fast carrier oscillations are removed
+      and control envelopes appear as slowly varying in-phase and quadrature components.
+    topics: [problem-formulation, drag]
   - term: Rotating-wave approximation
     def: >-
       Neglecting rapidly oscillating counter-rotating terms in a driven system, valid when the drive is weak and close
@@ -447,7 +699,7 @@ timeline:
     text: Huang, Tarn and Clark study the controllability of quantum-mechanical systems with Lie-algebraic methods.
     refs: [huang1983controllability]
   - year: 1985
-    text: Tannor and Rice propose controlling the selectivity of chemical reactions by timing pulse sequences.
+    text: Tannor and Rice (and with Kosloff, 1986) propose controlling the selectivity of chemical reactions by timing pulse sequences.
     refs: [tannor1985control, tannor1986coherent]
   - year: 1986
     text: Brumer and Shapiro propose coherent control through the interference of excitation pathways.
@@ -455,9 +707,15 @@ timeline:
   - year: 1988
     text: Peirce, Dahleh and Rabitz formulate optimal control theory for quantum-mechanical systems.
     refs: [peirce1988optimal]
+  - year: 1990
+    text: Gaubatz et al. demonstrate stimulated Raman adiabatic passage (STIRAP) through a dark state (reviewed in 1998).
+    refs: [gaubatz1990stirap, bergmann1998coherent]
   - year: 1992
-    text: Judson and Rabitz propose closed-loop learning control — "teaching lasers to control molecules".
-    refs: [judson1992teaching]
+    text: Judson and Rabitz propose closed-loop learning control; Belavkin formalizes quantum filtering and optimal measurement feedback.
+    refs: [judson1992teaching, belavkin1992filtering]
+  - year: 1993
+    text: Somlói, Kazakov and Tannor introduce monotonically convergent Krotov-type updates to quantum control (extended by Zhu and Rabitz, 1998).
+    refs: [somloi1993controlled, zhu1998rapid]
   - year: 1998
     text: >-
       Feedback-optimized femtosecond pulses control a chemical reaction in the laboratory; in NMR, Glaser et al.
@@ -466,12 +724,18 @@ timeline:
   - year: 1999
     text: Viola, Knill and Lloyd formulate dynamical decoupling of open quantum systems.
     refs: [viola1999decoupling]
+  - year: 2000
+    text: Lloyd introduces coherent (measurement-free) quantum feedback control.
+    refs: [lloyd2000coherent]
   - year: 2001
     text: Khaneja, Brockett and Glaser derive time-optimal controls for coupled spins with geometric methods.
     refs: [khaneja2001timeoptimal]
+  - year: 2002
+    text: Palao and Kosloff extend optimal control to unitary transformations — quantum gates (detailed in 2003).
+    refs: [palao2002quantum, palao2003unitary]
   - year: 2003
-    text: Palao and Kosloff extend optimal control to unitary transformations — quantum gates.
-    refs: [palao2003unitary]
+    text: Demirplak and Rice introduce counterdiabatic fields to keep a driven system in its instantaneous eigenstates.
+    refs: [demirplak2003adiabatic]
   - year: 2004
     text: Rabitz, Hsieh and Rosenthal argue that quantum control landscapes are generically free of traps.
     refs: [rabitz2004landscape]
@@ -484,7 +748,7 @@ timeline:
   - year: 2009
     text: >-
       DRAG pulses suppress leakage in superconducting qubits; optimal control is pushed to the quantum speed limit;
-      transitionless driving is formulated.
+      Berry formulates transitionless quantum driving.
     refs: [motzoi2009drag, caneva2009qsl, berry2009transitionless]
   - year: 2010
     text: Shortcuts to adiabaticity are introduced for fast frictionless cooling of atoms in traps.
@@ -492,6 +756,9 @@ timeline:
   - year: 2011
     text: The CRAB method makes optimal control practical for many-body dynamics.
     refs: [doria2011crab]
+  - year: 2012
+    text: Reich, Ndong and Koch unify monotonically convergent Krotov methods for general open quantum systems.
+    refs: [reich2012krotov]
   - year: 2015
     text: The first European roadmap for quantum optimal control is published.
     refs: [glaser2015training]
@@ -499,6 +766,11 @@ timeline:
     text: GOAT gives exact gradients for analytic controls; reinforcement learning is applied to quantum control.
     refs: [machnes2018goat, bukov2018phases]
   - year: 2022
-    text: The updated European roadmap for quantum optimal control in quantum technologies is published.
-    refs: [koch2022roadmap]
-
+    text: The updated European roadmap for QOC is published; time-optimal global-phase Rydberg gates reach the blockade speed limit.
+    refs: [koch2022roadmap, jandura2022timeoptimal]
+  - year: 2023
+    text: Direct collocation brings sparse nonlinear programming to constrained quantum optimal control.
+    refs: [trowbridge2023collocation]
+  - year: 2025
+    text: QCPOP formulates quantum optimal control as polynomial optimization with global optimality certificates.
+    refs: [bondar2025qcpop]

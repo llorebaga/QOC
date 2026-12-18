@@ -36,10 +36,10 @@ PULSE_LAMBDA = 28.8         # ring sides (offsets 36, 64, 136 from the centre) s
 PULSE_W = 3.6            # pulse stroke width
 GAP = 2.6                # clearance cut into letters on each side of the pulse
 
-# brand colours (kept in sync with static/css/main.css)
+# brand colours (kept in sync with static/css/main.css — chroma-preserving optical arc)
 INK_LIGHT = "#111820"
 INK_DARK = "#eef1f2"
-GRAD = ("#169aa3", "#2b78be", "#d47c32")   # optical teal -> cobalt -> copper-amber
+GRAD = ("#14969e", "#2d9a72", "#c89030", "#c96628")   # optical teal -> jade -> warm ochre -> burnished copper
 
 
 def f(v: float) -> str:
@@ -49,11 +49,11 @@ def f(v: float) -> str:
 
 
 def pulse_path(x_from: float, x_to: float, x0: float, amp: float, sigma: float,
-               lam: float, cy: float = CY, step: float = 1.0) -> str:
+               lam: float, cy: float = CY, step: float = 2.4) -> str:
     pts = []
-    n = int((x_to - x_from) / step)
+    n = int(round((x_to - x_from) / step))
     for i in range(n + 1):
-        x = x_from + i * step
+        x = x_from + (x_to - x_from) * i / n
         env = math.exp(-((x - x0) / sigma) ** 2)
         y = cy - amp * env * math.cos(2 * math.pi * (x - x0) / lam)
         pts.append((x, y))
@@ -91,17 +91,19 @@ def wordmark_body(prefix: str, ink: str) -> str:
     <linearGradient id="{prefix}-grad" x1="0" y1="0" x2="{W}" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="{GRAD[0]}" stop-opacity="0"/>
       <stop offset="0.12" stop-color="{GRAD[0]}"/>
-      <stop offset="0.5" stop-color="{GRAD[1]}"/>
-      <stop offset="0.88" stop-color="{GRAD[2]}"/>
-      <stop offset="1" stop-color="{GRAD[2]}" stop-opacity="0"/>
+      <stop offset="0.38" stop-color="{GRAD[1]}"/>
+      <stop offset="0.68" stop-color="{GRAD[2]}"/>
+      <stop offset="0.88" stop-color="{GRAD[3]}"/>
+      <stop offset="1" stop-color="{GRAD[3]}" stop-opacity="0"/>
     </linearGradient>
+    <path id="{prefix}-p" d="{pulse}" pathLength="1000"/>
     <mask id="{prefix}-cut" maskUnits="userSpaceOnUse" x="-20" y="-20" width="{W + 40}" height="{H + 40}">
       <rect x="-20" y="-20" width="{W + 40}" height="{H + 40}" fill="#fff"/>
-      <path d="{pulse}" fill="none" stroke="#000" stroke-width="{f(PULSE_W + 2 * GAP)}" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#{prefix}-p" fill="none" stroke="#000" stroke-width="{f(PULSE_W + 2 * GAP)}" stroke-linecap="round" stroke-linejoin="round"/>
     </mask>
   </defs>
   <g class="qoc-letters" mask="url(#{prefix}-cut)" fill="none" stroke="{ink}" stroke-width="{SW}" stroke-linecap="round">{letters}</g>
-  <path class="qoc-pulse" d="{pulse}" fill="none" stroke="url(#{prefix}-grad)" stroke-width="{PULSE_W}" stroke-linecap="round" stroke-linejoin="round" pathLength="1000"/>"""
+  <use class="qoc-pulse" href="#{prefix}-p" fill="none" stroke="url(#{prefix}-grad)" stroke-width="{PULSE_W}" stroke-linecap="round" stroke-linejoin="round"/>"""
 
 
 def standalone_logo() -> str:
@@ -118,27 +120,32 @@ def standalone_logo() -> str:
 
 
 def favicon() -> str:
-    # The "O" alone with the pulse through it, on a dark rounded square.
+    # The "O" alone with a crisp, 16px-legible wave packet through it on a dark rounded square.
     s = 64
     cx = cy = 32
     r = 19
     sw = 6
-    pulse = pulse_path(-2, 66, x0=32, amp=9, sigma=20, lam=10.4, cy=cy, step=0.5)
+    pulse = pulse_path(-2, 66, x0=32, amp=10, sigma=22, lam=18.0, cy=cy, step=1.0)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s} {s}">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="{s}" y2="0" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="{GRAD[0]}"/>
-      <stop offset="0.5" stop-color="{GRAD[1]}"/>
-      <stop offset="1" stop-color="{GRAD[2]}"/>
+      <stop offset="0.35" stop-color="{GRAD[1]}"/>
+      <stop offset="0.7" stop-color="{GRAD[2]}"/>
+      <stop offset="1" stop-color="{GRAD[3]}"/>
     </linearGradient>
+    <path id="fp" d="{pulse}"/>
+    <clipPath id="c"><rect width="{s}" height="{s}" rx="14"/></clipPath>
     <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="{s}" height="{s}">
       <rect width="{s}" height="{s}" fill="#fff"/>
-      <path d="{pulse}" fill="none" stroke="#000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <use href="#fp" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/>
     </mask>
   </defs>
-  <rect width="{s}" height="{s}" rx="14" fill="{INK_LIGHT}"/>
-  <path d="{ring(cx, cy, r)}" fill="none" stroke="{INK_DARK}" stroke-width="{sw}" mask="url(#m)"/>
-  <path d="{pulse}" fill="none" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g clip-path="url(#c)">
+    <rect width="{s}" height="{s}" rx="14" fill="{INK_LIGHT}"/>
+    <path d="{ring(cx, cy, r)}" fill="none" stroke="{INK_DARK}" stroke-width="{sw}" mask="url(#m)"/>
+    <use href="#fp" fill="none" stroke="url(#g)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
 </svg>
 """
 
@@ -146,8 +153,8 @@ def favicon() -> str:
 def jinja_macro() -> str:
     body = wordmark_body("{{ id }}", "currentColor")
     return f"""{{#- Generated by tools/make_logo.py — do not edit by hand. -#}}
-{{% macro logo(id='qoc', cls='', label='QOC — Quantum Optimal Control') -%}}
-<svg class="qoc-logo {{{{ cls }}}}" viewBox="0 0 {W} {H}" role="img" aria-label="{{{{ label }}}}" xmlns="http://www.w3.org/2000/svg">
+{{% macro logo(id='qoc', cls='', label='QOC — Quantum Optimal Control', decorative=false) -%}}
+<svg class="qoc-logo {{{{ cls }}}}" viewBox="0 0 {W} {H}" {{% if decorative %}}aria-hidden="true" focusable="false"{{% else %}}role="img" aria-label="{{{{ label }}}}"{{% endif %}} xmlns="http://www.w3.org/2000/svg">
   {body}
 </svg>
 {{%- endmacro %}}

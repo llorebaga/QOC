@@ -33,9 +33,10 @@ For weak, memoryless coupling the density matrix obeys a master equation of Gori
 
 $$\dot\rho = -\frac{i}{\hbar}\big[H(t), \rho\big] + \sum_k \gamma_k\Big(L_k\rho L_k^\dagger - \tfrac12\big\{L_k^\dagger L_k, \rho\big\}\Big),$$
 
-with jump operators $L_k$ and rates $\gamma_k$. When the environment has memory, the dynamics is **non-Markovian**:
-information flows back from the environment, and time-local Lindblad forms no longer suffice
-[@breuer2016nonmarkovian].
+with jump operators $L_k$ and non-negative rates $\gamma_k \ge 0$. When the environment has memory, the dynamics is
+**non-Markovian**: information flows back from the environment, and time-local Lindblad forms with non-negative rates
+$\gamma_k(t) \ge 0$ no longer suffice (requiring temporarily negative rates, memory-kernel equations, or explicit bath
+degrees of freedom) [@breuer2016nonmarkovian].
 
 ## Optimal control with dissipation
 

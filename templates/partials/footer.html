@@ -2,41 +2,37 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <a href="{{ url() }}" aria-label="QOC — home">{{ logo(id='ftr', cls='footer-logo') }}</a>
+      {{ logo(id='ftr', cls='footer-logo', decorative=true) }}
       <p>{{ site.description }}</p>
     </div>
     <nav class="footer-cols" aria-label="Footer">
       <div>
-        <h2>Explore</h2>
+        <p class="footer-heading">Explore</p>
         <ul>
           {% for s in sections %}<li><a href="{{ url(s.id ~ '/') }}">{{ s.title }}</a></li>{% endfor %}
         </ul>
       </div>
       <div>
-        <h2>Papers &amp; data</h2>
+        <p class="footer-heading">Papers</p>
         <ul>
           <li><a href="{{ url('papers/weekly/') }}">Weekly digest</a></li>
           <li><a href="{{ url('papers/trends/') }}">Topic trends</a></li>
-          <li><a href="{{ url('papers/authors/') }}">Authors directory</a></li>
-          <li><a href="{{ url('papers/feed.xml') }}">Papers feed (Atom)</a></li>
-          <li><a href="{{ url('open-problems/feed.xml') }}">Problems feed (Atom)</a></li>
-          <li><a href="{{ url('hamiltonians/data.json') }}">Hamiltonians (JSON)</a></li>
+          <li><a href="{{ url('papers/authors/') }}">Authors</a></li>
         </ul>
       </div>
       <div>
-        <h2>Project</h2>
+        <p class="footer-heading">Project</p>
         <ul>
-          <li><a href="{{ url('about/') }}">About QOC</a></li>
-          <li><a href="{{ url('about/#paper-counting') }}">Paper selection rule</a></li>
+          <li><a href="{{ url('about/') }}">About</a></li>
           <li><a href="{{ url('about/#contribute') }}">Contribute</a></li>
-          <li><a href="https://github.com/llorebaga/QOC" rel="noopener">Source on GitHub</a></li>
+          <li><a href="mailto:llorebaga@gmail.com">llorebaga@gmail.com</a></li>
+          <li><a href="https://github.com/llorebaga/QOC" rel="noopener">GitHub</a></li>
         </ul>
       </div>
     </nav>
   </div>
   <div class="wrap footer-meta">
-    <span>Last built {{ build_date.strftime('%d %B %Y') }}</span>
-    <span>New papers added daily</span>
+    <span>QOC — Quantum Optimal Control</span>
     <span>Text <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a> ·
       code <a href="https://github.com/llorebaga/QOC/blob/main/LICENSE" rel="license noopener">MIT</a></span>
   </div>

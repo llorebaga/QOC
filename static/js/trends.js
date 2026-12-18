@@ -12,12 +12,21 @@
   const wrap = root.querySelector("[data-trends-wrap]");
   const tip = root.querySelector("[data-trends-tip]");
   const activeList = root.querySelector("[data-trends-active]");
+  const statusEl = root.querySelector("[data-trends-status]");
   const addSel = root.querySelector("[data-trend-add]");
   const includePartial = root.querySelector("[data-include-partial]");
   const modeBtns = [...root.querySelectorAll("[data-mode]")];
+  const presetBtns = [...root.querySelectorAll("[data-trend-preset]")];
+  const table = root.querySelector("[data-trends-table]");
   const tbody = root.querySelector("[data-trends-tbody]");
 
-  const PALETTE = ["#0e8a96", "#c87028", "#245998", "#1f7a5c", "#a33f52", "#7c5230"];
+  const FALLBACK_PALETTE = ["#0b6e78", "#9e5010", "#245998", "#176f54", "#9f3f52", "#6f4a28"];
+  function readPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    return [1, 2, 3, 4, 5, 6].map((i, idx) => cs.getPropertyValue(`--series-${i}`).trim() || FALLBACK_PALETTE[idx]);
+  }
+  let palette = readPalette();
+
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, text) => {
     const n = document.createElementNS(NS, tag);
@@ -39,9 +48,21 @@
   };
 
   let selected = PRESETS.platforms.filter((id) => byId.has(id));
+  let activePreset = "platforms";
+  let spotlightId = null;
   let mode = "count"; // "count" | "share"
   let sortKey = "recent";
   let sortDir = -1;
+
+  function setStatus(msg) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.hidden = !msg;
+  }
+
+  function syncPresets() {
+    presetBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.trendPreset === activePreset)));
+  }
 
   function visibleYears() {
     const n = includePartial.checked ? data.years.length : Math.max(1, data.years.length - 1);
@@ -59,11 +80,23 @@
     return (100 * c) / tot;
   }
 
+  function applySpotlight(id) {
+    spotlightId = id;
+    svg.querySelectorAll(".trend-line").forEach((p) => {
+      const tid = p.dataset.tid;
+      p.classList.toggle("is-hot", Boolean(id && tid === id));
+      p.classList.toggle("is-dim", Boolean(id && tid !== id));
+    });
+    svg.querySelectorAll(".trend-end-label").forEach((t) => {
+      t.classList.toggle("is-dim", Boolean(id && t.dataset.tid !== id));
+    });
+  }
+
   function renderPills() {
     activeList.innerHTML = selected.map((id, i) => {
       const t = byId.get(id);
-      const col = PALETTE[i % PALETTE.length];
-      return `<li><span class="trend-pill" style="--tc:${col}">` +
+      const col = palette[i % palette.length];
+      return `<li><span class="trend-pill" data-pill-id="${esc(id)}" style="--tc:${col}">` +
         `<span class="trend-swatch"></span><a href="${esc(t.url)}">${esc(t.label)}</a>` +
         `<button type="button" data-remove="${esc(id)}" aria-label="Remove ${esc(t.label)}">×</button></span></li>`;
     }).join("");
@@ -72,19 +105,19 @@
   function renderChart() {
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const { n, years, totals } = visibleYears();
-    const x0 = 52, x1 = 820, y0 = 18, y1 = 296;
+    const showEndLabels = wrap.clientWidth >= 620;
+    const x0 = 52, x1 = showEndLabels ? 696 : 820, y0 = 18, y1 = 296;
     const series = selected.map((id, i) => {
       const t = byId.get(id);
       return {
         topic: t,
-        color: PALETTE[i % PALETTE.length],
+        color: palette[i % palette.length],
         vals: years.map((_, k) => seriesValue(t, k, totals)),
       };
     });
 
     let yMax = 1;
     for (const s of series) for (const v of s.vals) if (v > yMax) yMax = v;
-    // Nice ceiling
     const step = mode === "share"
       ? (yMax <= 10 ? 2 : yMax <= 25 ? 5 : 10)
       : (yMax <= 20 ? 5 : yMax <= 60 ? 10 : yMax <= 150 ? 25 : yMax <= 300 ? 50 : 100);
@@ -100,10 +133,11 @@
       const lbl = mode === "share" ? `${v.toFixed(0)}%` : String(Math.round(v));
       svg.appendChild(el("text", { class: "d-tick", x: x0 - 8, y: y + 4, "text-anchor": "end" }, lbl));
     }
-    // X ticks (every 2 or 5 years)
+    // X ticks (avoid penultimate collision with final year)
     const xStep = years.length > 18 ? 4 : 2;
+    const lastYr = years[n - 1];
     years.forEach((yr, k) => {
-      if (k === 0 || k === n - 1 || yr % xStep === 0) {
+      if (k === 0 || k === n - 1 || (yr % xStep === 0 && (lastYr - yr) >= 2)) {
         const x = sx(k);
         svg.appendChild(el("line", { class: "d-grid", x1: x, x2: x, y1: y0, y2: y1 }));
         svg.appendChild(el("text", { class: "d-tick", x, y: y1 + 18, "text-anchor": "middle" }, String(yr)));
@@ -115,10 +149,41 @@
     // Curves
     for (const s of series) {
       const d = s.vals.map((v, k) => (k ? "L" : "M") + sx(k).toFixed(1) + " " + sy(v).toFixed(1)).join("");
-      svg.appendChild(el("path", { class: "trend-line", d, stroke: s.color }));
+      const p = el("path", { class: "trend-line", d, stroke: s.color });
+      p.dataset.tid = s.topic.id;
+      svg.appendChild(p);
     }
 
-    // Hover cursor & invisible hit columns
+    // Direct end-of-line labels on desktop with vertical collision relaxation
+    if (showEndLabels && series.length) {
+      const endLabels = series.map((s) => ({
+        id: s.topic.id,
+        label: s.topic.label.length > 20 ? s.topic.label.slice(0, 19) + "…" : s.topic.label,
+        color: s.color,
+        y: sy(s.vals[n - 1]),
+      })).sort((a, b) => a.y - b.y);
+      const minGap = 15;
+      for (let i = 1; i < endLabels.length; i++) {
+        if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+          endLabels[i].y = endLabels[i - 1].y + minGap;
+        }
+      }
+      if (endLabels[endLabels.length - 1].y > y1 - 2) {
+        endLabels[endLabels.length - 1].y = y1 - 2;
+        for (let i = endLabels.length - 2; i >= 0; i--) {
+          if (endLabels[i + 1].y - endLabels[i].y < minGap) {
+            endLabels[i].y = Math.max(y0 + 6, endLabels[i + 1].y - minGap);
+          }
+        }
+      }
+      for (const lbl of endLabels) {
+        const t = el("text", { class: "trend-end-label", x: x1 + 10, y: lbl.y + 4, fill: lbl.color }, lbl.label);
+        t.dataset.tid = lbl.id;
+        svg.appendChild(t);
+      }
+    }
+
+    // Hover cursor & hit columns
     const cursor = el("line", { class: "trend-cursor", x1: x0, x2: x0, y1: y0, y2: y1, visibility: "hidden" });
     svg.appendChild(cursor);
     const dots = series.map((s) => {
@@ -175,10 +240,11 @@
       hit.addEventListener("blur", hide);
       svg.appendChild(hit);
     });
+    if (spotlightId) applySpotlight(spotlightId);
   }
 
   function sparkSVG(counts, fam) {
-    const vals = counts.slice(0, Math.max(1, counts.length - 1)); // complete years
+    const vals = counts.slice(0, Math.max(1, counts.length - 1));
     const max = Math.max(1, ...vals);
     const w = 96, h = 24;
     const pts = vals.map((v, i) => {
@@ -191,6 +257,11 @@
   }
 
   function renderTable() {
+    if (table) {
+      table.querySelectorAll("thead th").forEach((th) => th.removeAttribute("aria-sort"));
+      const activeBtn = table.querySelector(`button[data-sort="${CSS.escape(sortKey)}"]`);
+      if (activeBtn) activeBtn.closest("th").setAttribute("aria-sort", sortDir === 1 ? "ascending" : "descending");
+    }
     const rows = [...data.topics].sort((a, b) => {
       if (sortKey === "title") return sortDir * a.title.localeCompare(b.title);
       const av = a[sortKey] ?? -Infinity;
@@ -216,9 +287,24 @@
   }
 
   function refresh() {
+    syncPresets();
     renderPills();
     renderChart();
     renderTable();
+  }
+
+  function addTopic(id) {
+    if (!id || selected.includes(id)) return;
+    activePreset = null;
+    if (selected.length >= 6) {
+      const evicted = byId.get(selected[0]);
+      selected = selected.slice(1);
+      setStatus(evicted ? `Showing up to 6 topics — replaced ${evicted.label}.` : "Showing up to 6 topics.");
+    } else {
+      setStatus("");
+    }
+    selected.push(id);
+    refresh();
   }
 
   modeBtns.forEach((btn) => {
@@ -231,9 +317,11 @@
 
   includePartial.addEventListener("change", renderChart);
 
-  root.querySelectorAll("[data-trend-preset]").forEach((btn) => {
+  presetBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      selected = (PRESETS[btn.dataset.trendPreset] || []).filter((id) => byId.has(id));
+      activePreset = btn.dataset.trendPreset;
+      selected = (PRESETS[activePreset] || []).filter((id) => byId.has(id));
+      setStatus("");
       refresh();
     });
   });
@@ -241,30 +329,37 @@
   addSel.addEventListener("change", () => {
     const id = addSel.value;
     addSel.value = "";
-    if (!id || selected.includes(id)) return;
-    if (selected.length >= 6) selected = selected.slice(1);
-    selected.push(id);
-    refresh();
+    addTopic(id);
   });
 
   activeList.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-remove]");
     if (!btn || selected.length <= 1) return;
+    activePreset = null;
+    setStatus("");
     selected = selected.filter((id) => id !== btn.dataset.remove);
     refresh();
   });
+  activeList.addEventListener("mouseover", (e) => {
+    const pill = e.target.closest("[data-pill-id]");
+    applySpotlight(pill ? pill.dataset.pillId : null);
+  });
+  activeList.addEventListener("mouseleave", () => applySpotlight(null));
 
   tbody.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-toggle]");
     if (!btn) return;
     const id = btn.dataset.toggle;
     if (selected.includes(id)) {
-      if (selected.length > 1) selected = selected.filter((x) => x !== id);
+      if (selected.length > 1) {
+        activePreset = null;
+        setStatus("");
+        selected = selected.filter((x) => x !== id);
+        refresh();
+      }
     } else {
-      if (selected.length >= 6) selected = selected.slice(1);
-      selected.push(id);
+      addTopic(id);
     }
-    refresh();
   });
 
   root.querySelectorAll("[data-sort]").forEach((btn) => {
@@ -274,6 +369,17 @@
       else { sortKey = k; sortDir = k === "title" ? 1 : -1; }
       renderTable();
     });
+  });
+
+  document.addEventListener("qoc:theme", () => {
+    palette = readPalette();
+    renderPills();
+    renderChart();
+  });
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(renderChart, 150);
   });
 
   refresh();

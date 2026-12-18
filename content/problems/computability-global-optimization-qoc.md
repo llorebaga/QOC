@@ -13,7 +13,7 @@ posed_by:
       bosonic modes), while leaving open the exact algorithmic solvability and complexity boundaries of restricted
       subclasses.
   - key: bondar2025qcpop
-    where: Section V.2 (Discussion, Phys. Rev. Research 7, 043202). Establishes computability of
+    where: Section V.B ("Computability of quantum control", Phys. Rev. Research 7, 043202). Establishes computability of
       continuous-time quantum optimal control in the real-number Blum–Shub–Smale model via polynomial optimization
       relaxations, while leaving open Turing bit-complexity guarantees and the scaling of moment–SOS relaxation orders
       for large and open systems.

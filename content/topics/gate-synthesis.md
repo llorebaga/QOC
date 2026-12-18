@@ -25,10 +25,12 @@ its methods.
 ## The problem
 
 - **Objective.** The standard figure of merit compares the achieved evolution with the target, ignoring a global
-  phase, $F = |\mathrm{Tr}(U_\mathrm{target}^\dagger U(T))|^2/d^2$ [@palao2003unitary]. Average gate fidelities
-  follow from it [@nielsen2002fidelity; @pedersen2007fidelity]. When the device has more levels than the
-  computational space, $U(T)$ is projected onto that space, so population lost from it lowers $F$. With dissipation,
-  the objective is defined on the dynamical map [@goerz2014dissipative]. See [[problem-formulation]].
+  phase, $F = |\mathrm{Tr}(U_\mathrm{target}^\dagger U(T))|^2/d^2$ [@palao2003unitary]. For unitary evolution, the
+  average gate fidelity follows directly from it [@nielsen2002fidelity]. When the device has more levels than the
+  computational space, $U(T)$ is projected onto that space as $M = P U(T) P$; population lost to leakage lowers $F$,
+  and the average gate fidelity also includes the subspace survival term $\mathrm{Tr}(M^\dagger M)$
+  [@pedersen2007fidelity]. With dissipation, the objective is defined on the dynamical map [@goerz2014dissipative]. See
+  [[problem-formulation]].
 - **Targets up to local operations.** For entangling gates, often only the nonlocal part matters. Two-qubit gates up
   to single-qubit operations form a tetrahedron (the Weyl chamber), and exactly half of the nonlocal gates are
   perfect entanglers [@zhang2003geometric]. One can optimize for *any* perfect entangler rather than a specific gate
@@ -61,7 +63,7 @@ its methods.
 
 - **Superconducting qubits.** The cross-resonance gate entangles fixed-frequency qubits with microwaves alone
   [@rigetti2010crossresonance]. Its fidelity rose above 99% once its full Hamiltonian was calibrated and the unwanted
-  terms cancelled [@sheldon2016crossresonance]. Alternatives include parametrically activated gates
+  terms canceled [@sheldon2016crossresonance]. Alternatives include parametrically activated gates
   [@reagor2018parametric] and tunable couplers, which reached 99.76% for CZ and 99.87% for iSWAP [@sung2021coupler].
   See [[superconducting]].
 - **Trapped ions.** The Mølmer–Sørensen gate works even with ions in thermal motion [@molmer1999entanglement]. In

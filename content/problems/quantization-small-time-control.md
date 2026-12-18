@@ -50,11 +50,11 @@ strong, can perform every task faster. In finite dimension $n > 1$ there always 
 the overlap of the state with an eigenvector of $B$ cannot change faster than $\lVert A\rVert$ allows, so $T_q > 0$
 [@agrachev2017timezero; @beschastnyi2021obstruction]. In infinite dimensions the drift is unbounded and this
 argument fails, so whether a speed limit exists becomes a real question — important whenever a system must be
-controlled much faster than it decoheres [@beschastnyi2021obstruction]. A semiclassical criterion would let one
+controlled much faster than it decoheres [@beschastnyi2021obstruction; @koch2022roadmap]. A semiclassical criterion would let one
 decide it from classical mechanics.
 
 The conjecture goes in one direction only. The converse is false: the harmonic oscillator driven by an electric
-field is controllable as a classical system but not approximately controllable as a quantum one; and tunnelling can
+field is controllable as a classical system but not approximately controllable as a quantum one; and tunneling can
 make a quantum system controllable when its classical counterpart is not [@beschastnyi2021obstruction].
 
 ## Known results
@@ -67,7 +67,7 @@ localized along classical trajectories for a time that does not depend on the co
 control potential $W$ does not depend on the $N_1$ coordinate and the $N_1$-gradient of $V$ is bounded by a Lipschitz
 function, then $T_c > 0$ — and the quantum system also has $T_q > 0$. The simplest case is a $W$ that is constant on an
 open set, where the classical dynamics does not feel the control. The quantum proof uses the WKB method to show that
-tunnelling cannot empty such a region in arbitrarily small time [@beschastnyi2021obstruction].
+tunneling cannot empty such a region in arbitrarily small time [@beschastnyi2021obstruction].
 
 **Systems without a speed limit.** Small-time controllability is possible in infinite dimensions. An early example
 was given for a fractional Schrödinger-type equation [@boussaid2012smalltime] (see the discussion in

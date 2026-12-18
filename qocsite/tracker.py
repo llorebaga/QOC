@@ -3,25 +3,77 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from qocsite.authors import build_identities
+from qocsite.authors import build_identities, resolve_identity
 from qocsite.classify import classify_all
 
+_SUP = str.maketrans("0123456789+-=()in", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ")
+_SUB = str.maketrans("0123456789+-=()aehklmnopstx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕₖₗₘₙₒₚₛₜₓ")
+_TEX_SYMS = {
+    r"\alpha": "α", r"\beta": "β", r"\gamma": "γ", r"\delta": "δ", r"\epsilon": "ε", r"\varepsilon": "ε",
+    r"\zeta": "ζ", r"\eta": "η", r"\theta": "θ", r"\kappa": "κ", r"\lambda": "λ", r"\mu": "μ",
+    r"\nu": "ν", r"\xi": "ξ", r"\pi": "π", r"\rho": "ρ", r"\sigma": "σ", r"\tau": "τ",
+    r"\phi": "φ", r"\varphi": "φ", r"\chi": "χ", r"\psi": "ψ", r"\omega": "ω",
+    r"\Gamma": "Γ", r"\Delta": "Δ", r"\Theta": "Θ", r"\Lambda": "Λ", r"\Xi": "Ξ", r"\Pi": "Π",
+    r"\Sigma": "Σ", r"\Phi": "Φ", r"\Psi": "Ψ", r"\Omega": "Ω",
+    r"\hbar": "ħ", r"\infty": "∞", r"\times": "×", r"\cdot": "·", r"\pm": "±", r"\mp": "∓",
+    r"\le": "≤", r"\leq": "≤", r"\ge": "≥", r"\geq": "≥", r"\approx": "≈", r"\sim": "~",
+    r"\neq": "≠", r"\to": "→", r"\rightarrow": "→", r"\leftrightarrow": "↔",
+    r"\dagger": "†", r"\ell": "ℓ", r"\partial": "∂", r"\nabla": "∇",
+}
 
-def prepare(papers: list[dict], taxonomy: dict, rules_path: Path, cache_path: Path | None) -> dict:
+
+def _clean_math_expr(m: re.Match) -> str:
+    s = m.group(1)
+    s = re.sub(r"\\(?:mathrm|text|mathbf|mathcal|mathbb|mathsf|mathit|rm|bf)\{([^{}]+)\}", r"\1", s)
+    s = re.sub(r"\\(?:left|right|displaystyle|scriptstyle|quad|qquad|,|;|!)\b", "", s)
+    s = s.replace(r"\,", " ").replace(r"\;", " ").replace(r"\!", "")
+    for cmd, ch in _TEX_SYMS.items():
+        s = re.sub(re.escape(cmd) + r"(?![A-Za-z])", ch, s)
+    def _sup(mm: re.Match) -> str:
+        inner = mm.group(1)
+        return inner.translate(_SUP) if all(c in "0123456789+-=()in" for c in inner) else f"^{inner}"
+    def _sub(mm: re.Match) -> str:
+        inner = mm.group(1)
+        return inner.translate(_SUB) if all(c in "0123456789+-=()aehklmnopstx" for c in inner) else f"_{inner}"
+    s = re.sub(r"\^\{([^{}]+)\}", _sup, s)
+    s = re.sub(r"_\{([^{}]+)\}", _sub, s)
+    s = re.sub(r"\^([0-9in])", lambda mm: mm.group(1).translate(_SUP), s)
+    s = re.sub(r"_([0-9aehklmnopstx])", lambda mm: mm.group(1).translate(_SUB), s)
+    s = s.replace("{", "").replace("}", "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def clean_title(title: str) -> str:
+    """Normalize raw arXiv TeX math delimiters, control characters, and double-hyphen dashes for clean HTML display."""
+    s = re.sub(r"[\x00-\x1f\x7f]+", "", title)
+    if "$" in s:
+        s = re.sub(r"\$([^$]+)\$", _clean_math_expr, s)
+    s = re.sub(r"(?<!-)---(?!-)", "—", s)
+    s = re.sub(r"(?<!-)--(?!-)", "–", s)
+    return s
+
+
+def prepare(papers: list[dict], taxonomy: dict, rules_path: Path, cache_path: Path | None,
+            aliases: dict[str, list[str]] | None = None) -> dict:
     topics_of = classify_all(papers, rules_path, cache_path)
-    key_of, ids = build_identities(papers)
+    key_of, ids, resolver_ctx = build_identities(papers, aliases=aliases)
+    paper_key_of = resolver_ctx.get("paper_key_of") or {}
     order = sorted(papers, key=lambda p: (p["published"], p["id"]), reverse=True)
 
     records = []
     by_topic: dict[str, list[dict]] = defaultdict(list)
     by_author: dict[str, list[dict]] = defaultdict(list)
     for p in order:
-        authors = [(ids[key_of[a]]["name"], ids[key_of[a]]["slug"], a) for a in p["authors"]]
+        authors = []
+        for a in p["authors"]:
+            k = paper_key_of.get((p["id"], a), key_of[a])
+            authors.append((ids[k]["name"], ids[k]["slug"], a))
         rec = {
-            "id": p["id"], "title": p["title"], "abstract": p["abstract"], "date": p["published"],
+            "id": p["id"], "title": clean_title(p["title"]), "abstract": p["abstract"], "date": p["published"],
             "updated": p.get("updated", p["published"]), "primary": p.get("primary", ""),
             "authors": authors, "topics": [t for t in topics_of[p["id"]] if t in taxonomy["topics"]],
             "doi": p.get("doi"), "journal_ref": p.get("journal_ref"),
@@ -29,8 +81,11 @@ def prepare(papers: list[dict], taxonomy: dict, rules_path: Path, cache_path: Pa
         records.append(rec)
         for t in rec["topics"]:
             by_topic[t].append(rec)
+        seen_slugs: set[str] = set()
         for _, slug, _ in authors:
-            by_author[slug].append(rec)
+            if slug not in seen_slugs:
+                seen_slugs.add(slug)
+                by_author[slug].append(rec)
 
     author_list = sorted(ids.values(), key=lambda a: (-a["count"], a["name"]))
     return {
@@ -39,6 +94,7 @@ def prepare(papers: list[dict], taxonomy: dict, rules_path: Path, cache_path: Pa
         "by_author": by_author,
         "authors": author_list,
         "identities": ids,
+        "resolver_ctx": resolver_ctx,
         "unclassified": sum(1 for r in records if not r["topics"]),
     }
 
@@ -86,10 +142,22 @@ def weeks(data: dict, n: int, today: dt.date) -> list[dict]:
     return out
 
 
+def group_aliases(groups: list[dict]) -> dict[str, list[str]]:
+    """Collect canonical PI -> alternate arXiv spellings across all groups for build_identities()."""
+    merged: dict[str, list[str]] = {}
+    for g in groups:
+        for pi, alts in (g.get("arxiv_names") or {}).items():
+            cur = merged.setdefault(pi, [])
+            for a in alts:
+                if a not in cur:
+                    cur.append(a)
+    return merged
+
+
 def prepare_groups(groups: list[dict], data: dict, taxonomy: dict) -> list[dict]:
     """Attach the PIs' author pages, papers and most frequent topics to each research group."""
-    from qocsite.authors import identity_key
     ids = data["identities"]
+    ctx = data.get("resolver_ctx") or {}
     out = []
     for g in groups:
         pis = []
@@ -97,7 +165,7 @@ def prepare_groups(groups: list[dict], data: dict, taxonomy: dict) -> list[dict]
         for name in g["pis"]:
             slug, best = None, 0
             for alias in [name] + list(g.get("arxiv_names", {}).get(name, [])):     # every spelling counts
-                key = identity_key(alias)
+                key = resolve_identity(alias, ctx)
                 if key in ids:
                     s = ids[key]["slug"]
                     mine = data["by_author"].get(s, [])
@@ -108,8 +176,11 @@ def prepare_groups(groups: list[dict], data: dict, taxonomy: dict) -> list[dict]
             pis.append({"name": name, "slug": slug})
         plist = sorted(papers.values(), key=lambda r: (r["date"], r["id"]), reverse=True)
         counts = Counter(t for r in plist for t in r["topics"])
-        topics = [t for t, n in counts.most_common() if n >= 2][:8]
-        platforms = [t for t in topics if taxonomy["topics"][t]["family"] == "platforms"]
-        out.append({**g, "pi_links": pis, "papers": plist, "topic_counts": counts, "topics": topics,
-                    "platforms": platforms})
+        all_topics = [t for t, n in counts.most_common() if n >= 2]
+        if not all_topics:
+            all_topics = [t for t, _ in counts.most_common(4)]
+        topics = all_topics[:8]
+        platforms = [t for t in all_topics if taxonomy["topics"][t]["family"] == "platforms"]
+        out.append({**g, "pi_links": pis, "papers": plist, "topic_counts": counts,
+                    "topics": topics, "all_topics": all_topics, "platforms": platforms})
     return out

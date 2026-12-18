@@ -8,7 +8,7 @@ status: solved
 topics: [feedback-control, state-preparation, quantum-speed-limits]
 posed_by:
   - key: combes2010unbiased
-    where: Section VII, "Discussion" (Phys. Rev. A 82, 022307). After bounding the unbiased-basis purification
+    where: Section VI, "Discussion" (Phys. Rev. A 82, 022307). After bounding the unbiased-basis purification
       speed-up of a $D$-dimensional qudit by $\frac{2}{3}(D+1) \le S \le D^2/2$, the authors explicitly state that it
       remains an open question whether the actual achievable speed-up is $O(D)$ or $O(D^2)$.
 added: 2026-11-23
@@ -19,7 +19,8 @@ review: draft
 ## Statement
 
 Consider a $D$-dimensional quantum system (a qudit with spin $J = (D-1)/2$) subject to a continuous, quantum-limited
-weak measurement of the angular-momentum observable $J_z$ at rate $\gamma$, together with arbitrarily fast unitary
+weak measurement of the angular-momentum observable $J_z$ at rate $\gamma$ (measurement operator $c = 2\sqrt{\gamma}\,J_z$
+in the normalization of [@combes2006rapid]), together with arbitrarily fast unitary
 [[feedback-control|measurement-based feedback]] $H(t)$ conditioned on the measurement record [@combes2006rapid;
 @combes2010unbiased]. In the absence of feedback, the mean linear impurity $L(t) = \mathbb{E}[1 - \mathrm{Tr}\,\rho(t)^2]$
 decays exponentially at long times as $e^{-r_0 t}$ (with $r_0 = 2\gamma$).

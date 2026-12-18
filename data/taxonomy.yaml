@@ -433,10 +433,10 @@ topics:
     related: [many-body-control, shortcuts-to-adiabaticity, neutral-atoms, crab]
 
   - id: spins
-    title: Spins — NMR, ESR & colour centres
+    title: Spins — NMR, ESR & color centers
     label: Spins & NMR
     family: platforms
-    short: Magnetic resonance and solid-state spins such as NV centres — the original home of GRAPE and robust pulse design.
+    short: Magnetic resonance and solid-state spins such as NV centers — the original home of GRAPE and robust pulse design.
     aliases: [NMR, ESR, EPR, MRI, NV center, nitrogen-vacancy, spin qubits, quantum dots]
     related: [grape, robust-optimal-control, composite-pulses, quantum-sensing]
 

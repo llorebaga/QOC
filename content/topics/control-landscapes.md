@@ -9,7 +9,7 @@ key_papers:
   - key: pechen2011traps
     note: A counterexample. Special (singular) critical points can create traps in the dynamical landscape, shown for a three-level system.
   - key: russell2017trapfree
-    note: Proves that almost all closed, finite-dimensional systems have trap-free landscapes, and clarifies when singular controls can and cannot cause traps.
+    note: Argues via geometric transversality that almost all closed, finite-dimensional systems have trap-free landscapes (a claim debated in later commentary).
   - key: riviello2015severe
     note: How constraints on the number of controls, the duration and the field strength create artificial traps in practice.
 ---
@@ -45,9 +45,10 @@ classified completely: they are global maxima, global minima and saddles, with n
 **Singular controls.** Where the Jacobian loses rank — at *singular* controls, the singular extremals of
 [[pmp|Pontryagin's maximum principle]] — the kinematic argument does not apply. A three-level example shows that such
 points can indeed be traps [@pechen2011traps], and the assumptions of landscape analysis have been examined critically
-[@defouquieres2013landscapes]. A later geometric analysis proved that *almost all* closed, finite-dimensional systems
-are nonetheless trap-free in a broad class of situations, including qubit evolutions in quantum computing. Being
-singular is not by itself enough for a control to stop an optimization [@russell2017trapfree].
+[@defouquieres2013landscapes]. A later geometric transversality analysis argued that *almost all* closed,
+finite-dimensional systems are nonetheless trap-free in a broad class of situations [@russell2017trapfree], though
+steps of that proof were contested [@zhdanov2018comment; @russell2018reply], leaving the generic absence of traps open
+beyond two-level systems. Being singular is not by itself enough for a control to stop an optimization.
 
 **Constraints.** The practically most important source of traps is the third assumption. Real optimizations restrict
 the controls:

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/icons.html" import icon %}
 {% block title %}Topic trends — Papers — QOC{% endblock %}
-{% block description %}How quantum optimal control research topics have evolved on arXiv since {{ paper_stats.first_year }} — compare platforms, methods and tasks over time.{% endblock %}
+{% block description %}How quantum optimal control topics have evolved since {{ paper_stats.first_year }}.{% endblock %}
 
 {% block main %}
 <section class="page-hero page-hero-compact">
@@ -10,11 +10,10 @@
       <a href="{{ url('papers/') }}">Papers</a><span aria-hidden="true">/</span><span>Topic trends</span>
     </nav>
     <h1>Topic trends</h1>
-    <p class="lead">Annual arXiv paper counts across all {{ taxonomy.topics|length }} topics of the field map since
-      {{ paper_stats.first_year }}. Compare topics by raw volume or share of quantum control papers.</p>
+    <p class="lead">Annual paper counts across all {{ taxonomy.topics|length }} topics since {{ paper_stats.first_year }}.</p>
     <p class="tracker-links">
       <a href="{{ url('papers/') }}">All papers</a>
-      <a href="{{ url('papers/weekly/') }}">This week</a>
+      <a href="{{ url('papers/weekly/') }}">Weekly digest</a>
       <a href="{{ url('papers/authors/') }}">Authors</a>
     </p>
   </div>
@@ -37,10 +36,10 @@
     </div>
 
     <div class="trends-presets" role="group" aria-label="Presets">
-      <button type="button" class="demo-preset" data-trend-preset="platforms">Platforms</button>
-      <button type="button" class="demo-preset" data-trend-preset="methods">Methods &amp; ML</button>
-      <button type="button" class="demo-preset" data-trend-preset="tasks">Tasks</button>
-      <button type="button" class="demo-preset" data-trend-preset="rising">Fastest growing</button>
+      <button type="button" class="demo-preset" data-trend-preset="platforms" aria-pressed="true">Platforms</button>
+      <button type="button" class="demo-preset" data-trend-preset="methods" aria-pressed="false">Methods &amp; ML</button>
+      <button type="button" class="demo-preset" data-trend-preset="tasks" aria-pressed="false">Tasks</button>
+      <button type="button" class="demo-preset" data-trend-preset="rising" aria-pressed="false">Fastest growing</button>
       <label class="trends-add">
         <span class="visually-hidden">Add topic to chart</span>
         <select data-trend-add>
@@ -55,31 +54,31 @@
     </div>
 
     <ul class="trends-active" data-trends-active aria-label="Selected topics"></ul>
+    <p class="muted trends-note" role="status" aria-live="polite" data-trends-status hidden></p>
 
     <div class="trends-chart-wrap" data-trends-wrap>
-      <svg class="trends-svg" viewBox="0 0 840 340" data-trends-svg role="img" aria-label="Annual arXiv papers per selected topic"></svg>
+      <svg class="trends-svg" viewBox="0 0 840 340" data-trends-svg role="group" aria-label="Annual papers per selected topic"></svg>
       <div class="chart-tip trends-tip" hidden data-trends-tip></div>
     </div>
-    <p class="muted trends-note">Papers may belong to more than one topic, so topic shares can sum above 100%.
-      Classification uses the transparent rule set described on the <a href="{{ url('about/#data-quality') }}">About page</a>.</p>
+    <p class="muted trends-note">A paper may belong to more than one topic, so shares can sum above 100%.</p>
   </section>
 
   <section class="trends-table-section" aria-labelledby="all-topics-heading">
     <div class="trends-head">
       <h2 id="all-topics-heading">All {{ taxonomy.topics|length }} topics</h2>
-      <p class="muted">Click a column header to sort, or click “Plot” to compare a topic above.</p>
+      <p class="muted">Click a column header to sort, or “Plot” to compare above.</p>
     </div>
     <div class="trends-table-wrap">
       <table class="trends-table" data-trends-table>
         <thead>
           <tr>
-            <th><button type="button" data-sort="title">Topic</button></th>
-            <th>Family</th>
-            <th class="num"><button type="button" data-sort="total">Total</button></th>
-            <th class="num"><button type="button" data-sort="recent">{{ trends_recent_label }}</button></th>
-            <th class="num"><button type="button" data-sort="growth">5-yr growth</button></th>
-            <th>Trend</th>
-            <th></th>
+            <th scope="col"><button type="button" data-sort="title">Topic</button></th>
+            <th scope="col">Area</th>
+            <th scope="col" class="num"><button type="button" data-sort="total">Total</button></th>
+            <th scope="col" class="num" aria-sort="descending"><button type="button" data-sort="recent">{{ trends_recent_label }}</button></th>
+            <th scope="col" class="num"><button type="button" data-sort="growth">5-yr growth</button></th>
+            <th scope="col">Trend</th>
+            <th scope="col" class="num"><span class="visually-hidden">Compare</span></th>
           </tr>
         </thead>
         <tbody data-trends-tbody></tbody>

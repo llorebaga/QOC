@@ -34,7 +34,7 @@ def collect() -> dict:
     groups = paper_tracker.prepare_groups(site_build.load_groups(ROOT / "data" / "groups.yaml", taxonomy), tracked, taxonomy)
 
     # Topic coverage
-    groups_by_topic: dict[str, int] = Counter(t for g in groups for t in g["topics"])
+    groups_by_topic: dict[str, int] = Counter(t for g in groups for t in g.get("all_topics", g["topics"]))
     problems_by_topic: dict[str, int] = Counter(t for pr in problems for t in pr["topics"])
 
     art_review = Counter(a.meta.get("status", "draft") for a in articles.values())

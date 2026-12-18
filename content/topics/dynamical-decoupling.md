@@ -62,7 +62,7 @@ decoherence-free subspaces and noiseless subsystems [@lidar2014review].
 
 - **Trapped ions.** Optimized sequences strongly suppressed qubit errors in a model quantum memory
   [@biercuk2009memory].
-- **Solid-state spins.** Decoupling a single NV-centre spin from its spin bath extended its coherence time for arbitrary
+- **Solid-state spins.** Decoupling a single NV-center spin from its spin bath extended its coherence time for arbitrary
   states up to 25-fold [@delange2010universal].
 - **Superconducting qubits.** A survey of 60 sequences from 10 families on cloud devices found that high-order
   universally robust and quadratic DD sequences performed best overall. Basic sequences such as CPMG and XY-4 could

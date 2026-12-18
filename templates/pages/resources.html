@@ -2,7 +2,7 @@
 {% from "partials/icons.html" import icon %}
 {% block title %}Resources — QOC{% endblock %}
 {% block description %}{{ section.summary }}{% endblock %}
-{% block head %}{% include "partials/katex.html" %}{% endblock %}
+{% block head_vendor %}{% include "partials/katex.html" %}{% endblock %}
 
 {% macro topic_chips(ids) -%}
 {% if ids %}<ul class="paper-topics">
@@ -17,14 +17,13 @@
   <div class="wrap">
     <p class="eyebrow">{{ resource_counts.software }} packages · {{ resource_counts.reading }} readings · {{ res.glossary|length }} terms · {{ res.timeline|length }} milestones</p>
     <h1>Resources</h1>
-    <p class="lead">Software for designing and simulating controls, what to read first, the field's vocabulary, and
-      how it came to be.</p>
+    <p class="lead">Software packages, essential reading, glossary, and timeline.</p>
     <nav class="res-nav" aria-label="On this page">
       <a href="#software">Software</a>
-      <a href="{{ url('hamiltonians/') }}">Hardware Hamiltonians ({{ hamiltonians|length }}) →</a>
       <a href="#reading">Reading</a>
       <a href="#glossary">Glossary</a>
       <a href="#timeline">Timeline</a>
+      <a href="{{ url('benchmarks/') }}">Benchmarks →</a>
     </nav>
   </div>
 </section>
@@ -33,10 +32,7 @@
 
   <section class="res-section" aria-labelledby="software">
     <h2 id="software">Software</h2>
-    <p class="section-note">Open-source packages unless marked otherwise. Every link was checked; where a package has a
-      paper, it is cited. Looking for realistic testbed models to benchmark these packages? See the
-      <a href="{{ url('hamiltonians/') }}">Hardware Hamiltonians library</a> ({{ hamiltonians|length }} models with
-      parameters and QuTiP/Julia starter code).</p>
+    <p class="section-note">Publicly available packages and repositories; commercial or unlicensed research code is noted.</p>
     {% for g in res.software %}
     <h3 class="res-group">{{ g.group }}</h3>
     <ul class="sw-list">
@@ -44,7 +40,7 @@
       <li class="sw-card card" id="{{ s.id }}">
         <div class="sw-head">
           <a class="sw-name" href="{{ s.url }}" rel="noopener">{{ s.name }}</a>
-          <span class="sw-lang">{{ s.lang }}{% if s.get('commercial') %} · commercial{% endif %}</span>
+          <span class="sw-lang">{{ s.lang }}{% if s.get('license') %} · {{ s.license }}{% endif %}{% if s.get('commercial') %} · commercial{% endif %}{% if s.get('status') and s.status != 'active' %} · {{ s.status }}{% endif %}</span>
         </div>
         <p class="sw-what">{{ s.what_html }}</p>
         {% if s.get('refs') %}<p class="sw-refs">{% for k in s.refs %}<span class="ref">{{ fmt_ref(k) }}</span>{% endfor %}</p>{% endif %}
@@ -62,14 +58,13 @@
     {% if g.get('note') %}<p class="section-note">{{ g.note }}</p>{% endif %}
     <ul class="key-papers">
       {% for r in g['items'] %}
-      <li>
+      <li id="{{ r.anchor }}">
         <div class="ref">{{ fmt_ref(r.key) }}</div>
         {% if r.note_html %}<p class="kp-note">{{ r.note_html }}</p>{% endif %}
       </li>
       {% endfor %}
     </ul>
     {% endfor %}
-    <p class="section-note">Every <a href="{{ url('map/') }}">topic article</a> ends with the key papers on that topic.</p>
   </section>
 
   <section class="res-section" aria-labelledby="glossary">
@@ -88,7 +83,6 @@
 
   <section class="res-section" aria-labelledby="timeline">
     <h2 id="timeline">Timeline</h2>
-    <p class="section-note">A selection of milestones, each with the paper it refers to.</p>
     <ol class="timeline">
       {% for e in res.timeline %}
       <li>

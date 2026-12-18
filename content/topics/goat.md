@@ -57,7 +57,7 @@ The gradient is then passed to a standard optimizer such as L-BFGS ([[second-ord
 
 - **Hardware-native pulses.** The optimizer works directly in the parameter space of the pulses the electronics can
   produce. Transfer functions, filters and frequency limits are included analytically in $c_k(\boldsymbol\alpha, t)$
-  instead of being imposed afterwards; see [[pulse-parametrization]].
+  instead of being imposed afterward; see [[pulse-parametrization]].
 - **Few, meaningful parameters.** A dozen parameters with a physical meaning (amplitudes, widths, frequencies,
   phases) are easier to calibrate and to transfer to an experiment than hundreds of piecewise-constant values; see
   [[closed-loop]].

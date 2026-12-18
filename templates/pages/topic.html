@@ -5,11 +5,12 @@
 {% from "partials/demos.html" import render_demo %}
 {% block title %}{{ topic.title }} — QOC{% endblock %}
 {% block description %}{{ topic.short }}{% endblock %}
-{% block head %}{% if article %}{% include "partials/katex.html" %}{% endif %}
-<link rel="alternate" type="application/atom+xml" title="QOC — {{ topic.title }}" href="{{ url('topics/' ~ topic.id ~ '/feed.xml') }}">{% endblock %}
+{% block head_vendor %}{% if article %}{% include "partials/katex.html" %}{% endif %}{% endblock %}
+{% block head %}<link rel="alternate" type="application/atom+xml" title="QOC — {{ topic.title }}" href="{{ url('topics/' ~ topic.id ~ '/feed.xml') }}">{% endblock %}
 
 {% block main %}
 <div class="topic" style="--fam: var(--fam-{{ family.id }})">
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
   <header class="topic-hero">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -33,6 +34,22 @@
 
   <div class="wrap topic-layout">
     <article class="topic-main">
+      {% if article and article.toc %}
+      <details class="mobile-toc">
+        <summary>On this page</summary>
+        <ol>
+          {% for h in article.toc %}<li><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}
+          {% if article.meta.get('demo') %}<li><a href="#interactive-demo">Interactive explorer</a></li>{% endif %}
+          {% if article.meta.key_papers %}<li><a href="#key-papers">Key papers</a></li>{% endif %}
+          {% if article.meta.software %}<li><a href="#software">Software</a></li>{% endif %}
+          {% if article.citations %}<li><a href="#references">References</a></li>{% endif %}
+          {% if problems_by_topic.get(topic.id) %}<li><a href="#open-problems">Open problems</a></li>{% endif %}
+          {% if hamiltonians_by_topic.get(topic.id) %}<li><a href="#hardware-hamiltonians">Benchmark models</a></li>{% endif %}
+          {% if groups_by_topic.get(topic.id) %}<li><a href="#research-groups">Research groups</a></li>{% endif %}
+          <li><a href="#recent-papers">Recent papers</a></li>
+        </ol>
+      </details>
+      {% endif %}
       {% if article %}
       <div class="prose article-body">
         {{ article.html | safe }}
@@ -78,8 +95,8 @@
       <div class="card article-missing">
         {{ icon('info') }}
         <div>
-          <h2>No article on this topic yet</h2>
-          <p>The related topics below are a good place to continue.</p>
+          <h2>Overview</h2>
+          <p>Explore the related topics and recent literature below.</p>
         </div>
       </div>
       {% endif %}
@@ -99,14 +116,14 @@
       {% set topic_hams = hamiltonians_by_topic.get(topic.id, []) %}
       {% if topic_hams %}
       <section class="article-section" aria-labelledby="hardware-hamiltonians">
-        <h2 id="hardware-hamiltonians">Hardware Hamiltonians</h2>
-        <p class="section-note">Standardized testbed models using this topic, with realistic parameters and starter code.
-          <a href="{{ url('hamiltonians/') }}">Browse all {{ hamiltonians|length }}</a></p>
+        <h2 id="hardware-hamiltonians">Benchmark models</h2>
+        <p class="section-note">{{ topic_hams|length }} {{ 'model' if topic_hams|length == 1 else 'models' }} ·
+          <a href="{{ url('benchmarks/#models') }}">Browse all {{ hamiltonians|length }}</a></p>
         <ul class="topic-groups">
           {% for h in topic_hams %}
           <li>
-            <a class="topic-group-name" href="{{ url('hamiltonians/' ~ h.id ~ '/') }}">{{ h.title }}</a>
-            <span class="topic-group-meta">{{ h.architecture_label }} · {{ h.dim }}</span>
+            <a class="topic-group-name" href="{{ url('hamiltonians/' ~ h.id ~ '/') }}">{{ h.title_html }}</a>
+            <span class="topic-group-meta">{{ h.architecture_label }} · {{ h.dim_html }}</span>
           </li>
           {% endfor %}
         </ul>
@@ -118,13 +135,13 @@
       {% set group_filter_param = 'platform' if family.id == 'platforms' else 'topic' %}
       <section class="article-section" aria-labelledby="research-groups">
         <h2 id="research-groups">Research groups</h2>
-        <p class="section-note">{{ topic_groups|length }} tracked {{ 'group works' if topic_groups|length == 1 else 'groups work' }} on this topic.
-          <a href="{{ url('groups/?' ~ group_filter_param ~ '=' ~ topic.id) }}">See on the map</a></p>
+        <p class="section-note">{{ topic_groups|length }} {{ 'group' if topic_groups|length == 1 else 'groups' }} ·
+          <a href="{{ url('groups/?' ~ group_filter_param ~ '=' ~ topic.id) }}">See on map</a></p>
         <ul class="topic-groups">
           {% for g in topic_groups[:12] %}
           <li>
             <a class="topic-group-name" href="{{ url('groups/' ~ g.id ~ '/') }}">{{ g.name }}</a>
-            <span class="topic-group-meta">{{ g.institution }}{% if g.get('city') %}, {{ g.city }}{% endif %}, {{ g.country }}</span>
+            <span class="topic-group-meta">{{ g.institution }}{% if g.get('city') and g.city != g.country %}, {{ g.city }}{% endif %}, {{ g.country }}</span>
           </li>
           {% endfor %}
         </ul>
@@ -134,14 +151,13 @@
       <section class="article-section" aria-labelledby="recent-papers">
         <h2 id="recent-papers">Recent papers</h2>
         {% if topic_papers %}
-        <p class="section-note">{{ "{:,}".format(topic_papers|length) }} tracked papers since {{ paper_stats.first_year }} are classified
-          under this topic. <a href="{{ url('papers/?topic=' ~ topic.id) }}">See all</a> ·
-          <a href="{{ url('topics/' ~ topic.id ~ '/feed.xml') }}">{{ icon('rss') }}Feed</a></p>
+        <p class="section-note">{{ "{:,}".format(topic_papers|length) }} papers ·
+          <a href="{{ url('papers/?topic=' ~ topic.id) }}">See all</a></p>
         <ol class="paper-list paper-list-compact">
           {% for p in topic_papers[:5] %}{{ paper_item(p, 6) }}{% endfor %}
         </ol>
         {% else %}
-        <p class="section-note">No tracked papers are classified under this topic yet.</p>
+        <p class="section-note">No papers yet.</p>
         {% endif %}
       </section>
 
@@ -160,7 +176,7 @@
       {% endif %}
 
       <p class="muted edit-hint">Spotted an error or a missing reference?
-        <a href="https://github.com/llorebaga/QOC/issues/new?template=report-error.yml&amp;title={{ ('Error in topic: ' ~ topic.title) | urlencode }}" rel="noopener">Report an issue on GitHub</a>.</p>
+        <a href="{{ url('about/?topic=update&title=' ~ (('Correction: ' ~ topic.title) | urlencode) ~ '&from=' ~ (('topics/' ~ topic.id ~ '/') | urlencode) ~ '#contribute') }}">Send a note</a>.</p>
 
       <nav class="topic-pager" aria-label="More in {{ family.title }}">
         {% if prev_topic %}<a class="pager-prev" href="{{ url('topics/' ~ prev_topic.id ~ '/') }}"><span>Previous in {{ family.title }}</span>{{ prev_topic.title }}</a>{% else %}<span></span>{% endif %}
@@ -180,7 +196,7 @@
             {% if article.meta.software %}<li><a href="#software">Software</a></li>{% endif %}
             {% if article.citations %}<li><a href="#references">References</a></li>{% endif %}
             {% if problems_by_topic.get(topic.id) %}<li><a href="#open-problems">Open problems</a></li>{% endif %}
-            {% if topic_hams %}<li><a href="#hardware-hamiltonians">Hardware Hamiltonians</a></li>{% endif %}
+            {% if topic_hams %}<li><a href="#hardware-hamiltonians">Benchmark models</a></li>{% endif %}
             {% if topic_groups %}<li><a href="#research-groups">Research groups</a></li>{% endif %}
             <li><a href="#recent-papers">Recent papers</a></li>
           </ol>
@@ -190,7 +206,7 @@
           <h2><span class="fam-dot"></span>{{ family.title }}</h2>
           <ol>
             {% for t in family.topics %}
-            <li><a href="{{ url('topics/' ~ t.id ~ '/') }}"{% if t.id == topic.id %} aria-current="page"{% endif %}>{{ t.title }}{% if t.id not in articles %}<span class="soon" title="No article yet">·</span>{% endif %}</a></li>
+            <li><a href="{{ url('topics/' ~ t.id ~ '/') }}"{% if t.id == topic.id %} aria-current="page"{% endif %}>{{ t.title }}</a></li>
             {% endfor %}
           </ol>
         </nav>

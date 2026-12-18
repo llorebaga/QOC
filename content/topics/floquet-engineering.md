@@ -24,9 +24,9 @@ waveform itself.
 
 For a Hamiltonian with period $T$, $H(t+T) = H(t)$, the evolution operator can be written as
 
-$$U(t, 0) = P(t)\,e^{-iH_F t/\hbar}, \qquad P(t + T) = P(t),$$
+$$U(t, 0) = P(t)\,e^{-iH_F t/\hbar}, \qquad P(t + T) = P(t), \qquad P(0) = I,$$
 
-with a time-independent **Floquet Hamiltonian** $H_F$ and a periodic *micromotion* $P(t)$ [@shirley1965floquet].
+with a time-independent Hermitian **Floquet Hamiltonian** $H_F$ and a periodic unitary *micromotion* $P(t)$ [@shirley1965floquet].
 Observed stroboscopically, at $t = nT$, the system evolves as if under $H_F$ alone. Floquet engineering means choosing
 the drive so that $H_F$ is the Hamiltonian one wants.
 
@@ -47,7 +47,7 @@ infinite-frequency Floquet Hamiltonian differs from the simple average [@bukov20
 
 ## Where it is used
 
-- **Ultracold atoms in shaken lattices.** Periodic modulation renormalizes tunnelling, creates artificial gauge fields
+- **Ultracold atoms in shaken lattices.** Periodic modulation renormalizes tunneling, creates artificial gauge fields
   and topological bands [@eckardt2017colloquium]. A notable example is the realization of the topological Haldane model
   with fermions in a modulated honeycomb lattice [@jotzu2014haldane]. See [[cold-atoms]].
 - **Interacting spins.** Global periodic pulse sequences engineer target many-body Hamiltonians that are robust against

@@ -18,7 +18,7 @@ key_papers:
 Adiabatic processes are robust: if a Hamiltonian changes slowly enough, a system follows its instantaneous eigenstate
 and ends up exactly where intended. But "slowly enough" can be too slow for the available coherence time.
 **Shortcuts to adiabaticity** (STA) reach the same final state as a perfectly adiabatic process in a *finite*,
-short time, by designing the Hamiltonian so that the excitations created along the way are cancelled or undone
+short time, by designing the Hamiltonian so that the excitations created along the way are canceled or undone
 [@guery2019sta; @torrontegui2013sta]. Most shortcuts are analytic or semi-analytic, which makes them a natural
 partner and starting point for numerical optimal control.
 
@@ -43,7 +43,7 @@ Equivalently $H_1 = \dot\lambda\,\mathcal A_\lambda$, where $\mathcal A_\lambda$
 For a two-level system $H_0 = \tfrac{\hbar}{2}\big(\Delta(t)\,\sigma_z + \Omega(t)\,\sigma_x\big)$ — a Landau–Zener sweep —
 the counterdiabatic term is a field along $\sigma_y$, $H_1 = \tfrac{\hbar}{2}\,\Omega_a(t)\,\sigma_y$, with
 $\Omega_a = (\dot\Omega\Delta - \Omega\dot\Delta)/(\Omega^2 + \Delta^2)$ (up to sign conventions). It has been realized
-with Bose–Einstein condensates in optical lattices [@bason2012driving] and with a single NV-centre spin
+with Bose–Einstein condensates in optical lattices [@bason2012driving] and with a single NV-center spin
 [@zhang2013assisted].
 
 The difficulty is that $H_1$ requires knowledge of all eigenstates and, in many-body systems, typically involves
@@ -89,7 +89,7 @@ sensitivity to noise and systematic errors, and the most robust one can be selec
 ## Shortcuts and optimal control
 
 The two approaches are complementary. Shortcuts provide interpretable, analytic protocols and good initial guesses.
-Optimal control can then add constraints (bounded amplitudes, limited couplings), robustness, or push towards the
+Optimal control can then add constraints (bounded amplitudes, limited couplings), robustness, or push toward the
 minimal time. In thermodynamics, shortcuts suppress the "quantum friction" of finite-time cycles; see
 [[quantum-thermodynamics]]. Applications span [[cold-atoms|cold-atom transport and cooling]],
 [[adiabatic-passage|population transfer]], and [[state-preparation]].

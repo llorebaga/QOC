@@ -28,23 +28,26 @@ optomechanical resonator, or parametric amplifier) whose quadrature operators $x
 relations (CCRs) $[x(t), x(t)^\top] = 2i\,\Theta$ and evolve according to linear quantum stochastic differential
 equations (QSDEs) driven by bosonic vacuum noise fields $w(t)$:
 
-$$dx(t) = A x(t)\,dt + B u(t)\,dt + B_w dw(t), \qquad dy(t) = C x(t)\,dt + D_w dw(t).$$
+$$dx(t) = A x(t)\,dt + B\,du(t) + B_w dw(t), \qquad dy(t) = C x(t)\,dt + D_w dw(t).$$
 
 In **coherent** (measurement-free) [[feedback-control|feedback control]], the plant output field $y(t)$ is fed directly
 into another quantum system — a linear quantum controller with internal quadratures $\xi(t)$ satisfying
-$[\xi(t), \xi(t)^\top] = 2i\,\Theta_K$ and state-space matrices $(A_K, B_K, C_K)$ — whose quantum output $u(t)$ feeds
-back coherently into the plant without any projective measurement or classical signal conversion
+$[\xi(t), \xi(t)^\top] = 2i\,\Theta_K$, driven by input fields $dw_K(t)$ (comprising $dy(t)$ and auxiliary vacuum noise)
+with Itô table $[dw_K, dw_K^\top] = 2i\,J_K\,dt$, and evolving as $d\xi = A_K \xi\,dt + B_K\,dw_K$ with quantum output
+field $du = C_K \xi\,dt + D_K\,dw_K$ satisfying $[du, du^\top] = 2i\,J_{\mathrm{out}}\,dt$. This output feeds back
+coherently into the plant without projective measurement or classical signal conversion
 [@nurdin2009lqg; @petersen2016linear; @nurdin2017linear].
 
-The **coherent quantum LQG problem** seeks a physically realizable controller $(A_K, B_K, C_K)$ minimizing the
-infinite-horizon quadratic cost
+The **coherent quantum LQG problem** seeks a physically realizable controller $(A_K, B_K, C_K, D_K)$ minimizing the
+infinite-horizon quadratic cost over the plant state and controller output signal $\beta_u(t) = C_K \xi(t)$ (excluding
+singular quantum white-noise feedthrough),
 
-$$J = \lim_{T\to\infty} \frac{1}{T} \int_0^T \langle z(t)^\top z(t) \rangle\,dt, \qquad z(t) = C_z x(t) + D_z u(t),$$
+$$J = \lim_{T\to\infty} \frac{1}{T} \int_0^T \langle z(t)^\top z(t) \rangle\,dt, \qquad z(t) = C_z x(t) + D_z \beta_u(t),$$
 
 subject to the **physical realizability** constraints guaranteeing that the controller itself preserves the CCRs of an
 open bosonic quantum system [@james2008hinf; @nurdin2009lqg]:
 
-$$A_K \Theta_K + \Theta_K A_K^\top + B_K J_K B_K^\top = 0, \qquad B_K J_K D_K^\top = -\Theta_K C_K^\top J_{\mathrm{out}}.$$
+$$A_K \Theta_K + \Theta_K A_K^\top + B_K J_K B_K^\top = 0, \qquad B_K J_K D_K^\top = -\Theta_K C_K^\top, \qquad D_K J_K D_K^\top = J_{\mathrm{out}}.$$
 
 **Question.** Given a stabilizable linear quantum plant and quadratic cost matrices:
 
@@ -84,7 +87,7 @@ realizable coherent controllers [@hamerly2012cooling; @hamerly2013lqg].
 first-order optimality conditions (coupled algebraic Lyapunov and quasi-Riccati equations) via Fréchet differentiation
 over the manifold of physically realizable systems — both for coherent quantum filtering [@vladimirov2013filtering] and
 for full closed-loop LQG synthesis — and developed homotopy / continuation algorithms using discounted performance
-criteria to trace stationary points [@vladimirov2020homotopy]. More recently, Song et al. applied evolutionary
+criteria to trace stationary points [@vladimirov2021homotopy]. More recently, Song et al. applied evolutionary
 optimization (differential evolution) directly on the parameterized physical-realizability manifold to outperform prior
 gradient and alternating-projection baselines on benchmark plants [@song2026coherentlqg].
 
@@ -95,7 +98,7 @@ general coherent quantum LQG synthesis or coherent quantum filtering [@nurdin200
 ## Status
 
 **Open.** Although first-order necessary conditions [@vladimirov2013filtering], rank-constrained alternating
-projections [@nurdin2009lqg], homotopy continuation [@vladimirov2020homotopy], and evolutionary heuristics
+projections [@nurdin2009lqg], homotopy continuation [@vladimirov2021homotopy], and evolutionary heuristics
 [@song2026coherentlqg] can compute high-performing local solutions, global optimality guarantees, exact structural
 characterizations (comparable to classical Riccati theory), and complexity bounds for coherent quantum LQG control
 remain open.

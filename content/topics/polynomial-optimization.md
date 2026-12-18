@@ -39,21 +39,22 @@ problem: one run returns the best solution of the (approximated) problem.
 
 ## From quantum control to polynomials
 
-Take a Hamiltonian $H = H_0 + E(t)\,V$ and a figure of merit such as the Hilbert–Schmidt distance
-$F = \lVert U(T) - U^\star \rVert^2$ or the infidelity $1 - \big|\mathrm{Tr}\big(U(T)^\dagger U^\star\big)\big|/N$. QCPOP
-turns $F$ into a polynomial in finitely many real variables with three approximations [@bondar2025qcpop]:
+Take a Hamiltonian $H = H_0 + E(t)\,V$ and a figure of merit such as the squared Hilbert–Schmidt distance
+$F = \lVert U(T) - U^\star \rVert^2$ or the phase-insensitive infidelity
+$1 - \big|\mathrm{Tr}\big(U(T)^\dagger U^\star\big)\big|^2 / N^2$. QCPOP turns $F$ into a polynomial in finitely many
+real variables with three approximations [@bondar2025qcpop]:
 
 1. **Magnus expansion.** The propagator is written as $U(T) = \exp(\Lambda_n)$ with
    $\Lambda_n = \Omega_1 + \dots + \Omega_n$, where $\Omega_1 = \int_0^T A(t)\,dt$,
    $\Omega_2 = \tfrac12 \int_0^T\!\!\int_0^t [A(t), A(s)]\,ds\,dt$, … and $A = -iH$ [@blanes2009magnus]. Every
-   truncation is exactly unitary, and the series converges when $\int_0^T \lVert A(t) \rVert\, dt < \pi$.
+   truncation is exactly unitary, and the series converges when $\int_0^T \lVert A(t) \rVert_2\, dt < \pi$ (spectral norm).
 2. **Chebyshev expansion of the exponential.** The matrix exponential is replaced by a truncated Chebyshev
    series with Bessel-function coefficients, a polynomial in the generator $\Lambda_n$.
 3. **A finite control basis.** The control is expanded as $E(t) = \sum_{k=0}^{m-1} x_k f_k(t)$, for example a power
    series $f_k(t) = t^k$.
 
 Substituting (3) into (1), each Magnus term becomes a polynomial in the coefficients $x_k$; with (2), so does
-$U(T)$, and therefore so does $F$. A QCPOP model is labelled by the truncation orders $(n, p, m)$ — Magnus terms,
+$U(T)$, and therefore so does $F$. A QCPOP model is labeled by the truncation orders $(n, p, m)$ — Magnus terms,
 Chebyshev terms and control parameters. In the examples studied, $n = 3$ and $p = 5$ were found to be sufficient.
 
 For **piecewise-constant controls** the formulation is even simpler. With $m$ segments of constant amplitude $E_j$,
@@ -116,5 +117,6 @@ by the convergence of the Magnus expansion and of the moment–SOS hierarchy [@b
 - The size of the semidefinite programs grows quickly with the number of variables and the polynomial degree, so the
   number of control parameters is currently small; sparsity is crucial.
 - The optimum is that of the *truncated* problem, so the solution should be checked against the exact dynamics. The
-  Magnus variant also requires $\int \lVert A \rVert\, dt < \pi$.
+  Magnus variant is guaranteed to converge when $\int_0^T \lVert A(t) \rVert_2\, dt < \pi$ (a sufficient condition;
+  larger pulse areas can be handled by splitting into segments).
 - A young method: tools and practical guidelines are still being developed.

@@ -55,9 +55,10 @@ reach a target [@lucarelli2018grafs]. See [[control-complexity]] and [[quantum-s
   $u_{\rm act}(t) = \int h(t-\tau)\,u(\tau)\,d\tau$. Optimizing *through* this map — by the chain rule — yields pulses
   that are correct after distortion [@motzoi2011rapid]. The same works for non-linear hardware responses
   [@hincks2015nonlinear].
-- **Boundary conditions.** Pulses usually must start and end at zero. Shape functions that vanish at $t=0$ and
-  $t=T$ do this automatically — Krotov's update shape $S(t)$ ([[krotov]]) or CRAB's boundary factor $\lambda(t)$
-  ([[crab]]).
+- **Boundary conditions.** Pulses usually must start and end at zero. Starting from a guess pulse with
+  $u_0(0) = u_0(T) = 0$, weighting the update by a shape function that vanishes at $t=0$ and $t=T$ preserves this
+  automatically — such as Krotov's update shape $S(t)$ ([[krotov]]) or CRAB's envelope $1/\lambda(t)$ (i.e.,
+  $\lambda(t) \to \infty$ at the endpoints; see [[crab]]).
 - **Energy and power.** A fluence penalty $\lambda \int u(t)^2\,dt$ limits heating and drive-induced errors.
 - **Sampling.** Arbitrary waveform generators output samples at a fixed rate. Matching the control grid to it, and
   using a finer grid for simulation, avoids aliasing between model and hardware; see [[control-hardware]].

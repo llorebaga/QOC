@@ -18,7 +18,7 @@ software:
     url: https://github.com/JuliaQuantumControl/QuantumControl.jl
     note: Chebyshev, Newton and exponential propagators (via QuantumPropagators.jl), Julia
   - name: Spinach
-    url: https://spindynamics.org
+    url: https://github.com/IlyaKuprov/Spinach
     note: large-scale spin-dynamics propagation in Liouville space (MATLAB)
 ---
 

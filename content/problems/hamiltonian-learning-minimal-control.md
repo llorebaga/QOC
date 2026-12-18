@@ -17,7 +17,7 @@ posed_by:
       possible with *constant time resolution* (avoiding short-time evolution intervals $t_{\min} \to 0$) beyond
       restricted interaction graphs.
   - key: shin2026shorttime
-    where: Section I (Problem 1) and Discussion (PRX Quantum 7, 043011). Resolves constant-$t_{\min}$ Heisenberg-limited
+    where: Section II (Problem 1) and Section VII (Discussion) (PRX Quantum 7, 043011). Resolves constant-$t_{\min}$ Heisenberg-limited
       learning for logarithmically sparse Hamiltonians, and explicitly leaves open whether polynomially sparse
       Hamiltonians can be learned with total time polynomial in the sparsity $M$ and $\varepsilon^{-1}$ at constant
       minimum evolution time $t_{\min} = \Theta(1)$.

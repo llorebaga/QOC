@@ -63,7 +63,7 @@ coherence budget, and reveals how [[open-system-control|decoherence]] reshapes o
 
 **The bang-bang claim and its refinement.** Applying PMP to the closed-system energy minimization problem, Yang et al.
 argued that optimal schedules are strictly bang-bang, lending theoretical support to QAOA over continuous annealing
-[@yang2017pmpvqa]; Bapat and Jordan also analysed bang-bang optimality in comparison with adiabatic evolution
+[@yang2017pmpvqa]; Bapat and Jordan also analyzed bang-bang optimality in comparison with adiabatic evolution
 [@bapat2019bang]. Brady et al. subsequently showed that singular arcs cannot be ruled out in general: under an active
 time constraint ($T$ below the minimum time to reach the ground state), optimal protocols start with a bang at $s = 0$
 and end with a bang at $s = 1$, but generically follow a smooth singular ("anneal") arc in between — a

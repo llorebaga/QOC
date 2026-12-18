@@ -11,7 +11,7 @@ key_papers:
   - key: caneva2009qsl
     note: Shows that optimal control reaches the quantum speed limit in paradigmatic cases, connecting the two fields.
   - key: bukov2019geometric
-    note: With only local controls, many-body state preparation obeys a geometric speed limit that can be exponentially longer than Mandelstam–Tamm.
+    note: Conjectured a geometric speed limit set by the quantum geometric tensor under local controls (later shown to admit counterexamples via extrinsic curvature).
 ---
 
 How fast can a quantum system evolve? **Quantum speed limits** (QSLs) are lower bounds on the time needed to go from
@@ -29,7 +29,7 @@ $$\tau_\perp \;\ge\; \frac{\pi\hbar}{2\,\Delta E} \qquad\text{(Mandelstam–Tamm
 \tau_\perp \;\ge\; \frac{\pi\hbar}{2\,\big(\langle E\rangle - E_0\big)} \qquad\text{(Margolus–Levitin)},$$
 
 where $\Delta E$ is the energy uncertainty and $\langle E \rangle - E_0$ the mean energy above the ground state
-[@mandelstam1991uncertainty; @margolus1998maximum]. Both hold at once, so the larger of the two is the relevant bound.
+(Mandelstam–Tamm, 1945 [@mandelstam1991uncertainty]; Margolus–Levitin, 1998 [@margolus1998maximum]). Both hold at once, so the larger of the two is the relevant bound.
 This unified bound is tight: for any values of $\Delta E$ and $\langle E\rangle - E_0$ there are states that approach
 it arbitrarily closely [@levitin2009unified].
 
@@ -79,9 +79,11 @@ about this time, and bounds adapted to control are needed [@poggi2019geometric]:
 In interacting systems, locality matters. Information propagates at a finite speed — the Lieb–Robinson bound
 [@lieb1972finite] — so transferring a state along a chain takes a time that grows with its length. Optimal control can
 drive an excitation along a spin chain at this maximal propagation rate [@murphy2010chain]. When only *local*
-controls are available, state preparation obeys a geometric speed limit set by the quantum geometric tensor. In
-glassy or chaotic systems it can be exponentially larger than the Mandelstam–Tamm time [@bukov2019geometric]. The
-quantum speed limit of atom transport has even been explored with a citizen-science game [@sorensen2016speedlimit].
+controls are available, Bukov, Sels, and Polkovnikov conjectured a geometric speed limit set by the quantum geometric
+tensor — which in glassy or chaotic systems can grow exponentially faster than the Mandelstam–Tamm time
+[@bukov2019geometric] — though later work showed that extrinsic curvature of the ground-state manifold inside the
+dynamically reachable orbit permits unit-fidelity trajectories that violate the conjecture in general
+[@goll2026curved].
 
 ## Why it matters
 

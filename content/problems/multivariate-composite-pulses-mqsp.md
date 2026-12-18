@@ -8,7 +8,7 @@ status: partial
 topics: [composite-pulses, robust-optimal-control, pulse-parametrization, gate-synthesis]
 posed_by:
   - key: low2016qsp
-    where: Section V (Discussion, Phys. Rev. X 6, 041067). After completely characterizing single-variable equiangular
+    where: Section V (Conclusion, Phys. Rev. X 6, 041067). After completely characterizing single-variable equiangular
       composite pulses (quantum signal processing), asks how to generalize the exact polynomial characterization to
       simultaneous multi-parameter error suppression (e.g., amplitude and detuning errors together).
   - key: rossi2022mqsp
@@ -34,10 +34,12 @@ In single-qubit [[composite-pulses|composite pulse]] design and **quantum signal
 sequence of signal rotations $W(a) = e^{i \arccos(a) X}$ (encoding a single unknown parameter $a$, such as a pulse-area
 scaling error) and programmable $Z$-axis control phases $\Phi = (\phi_0, \dots, \phi_d)$ produces an $\mathrm{SU}(2)$
 operator whose entries are univariate polynomials $P(a), Q(a)$ satisfying the unitarity identity
-$|P(a)|^2 + (1 - a^2)|Q(a)|^2 = 1$ [@low2014composite; @low2016qsp]. In this single-variable setting, the exact class
-of achievable polynomials is completely characterized: every bounded real-parity polynomial $P(a)$ admits a
-complementary polynomial $Q(a)$ (via the Fejér–Riesz spectral factorization theorem) and an efficiently computable phase
-sequence $\Phi$ [@low2016qsp].
+$|P(a)|^2 + (1 - a^2)|Q(a)|^2 = 1$ [@low2014composite; @low2016qsp]. In this single-variable setting, the exact class of achievable polynomials is completely characterized: every polynomial
+$P_{\mathrm{Re}}(a) \in \mathbb{R}[a]$ of degree $\le d$ and parity $d \bmod 2$ satisfying $|P_{\mathrm{Re}}(a)| \le 1$
+on $[-1, 1]$ can be realized as $\mathrm{Re}\,P(a)$ for a valid QSP pair $(P, Q)$ (via the Fejér–Riesz spectral
+factorization theorem) with an efficiently computable phase sequence $\Phi$ [@low2016qsp] (whereas specifying the full
+complex $P(a)$ additionally requires $|P(a)| \ge 1$ for $|a| \ge 1$ and, for even $d$, $P(ix)P^*(ix) \ge 1$ for all
+$x \in \mathbb{R}$).
 
 When a quantum gate must simultaneously compensate **multiple independent parameters** — such as pulse-amplitude error
 and off-resonance detuning, or commuting multivariable signal oracles $W(z_1), \dots, W(z_m)$ with $z_j = e^{i\theta_j}

@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "partials/icons.html" import icon %}
-{% block title %}{{ h.title }} — Hardware Hamiltonians — QOC{% endblock %}
-{% block description %}{{ h.summary }}{% endblock %}
-{% block head %}{% include "partials/katex.html" %}{% endblock %}
+{% block title %}{{ h.title_plain }} — Benchmarks — QOC{% endblock %}
+{% block description %}{{ h.summary_plain }}{% endblock %}
+{% block head_vendor %}{% include "partials/katex.html" %}{% endblock %}
 
 {% block main %}
 {% set first_topic = taxonomy.topics[h.topics[0]] %}
@@ -10,14 +10,14 @@
   <header class="topic-hero">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="{{ url('hamiltonians/') }}">Hardware Hamiltonians</a><span aria-hidden="true">/</span>
-        <a href="{{ url('hamiltonians/?arch=' ~ h.architecture) }}">{{ h.architecture_label }}</a>
+        <a href="{{ url('benchmarks/') }}">Benchmarks</a><span aria-hidden="true">/</span>
+        <a href="{{ url('benchmarks/?arch=' ~ h.architecture ~ '#models') }}">{{ h.architecture_label }}</a>
       </nav>
-      <h1>{{ h.title }}</h1>
-      <p class="lead">{{ h.summary }}</p>
+      <h1>{{ h.title_html }}</h1>
+      <p class="lead">{{ h.summary_html }}</p>
       <div class="topic-meta">
         <span class="ham-arch">{{ h.architecture_label }}</span>
-        <span>Hilbert space: {{ h.dim }}</span>
+        <span>Hilbert space: {{ h.dim_html }}</span>
         <span>Regimes: {{ h.regimes | join(', ') }}</span>
       </div>
       <ul class="paper-topics problem-topics">
@@ -30,6 +30,17 @@
 
   <div class="wrap topic-layout">
     <article class="topic-main">
+      <details class="mobile-toc">
+        <summary>On this page</summary>
+        <ol>
+          <li><a href="#model-hamiltonian">Model Hamiltonian</a></li>
+          <li><a href="#parameters">Experimental parameters</a></li>
+          <li><a href="#tasks">Benchmark tasks</a></li>
+          <li><a href="#starter-code">Starter code</a></li>
+          <li><a href="#references">References</a></li>
+        </ol>
+      </details>
+
       <section class="ham-model-box" aria-labelledby="model-hamiltonian">
         <h2 id="model-hamiltonian">Model Hamiltonian</h2>
         <div class="ham-eq-full">$$ {{ h.equation }} $$</div>
@@ -48,7 +59,7 @@
         <div class="trends-table-wrap">
           <table class="trends-table ham-param-table">
             <thead>
-              <tr><th>Parameter</th><th>Symbol</th><th>Typical value</th><th>Notes</th></tr>
+              <tr><th scope="col">Parameter</th><th scope="col">Symbol</th><th scope="col">Typical value</th><th scope="col">Notes</th></tr>
             </thead>
             <tbody>
               {% for p in h.params %}
@@ -56,7 +67,7 @@
                 <td><strong>{{ p.name }}</strong></td>
                 <td>\({{ p.symbol }}\)</td>
                 <td><code>{{ p.value }}</code></td>
-                <td class="ham-param-note">{{ p.note }}</td>
+                <td class="ham-param-note">{{ p.note_html }}</td>
               </tr>
               {% endfor %}
             </tbody>
@@ -69,7 +80,7 @@
         <ul class="ham-tasks">
           {% for tk in h.tasks %}
           <li class="card ham-task">
-            <h3>{{ tk.name }}</h3>
+            <h3>{{ tk.name_html }}</h3>
             <p><strong>Target:</strong> {{ tk.target_html }}</p>
             <p class="muted"><strong>Baseline:</strong> {{ tk.baseline_html }}</p>
           </li>
@@ -82,14 +93,15 @@
           <h2 id="starter-code">Starter code</h2>
           <div class="ham-code-actions">
             <div class="problem-filter" role="tablist" aria-label="Language">
-              <button type="button" class="problem-filter-btn" role="tab" data-lang="python" aria-selected="true" aria-pressed="true">Python (QuTiP)</button>
-              <button type="button" class="problem-filter-btn" role="tab" data-lang="julia" aria-selected="false" aria-pressed="false">Julia</button>
+              <button type="button" class="problem-filter-btn" role="tab" id="code-tab-python" aria-controls="code-panel-python" data-lang="python" aria-selected="true" tabindex="0">Python (QuTiP)</button>
+              <button type="button" class="problem-filter-btn" role="tab" id="code-tab-julia" aria-controls="code-panel-julia" data-lang="julia" aria-selected="false" tabindex="-1">Julia</button>
             </div>
             <button type="button" class="demo-preset ham-copy" data-copy-code>Copy</button>
+            <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
           </div>
         </div>
-        <pre class="ham-code" data-code-panel="python"><code>{{ h.python_code.strip() }}</code></pre>
-        <pre class="ham-code" data-code-panel="julia" hidden><code>{{ h.julia_code.strip() }}</code></pre>
+        <pre class="ham-code" id="code-panel-python" role="tabpanel" aria-labelledby="code-tab-python" data-code-panel="python"><code>{{ h.python_code.strip() }}</code></pre>
+        <pre class="ham-code" id="code-panel-julia" role="tabpanel" aria-labelledby="code-tab-julia" data-code-panel="julia" hidden><code>{{ h.julia_code.strip() }}</code></pre>
       </section>
 
       <section class="article-section" aria-labelledby="references">
@@ -99,8 +111,8 @@
         </ol>
       </section>
 
-      <p class="muted edit-hint">Have better experimental parameters, an open-system variant, or a benchmark baseline?
-        <a href="https://github.com/llorebaga/QOC/issues/new?template=report-error.yml&amp;title={{ ('Hamiltonian update: ' ~ h.title) | urlencode }}" rel="noopener">Suggest an update on GitHub</a>.</p>
+      <p class="muted edit-hint">Have updated parameters, a noise variant, or a benchmark baseline?
+        <a href="{{ url('about/?topic=benchmark&title=' ~ (('Model update: ' ~ h.title_plain) | urlencode) ~ '&from=' ~ (('hamiltonians/' ~ h.id ~ '/') | urlencode) ~ '#contribute') }}">Send an update</a>.</p>
     </article>
 
     <aside class="topic-aside">
@@ -115,14 +127,14 @@
             <li><a href="#references">References</a></li>
           </ol>
         </nav>
-        <nav class="aside-block" aria-label="More Hamiltonians">
-          <h2>More Hamiltonians</h2>
+        <nav class="aside-block" aria-label="More models">
+          <h2>More models</h2>
           <ol class="aside-problems">
             {% for o in related_hams %}
-            <li><a href="{{ url('hamiltonians/' ~ o.id ~ '/') }}">{{ o.title }}</a></li>
+            <li><a href="{{ url('hamiltonians/' ~ o.id ~ '/') }}">{{ o.title_html }}</a></li>
             {% endfor %}
           </ol>
-          <p class="aside-more"><a href="{{ url('hamiltonians/') }}">All {{ hamiltonians|length }} Hamiltonians →</a></p>
+          <p class="aside-more"><a href="{{ url('benchmarks/#models') }}">All {{ hamiltonians|length }} models →</a></p>
         </nav>
       </div>
     </aside>

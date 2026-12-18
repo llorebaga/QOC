@@ -9,9 +9,9 @@ topics: [open-system-control, quantum-thermodynamics, controllability]
 posed_by:
   - key: koch2022roadmap
     where: >-
-      Section 5 (EPJ Quantum Technol. 9, 19). Reviews open-system controllability beyond the phenomenological
-      switchable-bath model and explicitly states: "An open problem are the controllability criteria for dynamical maps
-      $\Lambda_f$ under thermodynamically consistent dissipation."
+      Section 5.3.6 ("Quantum thermodynamics", EPJ Quantum Technol. 9, 19). Reviews open-system controllability beyond
+      the phenomenological switchable-bath model and explicitly states: "An open problem are the controllability
+      criteria for dynamical maps $\Lambda_f$ under thermodynamically consistent dissipation."
   - key: kallush2022controlling
     where: >-
       Introduction and Discussion (Sci. Adv. 8, eadd0828). Demonstrates that non-adiabatic, thermodynamically consistent
@@ -33,9 +33,9 @@ drive the system toward the instantaneous Gibbs state or generating spurious hea
 @koch2022roadmap].
 
 Under a microscopic derivation using time-dependent dynamical invariants — the **non-adiabatic master equation**
-(NAME) — the dissipative generator remains of GKSL form (completely positive and trace-preserving) at every instant,
-but its jump operators and decay rates depend functionally on the full control protocol $u(\cdot)$ through the
-eigenoperators of the instantaneous system evolution:
+(NAME) — the dissipative generator remains of GKSL form (generating a completely positive, trace-preserving evolution)
+at every instant, but its jump operators and decay rates depend functionally on the full control protocol $u(\cdot)$
+through the eigenoperators of the instantaneous system evolution:
 
 $$\dot{\rho}(t) = -i\big[H_S(t),\, \rho(t)\big] + \mathcal{D}_{u(t)}\big(\rho(t)\big), \qquad
 \rho(T) = \Lambda_T[u]\big(\rho(0)\big),$$

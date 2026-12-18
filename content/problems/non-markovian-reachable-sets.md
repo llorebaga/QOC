@@ -13,12 +13,14 @@ posed_by:
       at the level of dynamical maps — and bounding the error of Markovian approximations over finite control horizons
       are explicitly identified as open problems.
   - key: koch2016open
-    where: Section III.1 ("Controllability of open quantum systems"). Notes that Kraus-map controllability does not yet
+    where: Section 3.1 ("Controllability of open quantum systems"). Notes that Kraus-map controllability does not yet
       distinguish Markovian from non-Markovian dynamics and asks what the reachable sets of non-Markovian open systems
       look like in comparison with Markovian ones.
   - key: glaser2015training
-    where: Section 2.1.2 ("Open quantum systems"). Highlights the lack of a general controllability theory for
-      non-Markovian dynamics where the Lie-semigroup structure of Markovian propagators breaks down.
+    where: >-
+      Section 2.1.2 ("Mid-term prospects: goals and challenges"). Highlights the lack of a general controllability
+      theory for non-Markovian open quantum dynamics where the Lie-semigroup structure of Markovian propagators breaks
+      down.
 added: 2026-12-03
 updated: 2026-12-03
 review: draft

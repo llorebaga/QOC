@@ -15,16 +15,20 @@
   const KINDS = {
     topic: "Topic",
     problem: "Open problem",
-    hamiltonian: "Hamiltonian",
+    benchmark: "Benchmarks",
+    hamiltonian: "Model",
     group: "Group",
     glossary: "Glossary",
     software: "Software",
     reading: "Reading",
   };
-  const KIND_PRIORITY = { topic: 7, problem: 6, hamiltonian: 5, group: 4, glossary: 3, software: 2, reading: 1 };
+  const KIND_PRIORITY = { topic: 8, benchmark: 7, problem: 6, hamiltonian: 5, group: 4, glossary: 3, software: 2, reading: 1 };
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const fold = (s) => String(s || "")
+    .replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").replace(/[đĐ]/g, "d")
+    .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[œŒ]/g, "oe").replace(/ı/g, "i")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   let index = null;
   let loading = null;
@@ -72,18 +76,24 @@
     return s + (KIND_PRIORITY[item.k] || 0);
   }
 
-  function setActive(i) {
-    const links = list.querySelectorAll("a");
-    if (!links.length) {
+  function setActive(i, scrollIntoView) {
+    const items = list.querySelectorAll('a[role="option"]');
+    if (!items.length) {
       active = -1;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       return;
     }
-    active = ((i % links.length) + links.length) % links.length;
-    links.forEach((a, idx) => {
+    active = ((i % items.length) + items.length) % items.length;
+    input.setAttribute("aria-expanded", "true");
+    items.forEach((a, idx) => {
       const on = idx === active;
-      a.classList.toggle("is-active", on);
       a.setAttribute("aria-selected", String(on));
-      if (on) a.scrollIntoView({ block: "nearest" });
+      a.classList.toggle("is-active", on);
+      if (on) {
+        input.setAttribute("aria-activedescendant", a.id);
+        if (scrollIntoView !== false) a.scrollIntoView({ block: "nearest" });
+      }
     });
   }
 
@@ -91,10 +101,10 @@
     const raw = input.value.trim();
     if (raw) {
       papersLink.href = `${papersBase}?q=${encodeURIComponent(raw)}`;
-      papersLink.textContent = `Search tracked papers for “${raw}” →`;
+      papersLink.textContent = `Search papers for “${raw}” →`;
     } else {
       papersLink.href = papersBase;
-      papersLink.textContent = "Search all tracked papers →";
+      papersLink.textContent = "Search all papers →";
     }
 
     if (!index) {
@@ -105,6 +115,8 @@
       active = -1;
       status.textContent = "Try “GRAPE”, “barren plateaus”, “Rydberg”, “QuTiP”, “Lindblad”…";
       list.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       return;
     }
 
@@ -120,14 +132,16 @@
 
     if (!top.length) {
       active = -1;
-      status.textContent = `No matches for “${raw}”. Try the paper tracker link below.`;
+      status.textContent = `No matches for “${raw}”. Try searching all papers below.`;
       list.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
       return;
     }
 
     status.textContent = `${hits.length} ${hits.length === 1 ? "result" : "results"}${hits.length > top.length ? ` (showing top ${top.length})` : ""}`;
-    list.innerHTML = top.map(([, r]) =>
-      `<li role="option"><a href="${esc(r.u)}" class="search-item">` +
+    list.innerHTML = top.map(([, r], idx) =>
+      `<li role="none"><a role="option" id="search-opt-${idx}" aria-selected="false" tabindex="-1" href="${esc(r.u)}" class="search-item" data-opt-idx="${idx}">` +
       `<span class="search-item-head"><span class="search-item-title">${esc(r.t)}</span>` +
       `<span class="search-badge search-badge-${esc(r.k)}">${esc(KINDS[r.k] || r.k)}</span></span>` +
       (r.s ? `<span class="search-item-sub">${esc(r.s)}</span>` : "") +
@@ -167,13 +181,19 @@
       e.preventDefault();
       setActive(active - 1);
     } else if (e.key === "Enter" && active >= 0) {
-      const link = list.querySelectorAll("a")[active];
+      const link = list.querySelectorAll('a[role="option"]')[active];
       if (link) {
         e.preventDefault();
         closeSearch();
         window.location.href = link.getAttribute("href");
       }
     }
+  });
+  list.addEventListener("mousemove", (e) => {
+    const opt = e.target.closest('a[role="option"]');
+    if (!opt) return;
+    const idx = Number(opt.dataset.optIdx);
+    if (Number.isInteger(idx) && idx !== active) setActive(idx, false);
   });
   list.addEventListener("click", (e) => {
     if (e.target.closest("a")) closeSearch();

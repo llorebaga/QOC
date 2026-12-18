@@ -16,10 +16,10 @@ posed_by:
       $|2\rangle$ state, and cryogenic clock frequency.
   - key: liebermann2016sfq
     where: >-
-      Sections I and V (Phys. Rev. Applied 6, 024022). Formulates SFQ pulse design as a discrete combinatorial
+      Sections I and VI (Phys. Rev. Applied 6, 024022). Formulates SFQ pulse design as a discrete combinatorial
       optimal-control problem with binary amplitudes $u_k \in \{0, 1\}$ — departing from continuous gradient-based QOC —
-      and highlights the difficulty of certifying globally optimal, low-leakage, multi-qubit SFQ sequences at
-      experimentally feasible clock rates.
+      and highlights the difficulty of certifying globally optimal, low-leakage SFQ gate sequences (and extending them
+      beyond single-qubit rotations) at experimentally feasible clock rates.
 added: 2026-12-17
 updated: 2026-12-17
 review: draft
@@ -37,12 +37,14 @@ $\Phi_0 = h / (2e)$ [@mcdermott2014accurate; @mcdermott2018sfq].
 Capacitively coupling an SFQ pulse driver running at clock frequency $f_{\mathrm{clk}} = 1 / \Delta t$ to a multilevel
 transmon yields a discrete, binary-constrained [[control-hardware|digital control]] sequence $u = (u_1, \dots, u_M) \in
 \{0, 1\}^M$ (or $\{-1, 0, +1\}^M$ for bipolar SFQ). Each pulse acts like an impulsive "kick" rotating the qubit state by
-a small fixed angle $\delta\theta \propto C_c \Phi_0 \sqrt{\omega_{01} / C}$ (typically $\delta\theta \sim
-0.01\text{–}0.1\;\mathrm{rad}$), interspersed with free multilevel drift $U_0 = \exp(-i H_0 \Delta t)$:
+a small fixed angle $\delta\theta = C_c \Phi_0 \sqrt{2\omega_{01} / (\hbar C)} = 4\pi (C_c / C)\, n_{\mathrm{zpf}}$
+(typically $\delta\theta \sim 0.01\text{–}0.1\;\mathrm{rad}$), interspersed with free multilevel drift
+$U_0 = \exp(-i H_0 \Delta t)$:
 
 $$U(u) = \prod_{k=1}^{M} \Big(U_{\mathrm{kick}}^{u_k}\, U_0\Big), \qquad u_k \in \{0, 1\}, \qquad T = M \Delta t,$$
 
-where $U_{\mathrm{kick}} = \exp\big(-i\, \delta\theta\, \hat{n}\big)$ couples not only $|0\rangle \leftrightarrow
+where $U_{\mathrm{kick}} = \exp\!\big(-i\,\frac{\delta\theta}{2 n_{\mathrm{zpf}}}\,\hat{n}\big)$ (reducing to
+$\exp(-i\frac{\delta\theta}{2}\sigma_y)$ on $\{|0\rangle, |1\rangle\}$) couples not only $|0\rangle \leftrightarrow
 |1\rangle$ but also $|1\rangle \leftrightarrow |2\rangle$ and higher levels [@mcdermott2014accurate;
 @liebermann2016sfq]. Unlike continuous analog drives, the binary constraint $u_k \in \{0, 1\}$ rules out standard
 [[drag|DRAG]] quadrature shaping and direct continuous-gradient ascent (GRAPE).

@@ -78,8 +78,8 @@ power of the cooling time [@masanes2017thirdlaw]. Fast, unconditional reset of q
   both a protocol at the speed limit and a robust superadiabatic (transitionless) protocol were realized
   [@bason2012driving]. See [[cold-atoms]].
 - **Rydberg arrays.** Optimal control prepared GHZ states of up to 20 atoms [@omran2019cat]. See [[neutral-atoms]].
-- **Citizen science.** In a game based on moving atoms with optical tweezers, players found good solutions in
-  regimes where purely numerical optimization struggled [@sorensen2016speedlimit].
+- **Remote & citizen science.** Online interfaces have also let remote human players and algorithms optimize
+  ultracold-atom condensation directly on a live experiment [@heck2018remote].
 
 ## Limitations
 

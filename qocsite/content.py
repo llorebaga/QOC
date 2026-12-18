@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import html
 import re
+import urllib.parse
 from dataclasses import dataclass, field
 
 import markdown
@@ -100,6 +101,8 @@ def render_article(article_id: str, text: str, *, references: dict, topics: dict
         output_format="html5",
     )
     out = md.convert(body)
+    # Prefix root-relative Markdown links (e.g., [qopt](/resources/#sw-qopt)) with the site's base URL
+    out = re.sub(r'href="/(?!/)([^"]*)"', lambda m: f'href="{url(m.group(1))}"', out)
     # restore placeholders (repeat: a stashed fragment never contains another, but be safe)
     out = re.sub(r"QOCPH(\d+)X", lambda m: stash[int(m.group(1))], out)
     if "QOCPH" in out:
@@ -136,26 +139,66 @@ def short_authors(authors: list[str], max_full: int = 6) -> str:
     return ", ".join(authors[:-1]) + " and " + authors[-1]
 
 
+def _inner_single_quotes(s: str) -> str:
+    """Convert embedded double quotes inside titles to curly single quotes."""
+    # Replace paired straight or curly double quotes inside a title.
+    s = s.replace("\u201c", "\u2018").replace("\u201d", "\u2019")
+    out = []
+    open_q = True
+    for ch in s:
+        if ch == '"':
+            out.append("\u2018" if open_q else "\u2019")
+            open_q = not open_q
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def format_reference(e: dict) -> str:
     """HTML for one bibliography entry."""
-    title = INLINE_MATH.sub(lambda m: r"\(" + m.group(1) + r"\)", html.escape(e.get("title", "")))
-    parts = [f'<span class="ref-authors">{html.escape(short_authors(e.get("authors", [])))}</span>',
-             f'<span class="ref-title">{title}</span>']
+    raw_title = e.get("title", "").strip()
+    kind = e.get("type", "article")
+    title_clean = _inner_single_quotes(raw_title)
+    title_html = INLINE_MATH.sub(lambda m: r"\(" + m.group(1) + r"\)", html.escape(title_clean))
+    has_terminal = raw_title.rstrip('"\'\u201d\u2019').endswith(("?", "!", ":", "."))
+    if kind == "book":
+        comma = "" if has_terminal else ","
+        title_span = f'<span class="ref-title ref-title-book"><i>{title_html}</i>{comma}</span>'
+    else:
+        trail = "\u201d" if has_terminal else ",\u201d"
+        title_span = f'<span class="ref-title">\u201c{title_html}{trail}</span>'
+
+    parts = [f'<span class="ref-authors">{html.escape(short_authors(e.get("authors", [])))},</span>', title_span]
     venue = e.get("journal") or e.get("booktitle")
     if venue:
-        v = f"<i>{html.escape(venue)}</i>"
-        if e.get("volume"):
-            v += f" <b>{html.escape(str(e['volume']))}</b>"
-        if e.get("pages"):
-            v += f", {html.escape(str(e['pages']))}"
-        parts.append(f'<span class="ref-venue">{v} ({e.get("year")})</span>')
-    elif e.get("type") == "book":
-        parts.append(f'<span class="ref-venue">{html.escape(e.get("publisher", ""))} ({e.get("year")})</span>')
+        if kind in ("chapter", "proceedings") and e.get("booktitle"):
+            v = f"in <i>{html.escape(venue)}</i>"
+            if e.get("volume"):
+                v += f", vol. {html.escape(str(e['volume']))}"
+            if e.get("pages"):
+                pg = str(e["pages"])
+                v += f", {'pp.' if '-' in pg or '\u2013' in pg else 'p.'} {html.escape(pg)}"
+            if e.get("publisher"):
+                v += f" ({html.escape(e['publisher'])}, {e.get('year')})"
+            else:
+                v += f" ({e.get('year')})"
+            parts.append(f'<span class="ref-venue">{v}</span>')
+        else:
+            v = f"<i>{html.escape(venue)}</i>"
+            if e.get("volume"):
+                v += f" <b>{html.escape(str(e['volume']))}</b>"
+            if e.get("pages"):
+                v += f", {html.escape(str(e['pages']))}"
+            parts.append(f'<span class="ref-venue">{v} ({e.get("year")})</span>')
+    elif kind == "book":
+        pub = e.get("publisher", "")
+        parts.append(f'<span class="ref-venue">{html.escape(pub) + " " if pub else ""}({e.get("year")})</span>')
     else:
         parts.append(f'<span class="ref-venue">preprint ({e.get("year")})</span>')
     links = []
     if e.get("doi"):
-        links.append(f'<a href="https://doi.org/{html.escape(e["doi"])}" rel="noopener">doi</a>')
+        doi_url = urllib.parse.quote(str(e["doi"]), safe="/:")
+        links.append(f'<a href="https://doi.org/{html.escape(doi_url)}" rel="noopener">doi</a>')
     if e.get("arxiv"):
         links.append(f'<a href="https://arxiv.org/abs/{html.escape(e["arxiv"])}" rel="noopener">arXiv:{html.escape(e["arxiv"])}</a>')
     if e.get("url"):

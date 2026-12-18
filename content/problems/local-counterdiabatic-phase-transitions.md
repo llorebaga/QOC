@@ -8,7 +8,7 @@ status: partial
 topics: [shortcuts-to-adiabaticity, floquet-engineering, many-body-control, cold-atoms]
 posed_by:
   - key: guery2019sta
-    where: Section III.7 and Section VIII (Rev. Mod. Phys. 91, 045001). Reviews many-body shortcuts to adiabaticity
+    where: Section III.G and Section VIII (Rev. Mod. Phys. 91, 045001). Reviews many-body shortcuts to adiabaticity
       and highlights the fundamental obstacle that exact counterdiabatic driving becomes exponentially nonlocal and
       divergent at quantum critical points, posing the design of feasible local counterdiabatic controls across phase
       transitions as a key open challenge.
@@ -17,7 +17,7 @@ posed_by:
       of approximate local counterdiabatic potentials and emphasizes that understanding the locality and scaling
       limits of such protocols across interacting many-body phase transitions remains open.
   - key: balducci2026traversable
-    where: Section I and Section VII (Conclusion, arXiv:2605.31472). Classifies quantum phase transitions into
+    where: Section I and Section VII (Discussion & Outlook, arXiv:2605.31472). Classifies quantum phase transitions into
       geometrically traversable versus nontraversable classes via the Fubini–Study distance across criticality, while
       leaving open additional nontraversability mechanisms, Berezinskii–Kosterlitz–Thouless (BKT), disordered, and
       Floquet transitions, as well as optimal finite-range local approximations across traversable critical points.

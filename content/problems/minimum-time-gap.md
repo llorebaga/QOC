@@ -56,14 +56,14 @@ be the largest distance between two of its orbits on the sphere. If $G$ is trans
 Otherwise, since the drift moves the state at speed at most $\lVert A\rVert = 1$ while the controls only move it
 along orbits, Gauthier and Rossi show
 
-$$\sin\!\Big(\frac{T(\Sigma)}{2}\Big) \;\ge\; \frac{D(G)}{2},$$
+$$T(\Sigma) \;\ge\; 2\arcsin\!\Big(\frac{D(G)}{2}\Big) \qquad \Big(\text{i.e., } \sin\!\Big(\frac{T(\Sigma)}{2}\Big) \ge \frac{D(G)}{2} \text{ whenever } T(\Sigma) \le \pi\Big),$$
 
 so a universal gap for the orbit-space diameter $D(G)$ gives one for $T(\Sigma)$ [@gauthier2021gap].
 
 **All cases except spin representations.** Gauthier and Rossi proved that diameter gap for every unitary action except
 the *basic spinor actions* (built from basic spin representations of spin groups), which proves the conjecture for
 all other systems. If the dimension $n$ is neither a power of 2 nor in an explicit finite list of exceptions, they
-obtain explicitly: either $T(\Sigma) = 0$ or $\sin\big(T(\Sigma)/2\big) \ge \tfrac12\sqrt{2 - \sqrt 2}$
+obtain explicitly: either $T(\Sigma) = 0$ or $T(\Sigma) \ge \pi/4$ (equivalently $D(G) \ge \sqrt{2 - \sqrt 2}$)
 [@gauthier2021gap].
 
 **The diameter gap in general.** Gorodski, Lange, Lytchak and Mendes proved that for any group acting by isometries on

@@ -42,8 +42,8 @@ amplitude errors than a single pulse [@levitt1979inversion].
 
 $$\theta_0 \;\cdot\; \pi_{\phi}\; 2\pi_{3\phi}\; \pi_{\phi}, \qquad \phi = \arccos\!\Big(-\frac{\theta}{4\pi}\Big),$$
 
-which leaves an error of order $\epsilon^3$ for any initial state. The correction block can be placed before, after,
-or in the middle of the main pulse.
+which leaves a unitary (operator) error of order $\epsilon^3$ — and an infidelity of order $\epsilon^6$ — for any
+initial state. The correction block can be placed before, after, or in the middle of the main pulse.
 
 **CORPSE** corrects off-resonance errors and **SCROFULOUS** amplitude errors. Together with BB1, these families were
 introduced to quantum computing as fully compensating rotations, which work for any input state

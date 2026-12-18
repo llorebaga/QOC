@@ -38,7 +38,7 @@ control parameters, propagate, evaluate the cost. AD differentiates such chains 
 
 - **Forward mode** carries derivatives along with the values. Its cost grows with the number of *inputs*, so it
   suits a few control parameters ([[goat|GOAT]] is forward-mode differentiation of the Schrödinger equation).
-- **Reverse mode** (back-propagation) records the computation and then sweeps backwards. It gives the gradient of
+- **Reverse mode** (back-propagation) records the computation and then sweeps backward. It gives the gradient of
   one scalar output with respect to *all* inputs at a cost of a small multiple of one evaluation, independent of the
   number of parameters.
 

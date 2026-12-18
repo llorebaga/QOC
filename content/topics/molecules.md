@@ -23,8 +23,8 @@ were born here [@gordon1997active; @rabitz2000whither; @brif2010control].
 
 ## Origins
 
-Two schemes started the field in the 1980s. Tannor and Rice proposed timing a pump and a dump pulse so that a wave
-packet reaches the desired reaction channel [@tannor1985control; @tannor1986coherent]. Brumer and Shapiro proposed
+Two schemes started the field in the 1980s. Tannor and Rice (and with Kosloff, 1986) proposed timing a pump and a dump
+pulse so that a wave packet reaches the desired reaction channel [@tannor1985control; @tannor1986coherent]. Brumer and Shapiro proposed
 interfering several quantum pathways that lead to the same final state, so that the relative phase of the fields
 decides the outcome [@brumer1986control]. Optimal control theory generalized both: the field is the solution of a
 variational problem [@shi1988optimal; @peirce1988optimal; @kosloff1989wavepacket]. Monotonically convergent
@@ -51,8 +51,9 @@ which for controllable systems are free of traps [@rabitz2004landscape]. See [[c
 ## Rotation, alignment and chirality
 
 Molecular rotation is well suited to control: its Hamiltonian has few, accurately known parameters
-[@koch2019rotation]. Strong non-resonant laser pulses align and orient molecules
-[@stapelfeldt2003aligning]. For chiral molecules, phase-controlled microwave pulses that drive a closed loop of three
+[@koch2019rotation]. Strong non-resonant laser pulses align molecules (and, combined with a DC field or two-color
+$\omega + 2\omega$ fields, orient them) [@stapelfeldt2003aligning]. For chiral molecules, phase-controlled microwave
+pulses that drive a closed loop of three
 rotational transitions detect enantiomers [@patterson2013chiral]. They can also transfer one enantiomer selectively
 to a higher rotational state [@eibenberger2017chiral].
 

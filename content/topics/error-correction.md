@@ -24,10 +24,10 @@ decisions — so the quality of control decides whether encoding helps at all.
 
 ## The control stack of a QEC cycle
 
-- **Gates.** The surface code needs only nearest-neighbour gates and tolerates errors near 1% per step
+- **Gates.** The surface code needs only nearest-neighbor gates and tolerates errors near 1% per step
   [@fowler2012surface]. Superconducting and neutral-atom processors have reached this regime
   [@barends2014threshold; @evered2023parallel]. See [[gate-synthesis]].
-- **Measurement.** Syndrome readout must be fast and accurate, and must not disturb neighbouring qubits. Careful
+- **Measurement.** Syndrome readout must be fast and accurate, and must not disturb neighboring qubits. Careful
   design of superconducting dispersive readout reached 98.25% fidelity in 48 ns [@walter2017readout]. Five qubits
   were read out in one multiplexed channel with 80 ns pulses [@heinsoo2018readout]. Shaped measurement pulses empty
   the readout resonator quickly so that the next cycle can start [@mcclure2016reset].

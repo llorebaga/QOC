@@ -9,7 +9,7 @@ key_papers:
   - key: glaser1998unitary
     note: Unitary bounds on spin transformations and pulse sequences that maximize signal in coherent spectroscopy.
   - key: dolde2014entanglement
-    note: Optimal control of two NV centres, with high-fidelity single-spin gates and entanglement between them.
+    note: Optimal control of two NV centers, with high-fidelity single-spin gates and entanglement between them.
   - key: cerfontaine2020closedloop
     note: Optimized, closed-loop-tuned exchange gates for singlet–triplet qubits in GaAs at 99.5% fidelity.
   - key: burkard2023spin
@@ -23,8 +23,8 @@ software:
 **Spin systems** are where quantum control became an engineering discipline. In nuclear magnetic resonance (NMR),
 electron spin resonance (ESR/EPR) and MRI, radio-frequency and microwave pulses have manipulated spins for decades.
 Echoes, composite pulses and adiabatic sweeps all come from this tradition [@hahn1950echo; @levitt1986composite;
-@garwood2001sweep]. Today the family also includes solid-state spins: colour centres such as the nitrogen-vacancy
-(NV) centre in diamond, and electron spins in semiconductor quantum dots and donors.
+@garwood2001sweep]. Today the family also includes solid-state spins: color centers such as the nitrogen-vacancy
+(NV) center in diamond, and electron spins in semiconductor quantum dots and donors.
 
 ## Magnetic resonance
 
@@ -40,13 +40,13 @@ Echoes, composite pulses and adiabatic sweeps all come from this tradition [@hah
 - **Imaging.** Pulse design for MRI was among the first engineering applications of optimal control
   [@conolly1986mri].
 
-## NV centres and other colour centres
+## NV centers and other color centers
 
-The NV centre has a spin that can be initialized and read out optically at room temperature
+The NV center has a spin that can be initialized and read out optically at room temperature
 [@doherty2013nv]. It is a leading platform for nanoscale sensing [@taylor2008magnetometer; @degen2017sensing].
 Control tasks include:
 
-- **Gates and entanglement.** Optimal control of two nearby NV centres gave single-spin gates with fidelity of about
+- **Gates and entanglement.** Optimal control of two nearby NV centers gave single-spin gates with fidelity of about
   0.99 and, combined with decoupling, entanglement between them [@dolde2014entanglement].
 - **Nuclear spins.** Decoupling sequences on the electron spin select and control individual weakly coupled
   $^{13}$C nuclear spins [@taminiau2012nuclear].
@@ -56,7 +56,7 @@ Control tasks include:
 
 ## Semiconductor spin qubits
 
-Electron spins in quantum dots are controlled electrically, through gate voltages that tune tunnelling and
+Electron spins in quantum dots are controlled electrically, through gate voltages that tune tunneling and
 exchange, or with microwaves [@loss1998dots; @burkard2023spin]. Coherent manipulation of two coupled spins
 established singlet–triplet qubits [@petta2005coherent]. Exchange-based gates require pulse optimization against
 charge noise, nuclear-spin noise and leakage. With careful pulse optimization and closed-loop tuning, single-qubit

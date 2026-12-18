@@ -47,7 +47,7 @@ variables the landscape develops traps [@riviello2015severe]; see [[control-land
 ## Bandwidth and time
 
 Time and bandwidth trade off against each other. Lloyd and Montangero give a bound on the minimal time of a control
-process for a given control bandwidth, a continuous analogue of the Solovay–Kitaev theorem [@lloyd2014information].
+process for a given control bandwidth, a continuous analog of the Solovay–Kitaev theorem [@lloyd2014information].
 Minimal times scale with the inverse of the bandwidth, a scaling that optimization in a basis of Slepian functions
 reaches for entangling two-qubit gates [@lucarelli2018grafs]. See [[quantum-speed-limits]] and
 [[pulse-parametrization]].

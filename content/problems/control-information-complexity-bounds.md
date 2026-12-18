@@ -11,15 +11,15 @@ topics: [crab, grape, control-complexity, pulse-parametrization]
 posed_by:
   - key: lloyd2014information
     where: >-
-      Main result and concluding discussion (Phys. Rev. Lett. 113, 010502). Proves an information-theoretic upper bound
-      on the number of bits (and hence control parameters) needed to specify a reachable transformation on a manifold of
-      dimension $D$, while raising how the minimal control dimension and bandwidth scale in general interacting and
-      many-body systems.
+      Main result and concluding discussion (Phys. Rev. Lett. 113, 010502). Proves an information-theoretic lower bound
+      ($n_s \ge D$, bandwidth–time scaling $B T \gtrsim D \log(1/\epsilon)/\kappa_s$) and a polynomial $O(1/\epsilon)$
+      constructive upper bound on the control parameters needed on a reachable manifold of real dimension $D$, leaving
+      open tight bounds for general interacting and many-body systems.
   - key: muller2022decade
     where: >-
-      Sections 2.2 and 5 (Rep. Prog. Phys. 85, 076001). Reviews a decade of CRAB/dCRAB and quantum control complexity,
-      highlighting the gap between the Lloyd–Montangero counting bound, empirical scaling of pulse dimension with
-      accessible Hilbert-space dimension, and rigorous tight bounds for bandwidth-limited and noisy dynamics.
+      Sections 1.2, 2.3, and 5 (Rep. Prog. Phys. 85, 076001). Reviews a decade of CRAB/dCRAB and quantum control
+      complexity, highlighting the gap between the Lloyd–Montangero counting bound, empirical scaling of pulse dimension
+      with accessible Hilbert-space dimension, and rigorous tight bounds for bandwidth-limited and noisy dynamics.
 added: 2026-12-17
 updated: 2026-12-17
 review: draft
@@ -58,12 +58,14 @@ control pulse.
 
 ## Known results
 
-**The Lloyd–Montangero information-theoretic bound.** By equating the information needed to specify a target to
-precision $\epsilon$ on a $D$-dimensional accessible manifold with the Shannon information carried by a pulse of
-duration $T$ and bandwidth $B$, Lloyd and Montangero argued that the required number of parameters scales linearly with
-the accessible dimension $D$ (specifically $N_c \le D$, up to constants and logarithmic factors in $1/\epsilon$, and
-at most $2d - 2$ for pure states of a $d$-dimensional system, or $2D_{\mathrm{eff}}$ when counting amplitude and phase
-components), provided the duration $T$ is long enough that the map from controls to targets covers the manifold
+**The Lloyd–Montangero information-theoretic bounds.** By equating the information needed to specify a target to
+precision $\epsilon$ on an accessible manifold of real dimension $D$ (up to $2d - 2$ for pure states in $\mathbb{C}^d$,
+or $2 d_{\mathrm{eff}} - 2$ for an effective complex subspace of dimension $d_{\mathrm{eff}}$) with the Shannon
+information carried by a pulse of duration $T$ and bandwidth $B$, Lloyd and Montangero derived an information-theoretic
+**lower bound** on the required number of independent control samples, $N_c \ge D$ (with bandwidth–time lower bound
+$B T \gtrsim D \log(1/\epsilon)/\kappa_s$), alongside a constructive **upper bound** that is polynomial in $D$ and
+scales as $O(1/\epsilon)$, $N_c \le \mathrm{Poly}(D)\, v_{\max} / \epsilon$, leaving a substantial gap between the
+linear-in-$D$, $\log(1/\epsilon)$ lower bound and the polynomial-in-$D$, $1/\epsilon$ upper bound
 [@lloyd2014information].
 
 **Numerical scaling and the CRAB complexity bound.** Caneva et al. tested this scaling numerically across spin chains
